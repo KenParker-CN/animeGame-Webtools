@@ -72,7 +72,7 @@ function subSum(s) {
   const step = s.step || subPack().n || 1
   const unit = stepVal(s.id, step)
   if (unit == null) return null
-  const cnt = Math.max(1, s.cnt || 1)
+  const cnt = clampCnt(s.cnt)
   return { unit, cnt, total: unit * cnt, isPct: meta[2], step }
 }
 
@@ -110,7 +110,8 @@ const cmd = computed(() => {
   if (!isFixed.value && mainId.value) parts.push('s' + mainId.value)
   subs.value.forEach(s => {
     if (!s.id) return
-    parts.push(s.step ? `${s.id}:${s.cnt}:${s.step}` : `${s.id}:${s.cnt}`)
+    const cnt = clampCnt(s.cnt)
+    parts.push(s.step ? `${s.id}:${cnt}:${s.step}` : `${s.id}:${cnt}`)
   })
   parts.push('lv' + lv.value)
   if (maxsteps.value && lv.value < 3) parts.push('-maxsteps')
@@ -119,7 +120,7 @@ const cmd = computed(() => {
 
 const meta = computed(() => {
   const n = subs.value.filter(s => s.id).length
-  const total = subs.value.reduce((a, s) => a + (s.id ? s.cnt : 0), 0)
+  const total = subs.value.reduce((a, s) => a + (s.id ? clampCnt(s.cnt) : 0), 0)
   return { n, total, ideal: picked.value && picked.value[4] === 5 ? 9 : null }
 })
 
@@ -130,9 +131,20 @@ const warns = computed(() => {
   return out
 })
 
+function clampCnt(v) {
+  return Math.max(1, Math.min(99, Math.round(Number(v) || 1)))
+}
+/* 只允许整数：小数点后的内容直接丢掉，非法字符一律清掉 */
+function onCnt(s, e) {
+  const el = e.target
+  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 2)
+  if (el.value !== raw) el.value = raw
+  s.cnt = raw === '' ? '' : Number(raw)
+}
+
 function bump(i, d) {
   const s = subs.value[i]
-  s.cnt = Math.min(99, Math.max(1, s.cnt + d))
+  s.cnt = clampCnt((Number(s.cnt) || 1) + d)
 }
 watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
 </script>
@@ -239,10 +251,11 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
               </select>
               <div class="mt-1 flex items-center gap-1.5">
                 <button class="chip !h-6 !px-2" @click="bump(i, -1)">−</button>
-                <input v-model.number="s.cnt" type="number" min="1" max="99" inputmode="numeric"
+                <input :value="s.cnt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
                        class="w-10 rounded-md border-0 bg-transparent px-0 text-center font-mono text-[12px] outline-none"
                        :style="{ color: 'var(--txt)', border: '1px solid var(--line)', background: 'var(--input)' }"
-                       @change="s.cnt = Math.max(1, Math.min(99, Math.round(Number(s.cnt) || 1)))" />
+                       @input="onCnt(s, $event)"
+                       @blur="s.cnt = clampCnt(s.cnt)" />
                 <button class="chip !h-6 !px-2" @click="bump(i, 1)">+</button>
                 <select v-model.number="s.step" :title="t('档位')"
                         class="ml-auto rounded-md px-1 py-0.5 text-[11px]"
