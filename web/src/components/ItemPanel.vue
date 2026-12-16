@@ -14,6 +14,7 @@ const q = ref('')
 const type = ref('全部')
 const rarity = ref(0)
 const item = ref(null)
+const rightCol = ref(null)
 const qty = ref(1)
 const lv = ref(80)
 const r = ref(1)
@@ -49,6 +50,7 @@ const isLC = computed(() => item.value && item.value[2] === LC)
 
 function pick(it) {
   item.value = it
+  if (window.innerWidth < 768) rightCol.value && rightCol.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 function useId() {
   const id = parseInt(idHint.value, 10)
@@ -64,7 +66,7 @@ const cmd = computed(() => {
 </script>
 
 <template>
-  <div class="grid gap-3.5 lg:grid-cols-[340px_1fr]">
+  <div class="grid gap-3.5 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <section class="card">
       <h2 class="card-h">{{ t('1 · 选择物品') }}</h2>
       <input v-model="q" class="field" :placeholder="t('搜索物品名 / 光锥名 / ID')" />
@@ -79,7 +81,7 @@ const cmd = computed(() => {
         </button>
       </div>
 
-      <div class="mt-2.5 max-h-[44vh] overflow-y-auto pr-0.5 lg:max-h-[52vh]">
+      <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:max-h-[calc(100vh-320px)]">
         <div v-if="rows.length > 300" class="pb-1.5 text-[12px]" :style="{ color: 'var(--dim)' }">
           {{ t('共') }} {{ rows.length }} {{ t('条，仅显示前 300 条 · 用搜索或筛选缩小范围') }}
         </div>
@@ -89,7 +91,7 @@ const cmd = computed(() => {
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(it)">
-          <span class="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] text-[11px] font-semibold"
+          <span class="flex h-7 w-7 flex-none items-center justify-center overflow-hidden rounded-[8px] text-[11px] font-semibold"
                 :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[it[2]]).slice(0, 1) }}</span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(it[4], it[1]) }}</b>
@@ -109,7 +111,7 @@ const cmd = computed(() => {
       </div>
     </section>
 
-    <div class="flex flex-col gap-3.5">
+    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5">
       <section class="card">
         <h2 class="card-h">{{ t('2 · 数量与指令') }}</h2>
 

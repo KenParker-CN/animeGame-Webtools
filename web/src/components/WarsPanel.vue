@@ -47,7 +47,7 @@ onMounted(() => { hist.value = loadHist() })
 </script>
 
 <template>
-  <div class="grid gap-3.5 lg:grid-cols-2">
+  <div class="grid gap-3.5 md:grid-cols-2">
     <div class="flex flex-col gap-3.5">
       <section class="card">
         <h2 class="card-h">{{ t('1 · 初始金币') }}</h2>

@@ -24,7 +24,7 @@ function tap(cmd) {
 </script>
 
 <template>
-  <div class="grid gap-3.5 lg:grid-cols-2">
+  <div class="grid gap-3.5 md:grid-cols-2">
     <section class="card self-start">
       <h2 class="card-h">{{ t('1 · 常用指令') }}</h2>
       <div class="mb-2 text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('点一下即复制') }}</div>

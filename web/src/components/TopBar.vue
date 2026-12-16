@@ -76,18 +76,18 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
   <div class="sticky top-0 z-30 border-b backdrop-blur-[14px]"
        :style="{ background: 'var(--header)', borderColor: 'var(--line)' }">
     <header class="flex items-center gap-2 px-3 pt-2.5 pb-2 sm:gap-2.5 sm:px-4 sm:pt-3 sm:pb-2">
-      <div class="min-w-0 flex-none">
+      <div class="min-w-0 flex-1">
         <h1 class="m-0 truncate text-[14px] font-semibold tracking-[.5px] sm:text-[17px]">
           LunarCore <span :style="{ color: 'var(--acc)' }">{{ t('GM 指令生成器') }}</span>
         </h1>
       </div>
 
-      <button class="btn-soft ml-auto inline-flex items-center gap-1.5" @click="about = true">
+      <button class="btn-soft inline-flex flex-none items-center gap-1.5" @click="about = true">
         <span class="text-[12px]">ⓘ</span>
         <span class="hidden text-[12px] sm:inline">{{ t('关于') }}</span>
       </button>
 
-      <button class="btn-soft hidden items-center gap-1.5 sm:inline-flex"
+      <button class="btn-soft ml-auto hidden flex-none items-center gap-1.5 sm:inline-flex"
               :style="done === 'qq' ? { borderColor: 'var(--ok)' } : {}" @click="copy('1044187771', 'qq')">
         <span class="text-[12px]">{{ done === 'qq' ? '✓' : 'Q' }}</span>
         <span class="font-mono font-semibold" :style="{ color: 'var(--acc)' }">1044187771</span>
