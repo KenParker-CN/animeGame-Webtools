@@ -23,6 +23,21 @@ const lv = ref(15)
 const maxsteps = ref(false)
 const mainId = ref(0)
 const subs = ref([])
+/* 遗器可以只有 1–4 条副词条，默认 4 条 */
+const subCount = ref(4)
+const DEFAULT_SUBS = [8, 9, 5, 7]
+
+function setSubCount(n) {
+  subCount.value = n
+  const pool = subPool.value
+  subs.value.forEach((s, i) => {
+    if (i < n && !s.id) {
+      const d = DEFAULT_SUBS[i]
+      s.id = pool.some(o => o[0] === d) ? d : (pool[0] ? pool[0][0] : 0)
+    }
+    if (i >= n) s.id = 0
+  })
+}
 
 function fmt(v, isPct) {
   if (isPct) return (v * 100).toFixed(2) + '%'
@@ -110,8 +125,8 @@ function pick(r) {
   mainId.value = ms.length ? ms[0][0] : 0
   const pool = data.sub[String(r[7])] || data.sub['5'] || []
   const topStep = (subaffix[String(r[4])] || subaffix['5']).n || 3
-  subs.value = [8, 9, 5, 7].map(id => ({
-    id: pool.some(s => s[0] === id) ? id : 0,
+  subs.value = DEFAULT_SUBS.map((id, i) => ({
+    id: i < subCount.value && pool.some(s => s[0] === id) ? id : 0,
     cnt: 1,
     step: topStep
   }))
@@ -254,9 +269,16 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
             </button>
           </div>
 
-          <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('副词条（最多 4 条）') }}</div>
+          <div class="mb-1.5 mt-3 flex items-center justify-between gap-2">
+            <span class="text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('副词条（最多 4 条）') }}</span>
+            <span class="flex items-center gap-1">
+              <span class="text-[10px]" :style="{ color: 'var(--dim)' }">{{ t('条数') }}</span>
+              <button v-for="n in [1, 2, 3, 4]" :key="n" class="chip !h-6 !px-2 text-[11px]"
+                      :class="{ on: subCount === n }" @click="setSubCount(n)">{{ n }}</button>
+            </span>
+          </div>
           <div class="grid gap-2 sm:grid-cols-2">
-            <div v-for="(s, i) in subs" :key="i" class="rounded-[10px] p-2"
+            <div v-for="(s, i) in subs.slice(0, subCount)" :key="i" class="rounded-[10px] p-2"
                  :style="{ background: 'var(--panel2)' }">
               <div class="mb-1 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
                 <span>{{ t('副词条') }} {{ i + 1 }}</span>
