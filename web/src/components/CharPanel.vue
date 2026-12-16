@@ -1,0 +1,196 @@
+<script setup>
+import { ref, computed } from 'vue'
+import data from '../data/chars.json'
+import { useI18n } from '../composables/useI18n'
+import { useCopy } from '../composables/useCopy'
+
+const { t } = useI18n()
+const { copy, done } = useCopy()
+
+const ELEM_COLOR = {
+  物理: '#b9bcc7', 火: '#ff6b4a', 冰: '#6fd0f0', 雷: '#b06bff',
+  风: '#38d39f', 量子: '#6b7bff', 虚数: '#ffd84a'
+}
+
+const q = ref('')
+const sort = ref('id')
+const rarity = ref(0)
+const elem = ref('')
+const path = ref('')
+const picked = ref(null)
+const team = ref([])
+
+const attrs = ref({ lv: 80, p: 6, e: 6, s: 10 })
+
+const list = computed(() => {
+  const key = q.value.trim().toLowerCase()
+  let rows = data.chars.filter(c =>
+    (rarity.value === 0 || c.rarity === rarity.value) &&
+    (!elem.value || data.elems[c.elem] === elem.value) &&
+    (!path.value || data.paths[c.path] === path.value) &&
+    (!key || c.name.toLowerCase().includes(key) || String(c.id).includes(key))
+  )
+  if (sort.value === 'rarity') rows = [...rows].sort((a, b) => b.rarity - a.rarity || a.id - b.id)
+  else if (sort.value === 'new') rows = [...rows].sort((a, b) => b.id - a.id)
+  else rows = [...rows].sort((a, b) => a.id - b.id)
+  return rows.slice(0, 300)
+})
+
+const avatarCmd = computed(() => {
+  if (!picked.value) return ''
+  const a = attrs.value
+  return `/avatar ${picked.value.id} lv${a.lv} p${a.p} e${a.e} s${a.s}`
+})
+const lineupCmd = computed(() =>
+  team.value.length ? `/lineup ${team.value.map(c => c.id).join(' ')}` : ''
+)
+
+function pick(c) { picked.value = c }
+function addTeam() {
+  const c = picked.value
+  if (!c || team.value.length >= 4 || team.value.some(x => x.id === c.id)) return
+  team.value.push(c)
+}
+function preset(kind) {
+  if (kind === 'max') attrs.value = { lv: 80, p: 6, e: 10, s: 10 }
+  else if (kind === 'e0') attrs.value = { lv: 80, p: 0, e: 0, s: 10 }
+  else attrs.value = { lv: 1, p: 0, e: 0, s: 1 }
+}
+function elName(c) { return t(data.elems[c.elem]) }
+function pathName(c) { return t(data.paths[c.path]) }
+</script>
+
+<template>
+  <div class="grid gap-3.5 lg:grid-cols-[340px_1fr]">
+    <!-- 左：选择 -->
+    <section class="card">
+      <h2 class="card-h">{{ t('1 · 选择角色') }}</h2>
+      <input v-model="q" class="field" :placeholder="t('搜索角色名 / ID')" />
+      <div class="mt-2 flex flex-wrap gap-1.5">
+        <button class="chip" :class="{ on: sort === 'id' }" @click="sort = 'id'">{{ t('按ID') }}</button>
+        <button class="chip" :class="{ on: sort === 'rarity' }" @click="sort = 'rarity'">{{ t('按星级') }}</button>
+        <button class="chip" :class="{ on: sort === 'new' }" @click="sort = 'new'">{{ t('按最新') }}</button>
+      </div>
+      <div class="mt-1.5 flex flex-wrap gap-1.5">
+        <button class="chip" :class="{ on: rarity === 0 }" @click="rarity = 0">{{ t('全部') }}</button>
+        <button v-for="r in [5, 4]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
+          {{ r }}★
+        </button>
+      </div>
+      <div class="mt-1.5 flex flex-wrap gap-1.5">
+        <button class="chip" :class="{ on: elem === '' }" @click="elem = ''">{{ t('全部') }}</button>
+        <button v-for="e in data.elems" :key="e" class="chip !px-2" :class="{ on: elem === e }"
+                :title="t(e)" @click="elem = e">
+          <span class="inline-block h-2.5 w-2.5 rounded-full" :style="{ background: ELEM_COLOR[e] || '#999' }"></span>
+        </button>
+      </div>
+      <div class="mt-1.5 flex flex-wrap gap-1.5">
+        <button class="chip" :class="{ on: path === '' }" @click="path = ''">{{ t('全部') }}</button>
+        <button v-for="p in data.paths" :key="p" class="chip" :class="{ on: path === p }" @click="path = p">
+          {{ t(p) }}
+        </button>
+      </div>
+
+      <div class="mt-2.5 max-h-[46vh] overflow-y-auto pr-0.5 lg:max-h-[52vh]">
+        <button v-for="c in list" :key="c.id"
+                class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
+                :style="picked && picked.id === c.id
+                  ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
+                  : { borderColor: 'transparent', background: 'var(--panel2)' }"
+                @click="pick(c)">
+          <span class="flex h-7 w-7 flex-none items-center justify-center rounded-full text-[11px] font-semibold text-white"
+                :style="{ background: ELEM_COLOR[data.elems[c.elem]] || '#999' }">
+            {{ t(data.elems[c.elem]).slice(0, 1) }}
+          </span>
+          <span class="min-w-0 flex-1">
+            <b class="block truncate text-[13px] font-medium">{{ c.name }}</b>
+            <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
+              {{ pathName(c) }} · {{ c.id }}
+            </em>
+          </span>
+          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(c.rarity) }}</span>
+        </button>
+        <div v-if="!list.length" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
+          {{ t('没有匹配的角色') }}
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：属性 / 组队 / 指令 -->
+    <div class="flex flex-col gap-3.5">
+      <section class="card">
+        <h2 class="card-h">{{ t('2 · 角色属性') }}</h2>
+        <div v-if="!picked" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
+          {{ t('← 先在左侧选一个角色') }}
+        </div>
+        <template v-else>
+          <div class="flex flex-wrap items-center gap-2">
+            <b class="text-[16px]">{{ picked.name }}</b>
+            <span class="rounded-md px-1.5 py-0.5 text-[11px]"
+                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ elName(picked) }}</span>
+            <span class="rounded-md px-1.5 py-0.5 text-[11px]"
+                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ pathName(picked) }}</span>
+            <span class="text-[12px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked.rarity) }}</span>
+            <span class="font-mono text-[12px]" :style="{ color: 'var(--acc)' }">{{ picked.id }}</span>
+          </div>
+
+          <div class="mt-3.5 text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('数值') }}</div>
+          <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <label v-for="f in [['lv','lv'],['p','p'],['e','e'],['s','s']]" :key="f[0]"
+                   class="flex items-center gap-1 rounded-[10px] border px-2 py-1"
+                   :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+              <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ f[1] }}</span>
+              <input v-model.number="attrs[f[0]]" type="number" min="0"
+                     class="w-12 border-0 bg-transparent text-center font-mono text-[13px] outline-none"
+                     :style="{ color: 'var(--txt)' }" />
+            </label>
+          </div>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <button class="chip" @click="preset('max')">{{ t('满级满命') }}</button>
+            <button class="chip" @click="preset('e0')">{{ t('80 级 0 命') }}</button>
+            <button class="chip" @click="preset('min')">{{ t('1 级初始') }}</button>
+          </div>
+        </template>
+      </section>
+
+      <section class="card">
+        <h2 class="card-h">{{ t('4 · 生成指令') }}</h2>
+        <div class="rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
+             :style="{ background: 'var(--cmd-bg)', borderColor: 'var(--line)', color: 'var(--cmd-txt)' }">
+          {{ avatarCmd || '—' }}
+        </div>
+        <button class="btn-primary mt-2" :disabled="!avatarCmd"
+                :style="!avatarCmd ? { background: 'var(--badge)', color: 'var(--dim)', cursor: 'not-allowed' } : {}"
+                @click="copy(avatarCmd, 'avatar')">
+          {{ done === 'avatar' ? t('已复制 ✓') : t('复制属性指令') }}
+        </button>
+      </section>
+
+      <section class="card">
+        <h2 class="card-h">{{ t('3 · 组队') }}</h2>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button class="chip" @click="addTeam">{{ t('+ 加入队伍') }}</button>
+          <button class="chip" @click="team = []">{{ t('清空队伍') }}</button>
+          <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ team.length }} / 4</span>
+        </div>
+        <div class="mt-2 flex min-h-[52px] flex-wrap items-center gap-1.5 rounded-[10px] border p-2"
+             :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+          <button v-for="(c, i) in team" :key="c.id"
+                  class="rounded-full border px-2.5 py-1 text-[12px]"
+                  :style="{ borderColor: 'var(--line)', color: 'var(--txt)' }"
+                  @click="team.splice(i, 1)">{{ c.name }} ×</button>
+          <span v-if="!team.length" class="text-[13px]" :style="{ color: 'var(--dim)' }">—</span>
+        </div>
+        <div class="mt-2 rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
+             :style="{ background: 'var(--cmd-bg)', borderColor: 'var(--line)', color: 'var(--cmd-txt)' }">
+          {{ lineupCmd || '—' }}
+        </div>
+        <button class="btn-primary mt-2" :disabled="!lineupCmd"
+                :style="!lineupCmd ? { background: 'var(--badge)', color: 'var(--dim)', cursor: 'not-allowed' } : { background: 'var(--acc2)', color: '#fff' }"
+                @click="copy(lineupCmd, 'lineup')">
+          {{ done === 'lineup' ? t('已复制 ✓') : t('复制组队指令') }}
+        </button>
+      </section>
+    </div>
+  </div>
+</template>

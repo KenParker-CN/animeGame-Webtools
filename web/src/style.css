@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f4f6fb;
+  --glow: radial-gradient(1200px 620px at 20% -10%, #ffffff 0%, #e8eef8 62%, #f4f6fb 100%);
+  --panel: #ffffff;
+  --panel2: #f7f9fd;
+  --line: #dde3ee;
+  --hoverline: #c2ccdf;
+  --txt: #1b2130;
+  --dim: #6b7488;
+  --acc: #d99a1f;
+  --acc2: #6f5cf0;
+  --ok: #1faf7a;
+  --sel: #fff6e2;
+  --badge: #eef2f9;
+  --cmd-bg: #fffdf6;
+  --cmd-txt: #8a5a00;
+  --header: rgba(244, 246, 251, 0.86);
+}
+.dark {
+  --bg: #0f1117;
+  --glow: radial-gradient(1200px 620px at 20% -10%, #1d2233 0%, #0f1117 58%);
+  --panel: #171a23;
+  --panel2: #1e2230;
+  --line: #2b3040;
+  --hoverline: #3a4460;
+  --txt: #eef1f7;
+  --dim: #98a0b3;
+  --acc: #ffc65c;
+  --acc2: #8b7cf6;
+  --ok: #3ddc97;
+  --sel: #2a2418;
+  --badge: #2b3040;
+  --cmd-bg: #0c0e14;
+  --cmd-txt: #ffe6a8;
+  --header: rgba(15, 17, 23, 0.82);
+}
+
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  background: var(--glow);
+  background-color: var(--bg);
+  color: var(--txt);
+  font-family: "PingFang SC", "Noto Sans SC", system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .card { @apply rounded-[14px] border p-3; background: var(--panel); border-color: var(--line); }
+  .card-h { @apply m-0 mb-2.5 text-[13px] font-semibold tracking-[1px]; color: var(--dim); }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[5px] text-[13px] cursor-pointer select-none;
+    border-color: var(--line); background: transparent; color: var(--dim);
+  }
+  .chip.on { border-color: var(--acc); background: var(--sel); color: var(--txt); }
+  .field {
+    @apply w-full rounded-[10px] border px-3 py-2.5 text-[14px] outline-none;
+    border-color: var(--line); background: var(--panel2); color: var(--txt);
+  }
+  .field:focus { border-color: var(--acc2); }
+  .btn-primary {
+    @apply w-full rounded-[10px] px-3 py-2.5 text-[14px] font-semibold cursor-pointer border-0;
+    background: var(--acc); color: #22190a;
+  }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-soft {
+    @apply rounded-[10px] px-2.5 py-2 text-[13px] cursor-pointer border;
+    border-color: var(--line); background: var(--panel2); color: var(--txt);
+  }
+  .btn-soft:hover { border-color: var(--acc); }
+}

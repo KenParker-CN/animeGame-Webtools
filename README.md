@@ -36,6 +36,21 @@
 - 支持 简体中文 / 繁體中文 / English 三种语言包，在「名称映射（TextMap）」里一键切换：**界面文案 + 全站名称**（角色 / 物品 / 遗器 / 怪物 / 关卡）一起切换，选择会记在本地
 - 也可以手动导入本地的 `TextMapCHS.json` / `TextMapCHT.json` / `TextMapEN.json`；没命中或不想下载时回退页面内置的简体中文名
 
+## 新版（Vue + Vite，迁移中）
+
+仓库根目录的 `index.html` 是当前线上可用的**单文件版**，保持不动。
+
+`web/` 是正在迁移的新架构：Vue 3 + Vite + Tailwind，构建产物同样支持打成单文件，离线双击可用。
+
+```
+cd web
+npm install
+npm run build            # 多文件产物 dist/（Vercel / Pages 用）
+SINGLE=1 npm run build   # 单文件产物 dist/index.html
+```
+
+迁移进度：角色面板（选择 / 属性 / 组队 / 指令 / 双语 / 深浅色）已完成，其余面板仍在旧版。
+
 ## 部署
 
 Vercel：
