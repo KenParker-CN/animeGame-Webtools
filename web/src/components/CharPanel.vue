@@ -4,7 +4,8 @@ import data from '../data/chars.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
-import { charIcons, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
+import { charIcons, charPortrait, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
+import ItemCard from './ItemCard.vue'
 import GameIcon from './GameIcon.vue'
 
 const { t } = useI18n()
@@ -138,9 +139,12 @@ function pathName(c) { return t(data.paths[c.path]) }
           {{ t('← 先在左侧选一个角色') }}
         </div>
         <template v-else>
-          <div class="flex items-center gap-2.5">
-            <GameIcon :cands="charIcons(picked.id)" round :size="48"></GameIcon>
-            <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <div class="flex items-start gap-3">
+            <ItemCard type="char" :name="cName(picked)" :rarity="picked.rarity"
+                      :elem="data.elems[picked.elem]" :path="data.paths[picked.path]"
+                      :portrait="charPortrait(picked.id)"></ItemCard>
+            <div class="flex min-w-0 flex-1 flex-col">
+            <div class="flex flex-wrap items-center gap-2">
             <b class="text-[16px]">{{ cName(picked) }}</b>
             <span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]"
                   :style="{ background: 'var(--badge)', color: 'var(--dim)' }">
@@ -153,9 +157,8 @@ function pathName(c) { return t(data.paths[c.path]) }
             <span class="text-[12px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked.rarity) }}</span>
             <span class="font-mono text-[12px]" :style="{ color: 'var(--acc)' }">{{ picked.id }}</span>
             </div>
-          </div>
 
-          <div class="mt-3.5 text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('数值') }}</div>
+          <div class="mt-3 text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('数值') }}</div>
           <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
             <label v-for="f in [['lv','lv'],['p','p'],['e','e'],['s','s']]" :key="f[0]"
                    class="flex items-center gap-1 rounded-[10px] border px-2 py-1"
@@ -170,6 +173,8 @@ function pathName(c) { return t(data.paths[c.path]) }
             <button class="chip" @click="preset('max')">{{ t('满级满命') }}</button>
             <button class="chip" @click="preset('e0')">{{ t('80 级 0 命') }}</button>
             <button class="chip" @click="preset('min')">{{ t('1 级初始') }}</button>
+          </div>
+            </div>
           </div>
         </template>
       </section>

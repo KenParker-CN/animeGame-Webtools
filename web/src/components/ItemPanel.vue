@@ -5,6 +5,7 @@ import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
 import { itemIcons } from '../composables/useIcon'
+import ItemCard from './ItemCard.vue'
 import GameIcon from './GameIcon.vue'
 
 const { t } = useI18n()
@@ -124,46 +125,49 @@ const cmd = computed(() => {
         </div>
 
         <template v-else>
-          <div class="mb-2.5 flex items-center gap-2.5">
-            <GameIcon :cands="itemIcons(item[0], item[2])" :size="48"></GameIcon>
-            <div class="flex min-w-0 flex-wrap items-center gap-2">
-            <b class="text-[15px]">{{ tm(item[4], item[1]) }}</b>
-            <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[item[2]]) }}</span>
-            <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(item[3]) }}</span>
-            <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ item[0] }}</span>
+          <div class="flex items-start gap-3">
+            <ItemCard :type="isLC ? 'lightcone' : 'item'" :name="tm(item[4], item[1])" :rarity="item[3]"
+                      :icon="itemIcons(item[0], item[2])[0]"></ItemCard>
+            <div class="flex min-w-0 flex-1 flex-col">
+              <div class="flex flex-wrap items-center gap-2">
+                <b class="text-[15px]">{{ tm(item[4], item[1]) }}</b>
+                <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[item[2]]) }}</span>
+                <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(item[3]) }}</span>
+                <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ item[0] }}</span>
+              </div>
+
+              <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('数量') }}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button v-for="v in [1, 5, 10, 50]" :key="v" class="chip" :class="{ on: qty === v }" @click="qty = v">
+                  ×{{ v }}
+                </button>
+                <label class="flex items-center gap-1.5 text-[12px]">
+                  <span>{{ t('自定义') }}</span>
+                  <input v-model.number="qty" type="number" min="1"
+                         class="w-16 rounded-md px-1.5 py-1 text-center text-[12px]"
+                         :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
+                </label>
+              </div>
+
+              <template v-if="isLC">
+                <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('光锥等级 / 叠影') }}</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="flex items-center gap-1.5 text-[12px]">
+                    <span>lv</span>
+                    <input v-model.number="lv" type="number" min="1" max="80"
+                           class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
+                           :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
+                  </label>
+                  <label class="flex items-center gap-1.5 text-[12px]">
+                    <span>r</span>
+                    <input v-model.number="r" type="number" min="1" max="5"
+                           class="w-12 rounded-md px-1.5 py-1 text-center text-[12px]"
+                           :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
+                  </label>
+                </div>
+              </template>
             </div>
           </div>
-
-          <div class="mb-1.5 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('数量') }}</div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button v-for="v in [1, 5, 10, 50]" :key="v" class="chip" :class="{ on: qty === v }" @click="qty = v">
-              ×{{ v }}
-            </button>
-            <label class="flex items-center gap-1.5 text-[12px]">
-              <span>{{ t('自定义') }}</span>
-              <input v-model.number="qty" type="number" min="1"
-                     class="w-16 rounded-md px-1.5 py-1 text-center text-[12px]"
-                     :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
-            </label>
-          </div>
-
-          <template v-if="isLC">
-            <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('光锥等级 / 叠影') }}</div>
-            <div class="flex flex-wrap items-center gap-2">
-              <label class="flex items-center gap-1.5 text-[12px]">
-                <span>lv</span>
-                <input v-model.number="lv" type="number" min="1" max="80"
-                       class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
-                       :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
-              </label>
-              <label class="flex items-center gap-1.5 text-[12px]">
-                <span>r</span>
-                <input v-model.number="r" type="number" min="1" max="5"
-                       class="w-12 rounded-md px-1.5 py-1 text-center text-[12px]"
-                       :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
-              </label>
-            </div>
-          </template>
 
           <div class="mt-3 rounded-[10px] p-2.5" :style="{ background: 'var(--panel2)' }">
             <div class="break-all font-mono text-[13px]" data-noi18n>{{ cmd || '—' }}</div>
