@@ -26,6 +26,13 @@ const subs = ref([])
 /* 遗器可以只有 1–4 条副词条，默认 4 条 */
 const subCount = ref(4)
 const DEFAULT_SUBS = [8, 9, 5, 7]
+/* 档位快捷值：游戏默认最高档 2、18、44、uint32 顶 */
+const STEP_PRESETS = [
+  { label: '2', v: 2 },
+  { label: '18', v: 18 },
+  { label: '44', v: 44 },
+  { label: '离谱', v: 4294967295 }
+]
 
 function setSubCount(n) {
   subCount.value = n
@@ -313,6 +320,10 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                   <span class="whitespace-nowrap text-[10.5px] font-mono" :style="{ color: 'var(--acc)' }">
                     {{ stepLabel(s) }}
                   </span>
+              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-1">
+                <button v-for="pr in STEP_PRESETS" :key="pr.label" class="chip !h-5 !px-1.5 text-[10px]"
+                        :class="{ on: Number(s.step) === pr.v }" @click="s.step = pr.v">{{ t(pr.label) }}</button>
               </div>
               <div v-if="subSum(s)" class="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
                    :style="{ color: 'var(--dim)' }">
