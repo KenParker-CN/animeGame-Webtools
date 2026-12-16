@@ -49,7 +49,9 @@ npm run build            # 多文件产物 dist/（Vercel / Pages 用）
 SINGLE=1 npm run build   # 单文件产物 dist/index.html
 ```
 
-迁移进度：角色面板（选择 / 属性 / 组队 / 指令 / 双语 / 深浅色）已完成，其余面板仍在旧版。
+进度：六个面板（角色 / 物品 / 遗器 / 功能 / 怪物 / 货币战争）已全部迁移完成，界面简中·繁中·英文三语，名称统一走 TextMap（可从 Dimbreath 仓库流式拉取并按语言切换）。
+
+面板按需加载：首屏只带角色数据，物品 / 遗器 / 怪物 / 关卡数据跟着各自面板分块加载。`public/legacy.html` 是迁移前的单文件版，部署后可通过 `/legacy.html` 访问。
 
 ## 部署
 

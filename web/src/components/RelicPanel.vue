@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import data from '../data/relics.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
+import { tm } from '../composables/useTextMap'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -30,7 +31,8 @@ const list = computed(() => {
   let rows = data.relics.filter(r =>
     (rarity.value === 0 || r[4] === rarity.value) &&
     (slot.value === '全部' || r[5] === slot.value) &&
-    (!key || r[1].toLowerCase().includes(key) || r[3].toLowerCase().includes(key) || String(r[0]).includes(key))
+    (!key || tm(r[8], r[1]).toLowerCase().includes(key) || tm(r[9], r[3]).toLowerCase().includes(key) ||
+      r[1].toLowerCase().includes(key) || r[3].toLowerCase().includes(key) || String(r[0]).includes(key))
   )
   rows.sort((a, b) => a[0] - b[0])
   return rows.slice(0, 300)
@@ -127,9 +129,9 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
           <span class="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] text-[11px] font-semibold"
                 :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(r[5]) }}</span>
           <span class="min-w-0 flex-1">
-            <b class="block truncate text-[13px] font-medium">{{ t(r[1]) }}</b>
+            <b class="block truncate text-[13px] font-medium">{{ tm(r[8], r[1]) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
-              {{ t(r[3]) }} · {{ r[0] }}
+              {{ tm(r[9], r[3]) }} · {{ r[0] }}
             </em>
           </span>
           <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(r[4]) }}</span>
@@ -155,11 +157,11 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
 
         <template v-else>
           <div class="mb-2.5 flex flex-wrap items-center gap-2">
-            <b class="text-[15px]">{{ t(picked[1]) }}</b>
+            <b class="text-[15px]">{{ tm(picked[8], picked[1]) }}</b>
             <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(picked[5]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked[4]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ picked[0] }}</span>
-            <span v-if="picked[3]" class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ t(picked[3]) }}</span>
+            <span v-if="picked[3]" class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ tm(picked[9], picked[3]) }}</span>
           </div>
 
           <div class="mb-1.5 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('主词条（s 参数）') }}</div>
