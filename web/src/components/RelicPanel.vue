@@ -327,7 +327,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
               </div>
               <div v-if="subSum(s)" class="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
                    :style="{ color: 'var(--dim)' }">
-                <span>{{ t('估算合计') }}</span>
+                <span>{{ t('预估值') }}</span>
                 <b class="font-mono text-[12px]" :style="{ color: 'var(--acc)' }">
                   {{ fmt(subSum(s).total, subSum(s).isPct) }}
                 </b>
@@ -389,7 +389,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
           <div>· {{ t('服务器硬上限：单条最多 6，一件遗器合计最多 24（4 条 × 6）') }}</div>
           <div>· {{ t('档位实测上限是 4294967295（uint32 顶）：十亿、二十一亿都生效，但 88 亿 / 99 亿会被服务端吞掉，那条词条直接不生成') }}</div>
-          <div>· {{ t('估算合计 = 该档位数值 × 条数，按每次强化都落在同一档估算；游戏内强化是随机的，实际可能略有出入') }}</div>
+          <div>· {{ t('预估值 = 该档位数值 × 条数，按每次强化都落在同一档推算；游戏内强化是随机的，实际可能略有出入') }}</div>
         </div>
       </section>
     </div>
