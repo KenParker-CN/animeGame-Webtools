@@ -14,9 +14,7 @@ const props = defineProps({ tab: { type: String, required: true } })
 const emit = defineEmits(['update:tab', 'lang'])
 
 const TABS = [
-  { id: 'char', zh: '角色' },
-  { id: 'item', zh: '物品' },
-  { id: 'relic', zh: '遗器' },
+  { id: 'get', zh: '获取' },
   { id: 'util', zh: '功能' },
   { id: 'mon', zh: '生成' },
   { id: 'war', zh: '货币战争' }
