@@ -18,7 +18,7 @@ const TABS = [
   { id: 'item', zh: '物品' },
   { id: 'relic', zh: '遗器' },
   { id: 'util', zh: '功能' },
-  { id: 'mon', zh: '怪物' },
+  { id: 'mon', zh: '生成' },
   { id: 'war', zh: '货币战争' }
 ]
 
