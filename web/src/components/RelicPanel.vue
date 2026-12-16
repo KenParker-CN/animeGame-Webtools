@@ -126,20 +126,21 @@ const meta = computed(() => {
 
 const warns = computed(() => {
   const out = []
-  if (subs.value.some(s => s.id && s.cnt > 6)) out.push(t('单条超过 6：游戏内单条最多 6（1 初始 + 5 次强化）'))
   if (meta.value.n && meta.value.total > 9) out.push(t('合计超过 9：5★ 满级正常最多 9（4 初始 + 5 次强化）'))
   return out
 })
 
 function clampCnt(v) {
-  return Math.max(1, Math.min(99, Math.round(Number(v) || 1)))
+  return Math.max(1, Math.min(6, Math.round(Number(v) || 1)))
 }
 /* 只允许整数：小数点后的内容直接丢掉，非法字符一律清掉 */
 function onCnt(s, e) {
   const el = e.target
-  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 2)
-  if (el.value !== raw) el.value = raw
-  s.cnt = raw === '' ? '' : Number(raw)
+  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 1)
+  const n = raw === '' ? '' : Math.min(6, Number(raw))
+  const shown = n === '' ? '' : String(n)
+  if (el.value !== shown) el.value = shown
+  s.cnt = n
 }
 
 function bump(i, d) {
@@ -251,7 +252,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
               </select>
               <div class="mt-1 flex items-center gap-1.5">
                 <button class="chip !h-6 !px-2" @click="bump(i, -1)">−</button>
-                <input :value="s.cnt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                <input :value="s.cnt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
                        class="w-10 rounded-md border-0 bg-transparent px-0 text-center font-mono text-[12px] outline-none"
                        :style="{ color: 'var(--txt)', border: '1px solid var(--line)', background: 'var(--input)' }"
                        @input="onCnt(s, $event)"
@@ -298,7 +299,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
               <span v-if="meta.ideal" class="ml-2">· 5★ {{ t('满级常见合计') }} <b>{{ meta.ideal }}</b></span>
             </div>
             <div v-for="w in warns" :key="w" class="mt-1 text-[11px] leading-relaxed"
-                 :style="{ color: 'var(--danger, #d94f4f)' }">⚠ {{ w }}</div>
+                 :style="{ color: 'var(--dim)' }">ℹ {{ w }}</div>
             <button class="btn-primary mt-2 w-full"
                     :style="!cmd ? { background: 'var(--badge)', color: 'var(--dim)', cursor: 'not-allowed' } : {}"
                     :disabled="!cmd" @click="copy(cmd)">
@@ -322,6 +323,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
+          <div>· {{ t('服务器硬上限：单条最多 6，一件遗器合计最多 24（4 条 × 6）') }}</div>
           <div>· {{ t('估算合计 = 该档位数值 × 条数，按每次强化都落在同一档估算；游戏内强化是随机的，实际可能略有出入') }}</div>
         </div>
       </section>
