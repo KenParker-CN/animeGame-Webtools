@@ -27,6 +27,7 @@ const subCount = ref(4)
 const DEFAULT_SUBS = [8, 9, 5, 7]
 /* 档位快捷值：游戏默认最高档 2、18、44、uint32 顶 */
 const STEP_PRESETS = [
+  { label: '1', v: 1 },
   { label: '2', v: 2 },
   { label: '18', v: 18 },
   { label: '44', v: 44 },
