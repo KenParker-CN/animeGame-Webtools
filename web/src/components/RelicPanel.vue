@@ -111,9 +111,16 @@ const meta = computed(() => {
   return { n, total, ideal: picked.value && picked.value[4] === 5 ? 9 : null }
 })
 
+const warns = computed(() => {
+  const out = []
+  if (subs.value.some(s => s.id && s.cnt > 6)) out.push(t('单条超过 6：游戏内单条最多 6（1 初始 + 5 次强化）'))
+  if (meta.value.n && meta.value.total > 9) out.push(t('合计超过 9：5★ 满级正常最多 9（4 初始 + 5 次强化）'))
+  return out
+})
+
 function bump(i, d) {
   const s = subs.value[i]
-  s.cnt = Math.min(6, Math.max(1, s.cnt + d))
+  s.cnt = Math.min(99, Math.max(1, s.cnt + d))
 }
 watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
 </script>
@@ -252,6 +259,8 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
               <span>{{ t('副词条') }} <b>{{ meta.n }}</b> {{ t('条 / 条数合计') }} <b>{{ meta.total }}</b></span>
               <span v-if="meta.ideal" class="ml-2">· 5★ {{ t('满级常见合计') }} <b>{{ meta.ideal }}</b></span>
             </div>
+            <div v-for="w in warns" :key="w" class="mt-1 text-[11px] leading-relaxed"
+                 :style="{ color: 'var(--danger, #d94f4f)' }">⚠ {{ w }}</div>
             <button class="btn-primary mt-2 w-full"
                     :style="!cmd ? { background: 'var(--badge)', color: 'var(--dim)', cursor: 'not-allowed' } : {}"
                     :disabled="!cmd" @click="copy(cmd)">
