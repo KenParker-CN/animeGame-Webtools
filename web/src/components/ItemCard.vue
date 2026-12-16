@@ -49,9 +49,6 @@ const bg = computed(() => tone.value.bg)
       <!-- 顶部压暗，保证角标可读 -->
       <div class="pointer-events-none absolute inset-x-0 top-0 h-[20%]"
            style="background:linear-gradient(180deg,rgba(0,0,0,.42),transparent)"></div>
-      <!-- 底部渐隐 -->
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[40%]"
-           style="background:linear-gradient(180deg,transparent,rgba(12,8,20,.62) 42%,rgba(12,8,20,.92))"></div>
     </template>
 
     <!-- 光锥 / 物品：居中卡面 -->
@@ -70,11 +67,11 @@ const bg = computed(() => tone.value.bg)
 
     <!-- 底部信息 -->
     <div class="absolute inset-x-0 bottom-0">
-      <div class="px-1.5 pb-1 text-center">
+      <div class="px-1.5 pb-2 text-center">
         <div class="truncate text-[15px] font-semibold leading-snug text-white"
-             style="text-shadow:0 1px 4px rgba(0,0,0,.8)">{{ name }}</div>
+             style="text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.65)">{{ name }}</div>
         <div class="text-[10px] leading-tight tracking-[.12em]"
-             :style="{ color: tone.star, textShadow: '0 1px 3px rgba(0,0,0,.7)' }">
+             :style="{ color: tone.star, textShadow: '0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.6)' }">
           {{ '★'.repeat(rarity) }}
         </div>
       </div>
