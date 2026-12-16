@@ -228,7 +228,10 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
               </select>
               <div class="mt-1 flex items-center gap-1.5">
                 <button class="chip !h-6 !px-2" @click="bump(i, -1)">−</button>
-                <span class="min-w-4 text-center text-[12px]">{{ s.cnt }}</span>
+                <input v-model.number="s.cnt" type="number" min="1" max="99" inputmode="numeric"
+                       class="w-10 rounded-md border-0 bg-transparent px-0 text-center font-mono text-[12px] outline-none"
+                       :style="{ color: 'var(--txt)', border: '1px solid var(--line)', background: 'var(--input)' }"
+                       @change="s.cnt = Math.max(1, Math.min(99, Math.round(Number(s.cnt) || 1)))" />
                 <button class="chip !h-6 !px-2" @click="bump(i, 1)">+</button>
                 <select v-model.number="s.step" :title="t('档位')"
                         class="ml-auto rounded-md px-1 py-0.5 text-[11px]"
