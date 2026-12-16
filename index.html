@@ -46,6 +46,19 @@
   .col{display:flex;flex-direction:column;gap:14px;min-width:0}
   .quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   @media(max-width:520px){.quickgrid{grid-template-columns:1fr}}
+  @media(max-width:560px){
+    header{padding:10px 12px 6px;gap:7px}
+    header h1{font-size:14px;letter-spacing:0}
+    #qqTop{display:none}
+    .aboutbtn{padding:6px 9px;font-size:12px}
+    .aboutbtn.tmbtn span{display:none}
+    .theme-btn{padding:6px 9px}
+    .theme-btn span{display:none}
+    .langbtn{padding:6px 9px}
+    .langbtn i{font-size:12px}
+    .langbtn span{font-size:11px;line-height:1}
+    .langmenu{min-width:150px}
+  }
   .qbtn{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:8px 10px;
     border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left}
   .qbtn:hover{border-color:var(--acc)}
@@ -167,6 +180,18 @@
   .aboutbtn:hover{border-color:var(--acc);color:var(--txt)}
   .aboutbtn.tmbtn{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
   .aboutbtn.tmbtn.on{border-color:var(--ok);color:var(--txt)}
+  .langwrap{position:relative;flex:none;margin-left:6px}
+  .aboutbtn.langbtn{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+  .aboutbtn.langbtn i{font-style:normal;font-size:13px}
+  .langmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:186px;padding:6px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 12px 30px rgba(15,23,42,.16);display:flex;flex-direction:column;gap:2px}
+  .langmenu button{display:flex;align-items:center;padding:9px 12px;border:0;background:transparent;
+    border-radius:10px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;line-height:1.5}
+  .langmenu button.on{background:var(--sel)}
+  .langmenu button:hover{background:var(--sel)}
+  .langmenu button.on b{color:var(--acc)}
+  .langmenu b{font-size:14px;font-weight:600}
   .aboutbtn.tmbtn.on span::after{content:" ✓";color:var(--ok)}
   @media(max-width:560px){.aboutbtn.tmbtn span{display:none}}
   .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;
@@ -219,6 +244,14 @@
   <button class="qqbtn" id="qqTop" title="点击复制群号">Q群 <b>1044187771</b></button>
   <button class="aboutbtn" id="aboutBtn">关于</button>
   <label class="aboutbtn tmbtn" id="tmBtn" title="导入 TextMapCHS.json（全站名称映射，可选）">📥<span>TextMap</span><input id="fTM" type="file" accept=".json" hidden></label>
+  <div class="langwrap" data-noi18n>
+    <button class="aboutbtn langbtn" id="langBtn" title="切换语言 / Language"><i>🌐</i><span id="langNow">中</span></button>
+    <div class="langmenu" id="langMenu" hidden>
+      <button data-lang="CHS"><b>简体中文</b></button>
+      <button data-lang="CHT"><b>繁體中文</b></button>
+      <button data-lang="EN"><b>English</b></button>
+    </div>
+  </div>
   <button class="theme-btn" id="themeBtn"><i>☀</i><span>白夜</span></button>
 </header>
 <div class="tabs">
@@ -1583,6 +1616,22 @@ function tmDate(ts) {
   const d = new Date(ts), p = n => String(n).padStart(2, "0");
   return (d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
+function langShort(code) { return code === "CHT" ? "繁" : (code === "EN" ? "EN" : "中"); }
+function syncLangBtn(code) {
+  const now = document.getElementById("langNow");
+  if (now) now.textContent = langShort(code || (TMETA && TMETA.code) || "CHS");
+  document.querySelectorAll("#langMenu button").forEach(b => {
+    b.classList.toggle("on", b.dataset.lang === (code || ""));
+  });
+}
+function switchLang(code) {
+  setUILang(code);
+  syncLangChips(code);
+  syncLangBtn(code);
+  if (TMETA.code === code && Object.keys(TM).length) { closeTmGate(); return; }
+  tmCancelAuto();
+  tmAutoFetch(code);
+}
 function syncLangChips(code) {
   document.querySelectorAll("#gLangs .chip").forEach(b => {
     b.classList.toggle("on", b.dataset.lang === (code || ""));
@@ -1602,6 +1651,7 @@ function tmGateRender() {
     tip.innerHTML = "角色 / 物品 / 遗器 / 怪物 / 关卡的名称现在按这张表显示。" +
       "要回到页面内置的简体中文名，点「用内置中文」；换语言点上面的按钮即可重新拉取。";
     syncLangChips(TMETA.code || "");
+    syncLangBtn(TMETA.code || "");
   } else {
     src.textContent = "内置（随页面打包）";
     lang.textContent = "简体中文（内置）";
@@ -1609,6 +1659,7 @@ function tmGateRender() {
     tip.innerHTML = "角色 / 物品 / 遗器 / 怪物 / 关卡的名称统一走 TextMap：导入或在线拉取后按表里的文本显示，" +
       "没有对应条目时回退内置简体中文名。";
     syncLangChips("CHS");
+    syncLangBtn("CHS");
   }
 }
 function openTmGate() {
@@ -1942,14 +1993,23 @@ document.getElementById("gDefault").onclick = () => {
 };
 document.getElementById("gClose").onclick = () => { tmCancelAuto(); closeTmGate(); };
 document.querySelectorAll("#gLangs .chip").forEach(b => {
-  b.onclick = () => {
-    const code = b.dataset.lang;
-    if (TMETA.code === code && Object.keys(TM).length) { syncLangChips(code); return; }
-    setUILang(code);
-    tmCancelAuto();
-    tmAutoFetch(code);
+  b.onclick = () => switchLang(b.dataset.lang);
+});
+document.querySelectorAll("#langMenu button").forEach(b => {
+  b.onclick = e => {
+    e.stopPropagation();
+    document.getElementById("langMenu").hidden = true;
+    switchLang(b.dataset.lang);
   };
 });
+(() => {
+  const btn = document.getElementById("langBtn"), menu = document.getElementById("langMenu");
+  if (!btn || !menu) return;
+  btn.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+  document.addEventListener("click", () => { menu.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") menu.hidden = true; });
+  syncLangBtn(TMETA && TMETA.code);
+})();
 document.getElementById("tmGate").onclick = e => {
   if (e.target.id === "tmGate") { tmCancelAuto(); closeTmGate(); }
 };
