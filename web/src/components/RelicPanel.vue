@@ -19,7 +19,6 @@ const picked = ref(null)
 const rightCol = ref(null)
 
 const lv = ref(15)
-const mode = ref('give')
 const maxsteps = ref(false)
 const mainId = ref(0)
 const subs = ref([])
@@ -82,14 +81,14 @@ function useId() {
 const cmd = computed(() => {
   const r = picked.value
   if (!r) return ''
-  const parts = [(mode.value === 'relics' ? '/relics ' : '/give ') + r[0]]
+  const parts = ['/give ' + r[0]]
   if (!isFixed.value && mainId.value) parts.push('s' + mainId.value)
   subs.value.forEach(s => {
     if (!s.id) return
-    parts.push(mode.value === 'relics' ? `${s.id}:${s.cnt}:${s.step}` : `${s.id}:${s.cnt}`)
+    parts.push(`${s.id}:${s.cnt}`)
   })
   parts.push('lv' + lv.value)
-  if (mode.value === 'relics' && maxsteps.value && lv.value < 3) parts.push('-maxsteps')
+  if (maxsteps.value && lv.value < 3) parts.push('-maxsteps')
   return parts.join(' ')
 })
 
@@ -103,9 +102,7 @@ function bump(i, d) {
   const s = subs.value[i]
   s.cnt = Math.min(6, Math.max(1, s.cnt + d))
 }
-watch([mode, lv], () => {
-  if (mode.value !== 'relics' || lv.value >= 3) maxsteps.value = false
-})
+watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
 </script>
 
 <template>
@@ -199,7 +196,7 @@ watch([mode, lv], () => {
                  :style="{ background: 'var(--panel2)' }">
               <div class="mb-1 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
                 <span>{{ t('副词条') }} {{ i + 1 }}</span>
-                <span class="hidden sm:inline">{{ mode === 'relics' ? t('词条:条数:档位') : t('词条:条数') }}</span>
+                <span class="hidden sm:inline">{{ t('词条:条数') }}</span>
               </div>
               <select v-model.number="s.id"
                       class="w-full rounded-md px-1.5 py-1 text-[12px]"
@@ -213,11 +210,6 @@ watch([mode, lv], () => {
                 <button class="chip !h-6 !px-2" @click="bump(i, -1)">−</button>
                 <span class="min-w-4 text-center text-[12px]">{{ s.cnt }}</span>
                 <button class="chip !h-6 !px-2" @click="bump(i, 1)">+</button>
-                <select v-if="mode === 'relics'" v-model.number="s.step"
-                        class="ml-auto rounded-md px-1 py-0.5 text-[11px]"
-                        :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }">
-                  <option v-for="v in [1, 2, 3, 4, 5]" :key="v" :value="v">{{ v }}</option>
-                </select>
               </div>
             </div>
           </div>
@@ -230,11 +222,8 @@ watch([mode, lv], () => {
                      class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
                      :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
             </label>
-            <button class="chip" :class="{ on: mode === 'give' }" @click="mode = 'give'">/give（{{ t('简写') }}）</button>
-            <button class="chip" :class="{ on: mode === 'relics' }" @click="mode = 'relics'">/relics（{{ t('旧版') }}）</button>
-            <label class="flex items-center gap-1.5 text-[12px]"
-                   :style="{ opacity: mode === 'relics' && lv < 3 ? 1 : 0.45 }">
-              <input v-model="maxsteps" type="checkbox" :disabled="mode !== 'relics' || lv >= 3" />
+            <label class="flex items-center gap-1.5 text-[12px]" :style="{ opacity: lv < 3 ? 1 : 0.45 }">
+              <input v-model="maxsteps" type="checkbox" :disabled="lv >= 3" />
               -maxsteps <span :style="{ color: 'var(--dim)' }">（{{ t('仅 lv<3 有效') }}）</span>
             </label>
           </div>
@@ -257,9 +246,9 @@ watch([mode, lv], () => {
       <section class="card">
         <h2 class="card-h">{{ t('格式说明') }}</h2>
         <div class="grid gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
-          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('当前版本推荐用法：遗器ID + 主词条 s + 副词条 词条ID:条数') }}</div>
-          <div>· <code class="font-mono">/relics 61013 s4 8:1:3 9:1:3 lv15</code> — {{ t('旧版服务端的写法，新版已移除该命令') }}</div>
-          <div>· <code class="font-mono">-maxsteps</code> — {{ t('只在遗器 lv<3 时生效，等级高了自己也会到顶') }}</div>
+          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('遗器ID + 主词条 s + 副词条 词条ID:条数') }}</div>
+          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv0 -maxsteps</code> — {{ t('低等级遗器想直接拉满副词条时补 -maxsteps') }}</div>
+          <div>· {{ t('-maxsteps 只在 lv<3 时生效，等级高了自己也会到顶') }}</div>
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
