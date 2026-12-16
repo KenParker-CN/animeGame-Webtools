@@ -145,6 +145,13 @@ function useId() {
   pick([id, '自定义遗器 ' + id, 0, '', 5, '躯干', 53, 5])
 }
 
+/* 服务端限制：只要带档位（id:cnt:step），lv 必须 < 3，否则报错 */
+const hasStep = computed(() => subs.value.slice(0, subCount.value).some(s => s.id && Number(s.step) > 0))
+
+watch([hasStep, lv], () => {
+  if (hasStep.value && Number(lv.value) >= 3) lv.value = 2
+})
+
 const cmd = computed(() => {
   const r = picked.value
   if (!r) return ''
@@ -339,14 +346,20 @@ function bump(i, d) {
           <div class="flex flex-wrap items-center gap-1.5">
             <label class="flex items-center gap-1.5 text-[12px]">
               <span>lv</span>
-              <input v-model.number="lv" type="number" min="0" max="15"
+              <input v-model.number="lv" type="number" min="0" :max="hasStep ? 2 : 15"
                      class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
                      :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
             </label>
           </div>
           <div class="mt-1.5 flex flex-wrap items-center gap-1">
             <button v-for="v in [0, 3, 6, 9, 12, 15]" :key="v" class="chip !h-6 !min-w-7 !px-2 text-[11px]"
-                    :class="{ on: Number(lv) === v }" @click="lv = v">{{ v }}</button>
+                    :class="{ on: Number(lv) === v }"
+                    :disabled="hasStep && v >= 3"
+                    :style="hasStep && v >= 3 ? { opacity: 0.35, cursor: 'not-allowed' } : {}"
+                    @click="lv = v">{{ v }}</button>
+          </div>
+          <div v-if="hasStep" class="mt-1 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
+            {{ t('带档位时等级必须 < 3，否则服务端报错；想要高等级就把档位清空（填 0）') }}
           </div>
 
           <div class="mt-3 rounded-[10px] p-2.5" :style="{ background: 'var(--panel2)' }">
@@ -372,6 +385,7 @@ function bump(i, d) {
           <div>· <code class="font-mono">/give 61013 s4 8:1:3 9:1:3 lv15</code> — {{ t('遗器ID + 主词条 s + 副词条 词条ID:条数:档位') }}</div>
           <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('不写档位就是两段式，档位交给服务端默认') }}</div>
           <div>· {{ t('旧参数 -maxsteps 只是把档位拉满到正常的 2，现在默认档位就是 2，所以不用再带这个尾巴了') }}</div>
+          <div>· {{ t('带档位（id:条数:档位）时 lv 必须小于 3；lv ≥ 3 只能用两段式 id:条数，让服务端自己随机') }}</div>
           <div>· {{ t('主词条 / 固定词条旁的数字都是该星级满级（lv15）的值') }}</div>
           <div>
             · <b>*</b> {{ t('带 * 的是超出正常档位的外推值（5★ 正常只有 1–2 档）；服务器不校验档位上限，填多少都按 base + 每档值 × 档位 给值，实测 8:1:99 能给到 34.67% 暴击率') }}
