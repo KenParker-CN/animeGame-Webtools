@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import data from '../data/relics.json'
+import subaffix from '../data/subaffix.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
@@ -24,7 +25,7 @@ const mainId = ref(0)
 const subs = ref([])
 
 function fmt(v, isPct) {
-  if (isPct) return (v * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
+  if (isPct) return (v * 100).toFixed(2) + '%'
   return String(Math.round(v * 100) / 100)
 }
 
@@ -50,6 +51,19 @@ const mains = computed(() => (picked.value ? data.main[String(picked.value[6])] 
 const subPool = computed(() =>
   picked.value ? data.sub[String(picked.value[7])] || data.sub['5'] || [] : []
 )
+
+const rarKey = computed(() => String(picked.value ? picked.value[4] : 5))
+function subPack() { return subaffix[rarKey.value] || subaffix['5'] }
+function stepVal(id, k) {
+  const arr = (subPack().vals[id - 1] || [])
+  return arr[k - 1]
+}
+function stepText(s, v) {
+  const meta = subPool.value.find(o => o[0] === s.id)
+  const val = stepVal(s.id, v)
+  if (!meta || val == null) return String(v)
+  return `${v} · ${fmt(val, meta[2])}${v > subPack().n ? '*' : ''}`
+}
 
 const fixedInfo = computed(() => {
   const r = picked.value
@@ -214,7 +228,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                         class="ml-auto rounded-md px-1 py-0.5 text-[11px]"
                         :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }">
                   <option :value="0">{{ t('不带档位') }}</option>
-                  <option v-for="v in [1, 2, 3, 4, 5]" :key="v" :value="v">{{ v }}</option>
+                  <option v-for="v in [1, 2, 3, 4, 5]" :key="v" :value="v">{{ stepText(s, v) }}</option>
                 </select>
               </div>
             </div>
@@ -256,6 +270,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
           <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('不写档位就是两段式，档位交给服务端默认') }}</div>
           <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv0 -maxsteps</code> — {{ t('低等级遗器想直接拉满副词条时补 -maxsteps') }}</div>
           <div>· {{ t('-maxsteps 只在 lv<3 时生效，等级高了自己也会到顶') }}</div>
+          <div>· {{ t('档位后面的数值是该档的实际加成，带 * 表示超出正常档位（5★ 只有 1–3 档）') }}</div>
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
