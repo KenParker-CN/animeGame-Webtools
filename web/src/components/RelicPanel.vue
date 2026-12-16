@@ -263,7 +263,27 @@ function bump(i, d) {
             </div>
           </div>
 
-          <div class="mb-1.5 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('主词条（s 参数）') }}</div>
+          <div class="mb-1.5 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('等级') }}</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label class="flex items-center gap-1.5 text-[12px]">
+              <span>lv</span>
+              <input v-model.number="lv" type="number" min="0" :max="hasStep ? 2 : 15"
+                     class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
+                     :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
+            </label>
+          </div>
+          <div class="mt-1.5 flex flex-wrap items-center gap-1">
+            <button v-for="v in [0, 3, 6, 9, 12, 15]" :key="v" class="chip !h-6 !min-w-7 !px-2 text-[11px]"
+                    :class="{ on: Number(lv) === v }"
+                    :disabled="hasStep && v >= 3"
+                    :style="hasStep && v >= 3 ? { opacity: 0.35, cursor: 'not-allowed' } : {}"
+                    @click="lv = v">{{ v }}</button>
+          </div>
+          <div v-if="hasStep" class="mt-1 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
+            {{ t('带档位时等级必须 < 3，否则服务端报错；想要高等级就把档位清空（填 0）') }}
+          </div>
+
+          <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('主词条（s 参数）') }}</div>
           <div v-if="isFixed" class="rounded-[10px] px-3 py-2 text-[13px]" :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
             {{ t(fixedInfo.name) }} · {{ t('固定') }}<template v-if="fixedInfo.val"> · {{ t('满级') }} {{ fixedInfo.val }}</template>
             <span class="ml-1">（{{ t('指令不带 s 参数') }}）</span>
@@ -342,25 +362,7 @@ function bump(i, d) {
             </div>
           </div>
 
-          <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('等级 / 指令格式') }}</div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <label class="flex items-center gap-1.5 text-[12px]">
-              <span>lv</span>
-              <input v-model.number="lv" type="number" min="0" :max="hasStep ? 2 : 15"
-                     class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
-                     :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
-            </label>
-          </div>
-          <div class="mt-1.5 flex flex-wrap items-center gap-1">
-            <button v-for="v in [0, 3, 6, 9, 12, 15]" :key="v" class="chip !h-6 !min-w-7 !px-2 text-[11px]"
-                    :class="{ on: Number(lv) === v }"
-                    :disabled="hasStep && v >= 3"
-                    :style="hasStep && v >= 3 ? { opacity: 0.35, cursor: 'not-allowed' } : {}"
-                    @click="lv = v">{{ v }}</button>
-          </div>
-          <div v-if="hasStep" class="mt-1 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-            {{ t('带档位时等级必须 < 3，否则服务端报错；想要高等级就把档位清空（填 0）') }}
-          </div>
+          <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('指令格式') }}</div>
 
           <div class="mt-3 rounded-[10px] p-2.5" :style="{ background: 'var(--panel2)' }">
             <div class="break-all font-mono text-[13px]" data-noi18n>{{ cmd || '—' }}</div>
