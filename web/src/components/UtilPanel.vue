@@ -30,6 +30,18 @@ const UNLOCK = [
 const unlockSel = ref('all')
 const unlockCmd = computed(() => (unlockSel.value ? `/unlockall ${unlockSel.value}` : ''))
 
+/* /build 装备配置：读取 / save / load */
+const buildAct = ref('get')
+const buildTarget = ref('all')
+const buildName = ref('default')
+const buildCmd = computed(() => {
+  const a = buildAct.value
+  const who = buildTarget.value || 'all'
+  if (a === 'get') return `/build ${who}`
+  const f = (buildName.value || '').trim().replace(/\s+/g, '_') || 'default'
+  return `/build ${a} ${f} ${who}`
+})
+
 const wl = ref('6')
 const copied = ref('')
 function tap(cmd) {
