@@ -98,8 +98,13 @@ const extra = ref('')
 const sceneAuto = ref(false)
 const heroText = ref('')
 const heroType = ref('')
+const rightCol = ref(null)
 
 const sceneSt = computed(() => (stageId.value ? STAGE_BY_ID.get(stageId.value) : null))
+
+function toDetail() {
+  if (window.innerWidth < 768) rightCol.value && rightCol.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 function pickRow(type, row) {
   heroText.value = mname(row) || 'ID ' + row[0]
@@ -111,6 +116,7 @@ function pickRow(type, row) {
     scene.value = String(row[0])
     sceneAuto.value = false
   }
+  toDetail()
 }
 
 function autoFillScene() {
@@ -211,7 +217,7 @@ function clearParams() {
 </script>
 
 <template>
-  <div class="grid gap-3.5 lg:grid-cols-[340px_1fr]">
+  <div class="grid gap-3.5 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <section class="card">
       <h2 class="card-h">{{ t('1 · 怪物 / 物件') }}</h2>
       <input v-model="mq" class="field" :placeholder="t('搜索名称 / ID（也可直接填 ID）')" />
@@ -222,14 +228,14 @@ function clearParams() {
         <button class="chip" :class="{ on: mtype === '物件' }" @click="mtype = '物件'">{{ t('物件') }} {{ monster.prop.length }}</button>
       </div>
 
-      <div class="mt-2.5 max-h-[42vh] overflow-y-auto pr-0.5 lg:max-h-[50vh]">
+      <div class="mt-2.5 max-h-[34vh] overflow-y-auto pr-0.5 md:max-h-[calc(100vh-320px)]">
         <button v-for="[ty, row] in mshown" :key="ty + row[0]"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
                 :style="(ty === 'monster' ? battle : scene) === String(row[0])
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pickRow(ty, row)">
-          <span class="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] text-[10px] font-semibold"
+          <span class="flex h-7 w-7 flex-none items-center justify-center overflow-hidden rounded-[8px] text-[10px] font-semibold"
                 :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(TYPENAME[ty]).slice(0, 1) }}</span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ mname(row) || ('ID ' + row[0]) }}</b>
@@ -252,7 +258,7 @@ function clearParams() {
       </div>
     </section>
 
-    <div class="flex flex-col gap-3.5">
+    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5">
       <section class="card">
         <h2 class="card-h">{{ t('2 · 主 ID（场景 / 战斗，二选一必填）') }}</h2>
 

@@ -19,6 +19,7 @@ const rarity = ref(0)
 const elem = ref('')
 const path = ref('')
 const picked = ref(null)
+const rightCol = ref(null)
 const team = ref([])
 
 const attrs = ref({ lv: 80, p: 6, e: 6, s: 10 })
@@ -46,7 +47,11 @@ const lineupCmd = computed(() =>
   team.value.length ? `/lineup ${team.value.map(c => c.id).join(' ')}` : ''
 )
 
-function pick(c) { picked.value = c }
+function pick(c) {
+  picked.value = c
+  // 手机单列时，选完直接把视线带到右侧详情
+  if (window.innerWidth < 768) rightCol.value && rightCol.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 function addTeam() {
   const c = picked.value
   if (!c || team.value.length >= 4 || team.value.some(x => x.id === c.id)) return
@@ -63,7 +68,7 @@ function pathName(c) { return t(data.paths[c.path]) }
 </script>
 
 <template>
-  <div class="grid gap-3.5 lg:grid-cols-[340px_1fr]">
+  <div class="grid gap-3.5 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <!-- 左：选择 -->
     <section class="card">
       <h2 class="card-h">{{ t('1 · 选择角色') }}</h2>
@@ -79,9 +84,9 @@ function pathName(c) { return t(data.paths[c.path]) }
           {{ r }}★
         </button>
       </div>
-      <div class="mt-1.5 flex flex-wrap gap-1.5">
+      <div class="mt-1.5 flex flex-wrap gap-1">
         <button class="chip" :class="{ on: elem === '' }" @click="elem = ''">{{ t('全部') }}</button>
-        <button v-for="e in data.elems" :key="e" class="chip !px-2" :class="{ on: elem === e }"
+        <button v-for="e in data.elems" :key="e" class="chip !px-1.5" :class="{ on: elem === e }"
                 :title="t(e)" @click="elem = e">
           <span class="inline-block h-2.5 w-2.5 rounded-full" :style="{ background: ELEM_COLOR[e] || '#999' }"></span>
         </button>
@@ -93,14 +98,14 @@ function pathName(c) { return t(data.paths[c.path]) }
         </button>
       </div>
 
-      <div class="mt-2.5 max-h-[46vh] overflow-y-auto pr-0.5 lg:max-h-[52vh]">
+      <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:max-h-[calc(100vh-320px)]">
         <button v-for="c in list" :key="c.id"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
                 :style="picked && picked.id === c.id
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(c)">
-          <span class="flex h-7 w-7 flex-none items-center justify-center rounded-full text-[11px] font-semibold text-white"
+          <span class="flex h-7 w-7 flex-none items-center justify-center overflow-hidden rounded-full text-[11px] font-semibold text-white"
                 :style="{ background: ELEM_COLOR[data.elems[c.elem]] || '#999' }">
             {{ t(data.elems[c.elem]).slice(0, 1) }}
           </span>
@@ -119,7 +124,7 @@ function pathName(c) { return t(data.paths[c.path]) }
     </section>
 
     <!-- 右：属性 / 组队 / 指令 -->
-    <div class="flex flex-col gap-3.5">
+    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5">
       <section class="card">
         <h2 class="card-h">{{ t('2 · 角色属性') }}</h2>
         <div v-if="!picked" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">

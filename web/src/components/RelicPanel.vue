@@ -14,6 +14,7 @@ const q = ref('')
 const rarity = ref(0)
 const slot = ref('全部')
 const picked = ref(null)
+const rightCol = ref(null)
 
 const lv = ref(15)
 const mode = ref('give')
@@ -68,6 +69,7 @@ function pick(r) {
     cnt: 1,
     step: 3
   }))
+  if (window.innerWidth < 768) rightCol.value && rightCol.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 function useId() {
@@ -103,7 +105,7 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
 </script>
 
 <template>
-  <div class="grid gap-3.5 lg:grid-cols-[340px_1fr]">
+  <div class="grid gap-3.5 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <!-- 左：选择遗器 -->
     <section class="card">
       <h2 class="card-h">{{ t('1 · 选择遗器') }}</h2>
@@ -119,14 +121,14 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
         </button>
       </div>
 
-      <div class="mt-2.5 max-h-[44vh] overflow-y-auto pr-0.5 lg:max-h-[52vh]">
+      <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:max-h-[calc(100vh-320px)]">
         <button v-for="r in list" :key="r[0]"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
                 :style="picked && picked[0] === r[0]
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(r)">
-          <span class="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] text-[11px] font-semibold"
+          <span class="flex h-7 w-7 flex-none items-center justify-center overflow-hidden rounded-[8px] text-[11px] font-semibold"
                 :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(r[5]) }}</span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(r[8], r[1]) }}</b>
@@ -147,7 +149,7 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
     </section>
 
     <!-- 右：词条与指令 -->
-    <div class="flex flex-col gap-3.5">
+    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5">
       <section class="card">
         <h2 class="card-h">{{ t('2 · 配置词条') }}</h2>
 
@@ -189,7 +191,7 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
                  :style="{ background: 'var(--panel2)' }">
               <div class="mb-1 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
                 <span>{{ t('副词条') }} {{ i + 1 }}</span>
-                <span>{{ mode === 'relics' ? t('词条:条数:档位') : t('词条:条数') }}</span>
+                <span class="hidden sm:inline">{{ mode === 'relics' ? t('词条:条数:档位') : t('词条:条数') }}</span>
               </div>
               <select v-model.number="s.id"
                       class="w-full rounded-md px-1.5 py-1 text-[12px]"
