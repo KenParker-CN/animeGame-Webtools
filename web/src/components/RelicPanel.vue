@@ -4,6 +4,8 @@ import data from '../data/relics.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
+import { relicIcons } from '../composables/useIcon'
+import GameIcon from './GameIcon.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -128,8 +130,10 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(r)">
-          <span class="flex h-7 w-7 flex-none items-center justify-center overflow-hidden rounded-[8px] text-[11px] font-semibold"
-                :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(r[5]) }}</span>
+          <GameIcon :cands="relicIcons(r[2], r[5])" :size="36" bg="#eae6df">
+            <span class="flex h-full w-full items-center justify-center text-[11px] font-semibold"
+                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(r[5]) }}</span>
+          </GameIcon>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(r[8], r[1]) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
@@ -158,12 +162,15 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
         </div>
 
         <template v-else>
-          <div class="mb-2.5 flex flex-wrap items-center gap-2">
+          <div class="mb-2.5 flex items-center gap-2.5">
+            <GameIcon :cands="relicIcons(picked[2], picked[5])" :size="60" bg="#eae6df"></GameIcon>
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
             <b class="text-[15px]">{{ tm(picked[8], picked[1]) }}</b>
             <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(picked[5]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked[4]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ picked[0] }}</span>
             <span v-if="picked[3]" class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ tm(picked[9], picked[3]) }}</span>
+            </div>
           </div>
 
           <div class="mb-1.5 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('主词条（s 参数）') }}</div>
