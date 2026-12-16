@@ -63,8 +63,8 @@ function stepVal(id, k) {
 /* 任意档位都能算：正常档位是 1..n，超过就往公式外推 */
 function onStep(s, e) {
   const el = e.target
-  // 不设上限，只挡非数字和超长（10 位到 99 亿，已远超 int32）
-  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 10)
+  // 不设上限，只挡非数字和超长（12 位，实测百亿级仍然生效）
+  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 12)
   if (el.value !== raw) el.value = raw
   s.step = raw === '' ? 0 : Number(raw)
 }
@@ -83,11 +83,6 @@ function stepLabel(s) {
   const v = stepVal(s.id, k)
   if (v == null) return ''
   return fmt(v, meta[2]) + (k > subPack().n ? '*' : '')
-}
-
-const STEP_INT32_MAX = 2147483647
-function stepOverflow(s) {
-  return Number(s.step) > STEP_INT32_MAX
 }
 
 /* 单条副词条的估算合计：每次强化都取当前档位 */
@@ -295,9 +290,6 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                   <span class="whitespace-nowrap text-[10.5px] font-mono" :style="{ color: 'var(--acc)' }">
                     {{ stepLabel(s) }}
                   </span>
-                <span v-if="stepOverflow(s)" class="whitespace-nowrap text-[10px]" :style="{ color: 'var(--danger, #d94f4f)' }">
-                  ⚠ {{ t('超 int32') }}
-                </span>
               </div>
               <div v-if="subSum(s)" class="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
                    :style="{ color: 'var(--dim)' }">
@@ -358,6 +350,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
           <div>· {{ t('服务器硬上限：单条最多 6，一件遗器合计最多 24（4 条 × 6）') }}</div>
+          <div>· {{ t('档位本身没有上限，实测 99 亿都生效（客户端按浮点算，位数越多精度越差）') }}</div>
           <div>· {{ t('估算合计 = 该档位数值 × 条数，按每次强化都落在同一档估算；游戏内强化是随机的，实际可能略有出入') }}</div>
         </div>
       </section>
