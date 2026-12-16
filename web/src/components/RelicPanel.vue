@@ -1,0 +1,255 @@
+<script setup>
+import { ref, computed, watch } from 'vue'
+import data from '../data/relics.json'
+import { useI18n } from '../composables/useI18n'
+import { useCopy } from '../composables/useCopy'
+
+const { t } = useI18n()
+const { copy, done } = useCopy()
+
+const SLOTS = ['全部', '头', '手', '躯干', '脚', '位面球', '连结绳']
+
+const q = ref('')
+const rarity = ref(0)
+const slot = ref('全部')
+const picked = ref(null)
+
+const lv = ref(15)
+const mode = ref('give')
+const maxsteps = ref(false)
+const mainId = ref(0)
+const subs = ref([])
+
+function fmt(v, isPct) {
+  if (isPct) return (v * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
+  return String(Math.round(v * 100) / 100)
+}
+
+const list = computed(() => {
+  const key = q.value.trim().toLowerCase()
+  let rows = data.relics.filter(r =>
+    (rarity.value === 0 || r[4] === rarity.value) &&
+    (slot.value === '全部' || r[5] === slot.value) &&
+    (!key || r[1].toLowerCase().includes(key) || r[3].toLowerCase().includes(key) || String(r[0]).includes(key))
+  )
+  rows.sort((a, b) => a[0] - b[0])
+  return rows.slice(0, 300)
+})
+
+const idHint = computed(() => {
+  const key = q.value.trim()
+  return !list.value.length && /^\d{5,6}$/.test(key) ? key : ''
+})
+
+const isFixed = computed(() => picked.value && (picked.value[5] === '头' || picked.value[5] === '手'))
+const mains = computed(() => (picked.value ? data.main[String(picked.value[6])] || [] : []))
+const subPool = computed(() =>
+  picked.value ? data.sub[String(picked.value[7])] || data.sub['5'] || [] : []
+)
+
+const fixedInfo = computed(() => {
+  const r = picked.value
+  if (!r) return null
+  const ms = data.main[String(r[6])] || []
+  const mult = r[4] === 5 ? 6.25 : r[4] === 4 ? 5 : r[4] === 3 ? 3.75 : 2.5
+  if (!ms.length) return { name: '', val: '' }
+  return { name: ms[0][1], val: r[4] === 5 ? fmt(ms[0][3] * mult, ms[0][2]) : '' }
+})
+
+function pick(r) {
+  picked.value = r
+  const ms = data.main[String(r[6])] || []
+  mainId.value = ms.length ? ms[0][0] : 0
+  const pool = data.sub[String(r[7])] || data.sub['5'] || []
+  subs.value = [8, 9, 5, 7].map(id => ({
+    id: pool.some(s => s[0] === id) ? id : 0,
+    cnt: 1,
+    step: 3
+  }))
+}
+
+function useId() {
+  const id = parseInt(idHint.value, 10)
+  pick([id, '自定义遗器 ' + id, 0, '', 5, '躯干', 53, 5])
+}
+
+const cmd = computed(() => {
+  const r = picked.value
+  if (!r) return ''
+  const parts = [(mode.value === 'relics' ? '/relics ' : '/give ') + r[0]]
+  if (!isFixed.value && mainId.value) parts.push('s' + mainId.value)
+  subs.value.forEach(s => {
+    if (!s.id) return
+    parts.push(mode.value === 'relics' ? `${s.id}:${s.cnt}:${s.step}` : `${s.id}:${s.cnt}`)
+  })
+  parts.push('lv' + lv.value)
+  if (mode.value === 'relics' && maxsteps.value) parts.push('-maxsteps')
+  return parts.join(' ')
+})
+
+const meta = computed(() => {
+  const n = subs.value.filter(s => s.id).length
+  const total = subs.value.reduce((a, s) => a + (s.id ? s.cnt : 0), 0)
+  return { n, total, ideal: picked.value && picked.value[4] === 5 ? 9 : null }
+})
+
+function bump(i, d) {
+  const s = subs.value[i]
+  s.cnt = Math.min(6, Math.max(1, s.cnt + d))
+}
+watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
+</script>
+
+<template>
+  <div class="grid gap-3.5 lg:grid-cols-[340px_1fr]">
+    <!-- 左：选择遗器 -->
+    <section class="card">
+      <h2 class="card-h">{{ t('1 · 选择遗器') }}</h2>
+      <input v-model="q" class="field" :placeholder="t('搜索遗器名 / 套装名 / ID')" />
+      <div class="mt-1.5 flex flex-wrap gap-1.5">
+        <button v-for="r in [0, 5, 4, 3, 2]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
+          {{ r ? r + '★' : t('全部') }}
+        </button>
+      </div>
+      <div class="mt-1.5 flex flex-wrap gap-1.5">
+        <button v-for="s in SLOTS" :key="s" class="chip" :class="{ on: slot === s }" @click="slot = s">
+          {{ t(s) }}
+        </button>
+      </div>
+
+      <div class="mt-2.5 max-h-[44vh] overflow-y-auto pr-0.5 lg:max-h-[52vh]">
+        <button v-for="r in list" :key="r[0]"
+                class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
+                :style="picked && picked[0] === r[0]
+                  ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
+                  : { borderColor: 'transparent', background: 'var(--panel2)' }"
+                @click="pick(r)">
+          <span class="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] text-[11px] font-semibold"
+                :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(r[5]) }}</span>
+          <span class="min-w-0 flex-1">
+            <b class="block truncate text-[13px] font-medium">{{ t(r[1]) }}</b>
+            <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
+              {{ t(r[3]) }} · {{ r[0] }}
+            </em>
+          </span>
+          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(r[4]) }}</span>
+        </button>
+
+        <div v-if="!list.length" class="py-5 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
+          {{ t('没有匹配的遗器') }}
+        </div>
+        <button v-if="idHint" class="btn-soft mt-1 w-full" @click="useId">
+          {{ t('直接使用 ID') }} {{ idHint }}
+        </button>
+      </div>
+    </section>
+
+    <!-- 右：词条与指令 -->
+    <div class="flex flex-col gap-3.5">
+      <section class="card">
+        <h2 class="card-h">{{ t('2 · 配置词条') }}</h2>
+
+        <div v-if="!picked" class="py-2 text-[13px]" :style="{ color: 'var(--dim)' }">
+          {{ t('← 先在左侧选一件遗器') }}
+        </div>
+
+        <template v-else>
+          <div class="mb-2.5 flex flex-wrap items-center gap-2">
+            <b class="text-[15px]">{{ t(picked[1]) }}</b>
+            <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(picked[5]) }}</span>
+            <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked[4]) }}</span>
+            <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ picked[0] }}</span>
+            <span v-if="picked[3]" class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ t(picked[3]) }}</span>
+          </div>
+
+          <div class="mb-1.5 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('主词条（s 参数）') }}</div>
+          <div v-if="isFixed" class="rounded-[10px] px-3 py-2 text-[13px]" :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
+            {{ t(fixedInfo.name) }} · {{ t('固定') }}<template v-if="fixedInfo.val"> · {{ t('满级') }} {{ fixedInfo.val }}</template>
+            <span class="ml-1">（{{ t('指令不带 s 参数') }}）</span>
+          </div>
+          <div v-else-if="!mains.length" class="rounded-[10px] px-3 py-2 text-[13px]" :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
+            {{ t('该部位主词条数据缺失，可手动在指令里补 s 值') }}
+          </div>
+          <div v-else class="flex flex-wrap gap-1.5">
+            <button v-for="m in mains" :key="m[0]" class="chip !h-auto !flex-col !items-start !gap-0.5 !px-2.5 !py-1.5"
+                    :class="{ on: mainId === m[0] }" @click="mainId = m[0]">
+              <span>{{ t(m[1]) }}</span>
+              <small class="text-[10px] opacity-70">
+                s{{ m[0] }}<template v-if="picked[4] === 5"> · {{ t('满级') }} {{ fmt(m[3] * 6.25, m[2]) }}</template>
+                <template v-else-if="m[3]"> · {{ fmt(m[3], m[2]) }}</template>
+              </small>
+            </button>
+          </div>
+
+          <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('副词条（最多 4 条）') }}</div>
+          <div class="grid gap-2 sm:grid-cols-2">
+            <div v-for="(s, i) in subs" :key="i" class="rounded-[10px] p-2"
+                 :style="{ background: 'var(--panel2)' }">
+              <div class="mb-1 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
+                <span>{{ t('副词条') }} {{ i + 1 }}</span>
+                <span>{{ mode === 'relics' ? t('词条:条数:档位') : t('词条:条数') }}</span>
+              </div>
+              <select v-model.number="s.id"
+                      class="w-full rounded-md px-1.5 py-1 text-[12px]"
+                      :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }">
+                <option :value="0">— {{ t('空') }} —</option>
+                <option v-for="o in subPool" :key="o[0]" :value="o[0]">
+                  {{ o[0] }} · {{ t(o[1]) }}{{ o[3] ? ` (${fmt(o[3], o[2])})` : '' }}
+                </option>
+              </select>
+              <div class="mt-1 flex items-center gap-1.5">
+                <button class="chip !h-6 !px-2" @click="bump(i, -1)">−</button>
+                <span class="min-w-4 text-center text-[12px]">{{ s.cnt }}</span>
+                <button class="chip !h-6 !px-2" @click="bump(i, 1)">+</button>
+                <select v-if="mode === 'relics'" v-model.number="s.step"
+                        class="ml-auto rounded-md px-1 py-0.5 text-[11px]"
+                        :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }">
+                  <option v-for="v in [1, 2, 3, 4, 5]" :key="v" :value="v">{{ v }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('等级 / 指令格式') }}</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label class="flex items-center gap-1.5 text-[12px]">
+              <span>lv</span>
+              <input v-model.number="lv" type="number" min="0" max="15"
+                     class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
+                     :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
+            </label>
+            <button class="chip" :class="{ on: mode === 'give' }" @click="mode = 'give'">/give（{{ t('简写') }}）</button>
+            <button class="chip" :class="{ on: mode === 'relics' }" @click="mode = 'relics'">/relics（{{ t('可带档位') }}）</button>
+            <label class="flex items-center gap-1.5 text-[12px]" :style="{ opacity: mode === 'relics' ? 1 : 0.45 }">
+              <input v-model="maxsteps" type="checkbox" :disabled="mode !== 'relics'" /> -maxsteps
+            </label>
+          </div>
+
+          <div class="mt-3 rounded-[10px] p-2.5" :style="{ background: 'var(--panel2)' }">
+            <div class="break-all font-mono text-[13px]" data-noi18n>{{ cmd || '—' }}</div>
+            <div class="mt-1 text-[11px]" :style="{ color: 'var(--dim)' }">
+              <span>{{ t('副词条') }} <b>{{ meta.n }}</b> {{ t('条 / 条数合计') }} <b>{{ meta.total }}</b></span>
+              <span v-if="meta.ideal" class="ml-2">· 5★ {{ t('满级常见合计') }} <b>{{ meta.ideal }}</b></span>
+            </div>
+            <button class="btn-primary mt-2 w-full"
+                    :style="!cmd ? { background: 'var(--badge)', color: 'var(--dim)', cursor: 'not-allowed' } : {}"
+                    :disabled="!cmd" @click="copy(cmd)">
+              {{ done ? t('已复制') : t('复制指令') }}
+            </button>
+          </div>
+        </template>
+      </section>
+
+      <section class="card">
+        <h2 class="card-h">{{ t('格式说明') }}</h2>
+        <div class="grid gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
+          <div>· <code class="font-mono">/relics 61013 s4 8:1:3 9:1:3 lv15</code> — {{ t('遗器ID + 主词条 s + 副词条 词条ID:条数:档位') }}</div>
+          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('简写模式，副词条只填 词条ID:条数') }}</div>
+          <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
+          <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
+          <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
