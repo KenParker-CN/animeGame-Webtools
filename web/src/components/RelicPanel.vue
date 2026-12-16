@@ -130,7 +130,7 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(r)">
-          <GameIcon :cands="relicIcons(r[2], r[5])" :size="36" img-class="relic-glyph">
+          <GameIcon :cands="relicIcons(r[2], r[5])" :size="36">
             <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t(r[5]) }}</span>
           </GameIcon>
           <span class="min-w-0 flex-1">
@@ -162,7 +162,7 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
 
         <template v-else>
           <div class="mb-2.5 flex items-center gap-2.5">
-            <GameIcon :cands="relicIcons(picked[2], picked[5])" :size="60" img-class="relic-glyph"></GameIcon>
+            <GameIcon :cands="relicIcons(picked[2], picked[5])" :size="60"></GameIcon>
             <div class="flex min-w-0 flex-wrap items-center gap-2">
             <b class="text-[15px]">{{ tm(picked[8], picked[1]) }}</b>
             <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(picked[5]) }}</span>

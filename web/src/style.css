@@ -73,7 +73,3 @@ body {
   }
   .btn-soft:hover { border-color: var(--acc); }
 }
-
-/* 遗器图标是深色线稿：浅色主题直接显示，深色主题反色 */
-.relic-glyph { filter: contrast(1.1) brightness(.95); }
-.dark .relic-glyph { filter: invert(1) brightness(1.5); }
