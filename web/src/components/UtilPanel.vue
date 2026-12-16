@@ -2,6 +2,8 @@
 import { ref, computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
+import { tm } from '../composables/useTextMap'
+import charsData from '../data/chars.json'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -35,6 +37,18 @@ const unlockCmd = computed(() => {
   if (!unlock.value.length) return ''
   const order = UNLOCK.map(u => u[0]).filter(k => unlock.value.includes(k))
   return '/unlockall ' + order.join(' ')
+})
+
+/* /build 装备配置 */
+const buildAct = ref('get')
+const buildTarget = ref('all')
+const buildName = ref('default')
+const buildCmd = computed(() => {
+  const a = buildAct.value
+  const who = buildTarget.value || 'all'
+  if (a === 'get') return `/build ${who}`
+  const f = (buildName.value || '').trim().replace(/\s+/g, '_') || 'default'
+  return `/build ${a} ${f} ${who}`
 })
 
 const wl = ref('6')
@@ -104,6 +118,45 @@ function tap(cmd) {
       <div class="mt-2 grid gap-1 text-[11.5px] leading-relaxed" :style="{ color: 'var(--dim)' }">
         <div>· {{ t('勾「全部」等于 all，会把下面各项一起放行') }}</div>
         <div>· {{ t('path 解锁主角全部命途，grid / rogue 属版本玩法内容') }}</div>
+      </div>
+    </section>
+
+    <section class="card self-start md:col-span-2">
+      <h2 class="card-h">{{ t('4 · 装备配置 /build') }}</h2>
+      <div class="flex flex-wrap gap-1.5">
+        <button class="chip" :class="{ on: buildAct === 'get' }" @click="buildAct = 'get'">{{ t('读取配置') }}</button>
+        <button class="chip" :class="{ on: buildAct === 'save' }" @click="buildAct = 'save'">{{ t('保存 save') }}</button>
+        <button class="chip" :class="{ on: buildAct === 'load' }" @click="buildAct = 'load'">{{ t('载入 load') }}</button>
+      </div>
+      <div class="mt-2 flex flex-wrap items-center gap-1.5">
+        <label v-if="buildAct !== 'get'" class="flex items-center gap-1 rounded-[10px] border px-2 py-1"
+               :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+          <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('配置名') }}</span>
+          <input v-model="buildName" class="w-28 border-0 bg-transparent text-[13px] outline-none"
+                 :style="{ color: 'var(--txt)' }" placeholder="default" />
+        </label>
+        <label class="flex items-center gap-1 rounded-[10px] border px-2 py-1"
+               :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+          <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('目标') }}</span>
+          <select v-model="buildTarget" class="max-w-[190px] border-0 bg-transparent text-[13px] outline-none"
+                  :style="{ color: 'var(--txt)' }">
+            <option value="all">{{ t('全部角色') }}</option>
+            <option v-for="c in charsData.chars" :key="c.id" :value="String(c.id)">
+              {{ tm(c.hash, c.name) }} · {{ c.id }}
+            </option>
+          </select>
+        </label>
+      </div>
+      <div class="mt-2 rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
+           :style="{ background: 'var(--cmd-bg)', borderColor: 'var(--line)', color: 'var(--cmd-txt)' }">
+        {{ buildCmd }}
+      </div>
+      <button class="btn-primary mt-2" @click="copy(buildCmd, 'build')">
+        {{ done === 'build' ? t('已复制 ✓') : t('复制配置指令') }}
+      </button>
+      <div class="mt-2 grid gap-1 text-[11.5px] leading-relaxed" :style="{ color: 'var(--dim)' }">
+        <div>· {{ t('配置文件在 data/save/build/player/[uid]/<配置名>.json') }}</div>
+        <div>· {{ t('save 会把当前账号的装备存到服务器，load 换回来；配置名别用空格') }}</div>
       </div>
     </section>
   </div>
