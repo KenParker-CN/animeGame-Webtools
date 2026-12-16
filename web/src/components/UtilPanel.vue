@@ -60,6 +60,7 @@ const giveSel = ref('all')
 const giveCmd = computed(() => (giveSel.value ? `/giveall ${giveSel.value}` : ''))
 
 const wl = ref('6')
+const plv = ref(70)
 const copied = ref('')
 function tap(cmd) {
   copy(cmd)
@@ -87,7 +88,7 @@ function tap(cmd) {
     </section>
 
     <section class="card self-start">
-      <h2 class="card-h">{{ t('2 · 世界等级') }}</h2>
+      <h2 class="card-h">{{ t('2 · 等级设置') }}</h2>
       <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-2 text-[13px]">
           <span class="font-mono">/worldlevel</span>
@@ -96,9 +97,22 @@ function tap(cmd) {
             <option v-for="v in ['0','1','2','3','4','5','6']" :key="v" :value="v">{{ v }}</option>
           </select>
         </label>
-        <button class="chip !h-8" :class="{ on: done }" @click="copy('/worldlevel ' + wl)">
-          {{ done ? t('已复制') : t('复制') }}
+        <button class="chip !h-8" :class="{ on: done === 'wl' }" @click="copy('/worldlevel ' + wl, 'wl')">
+          {{ done === 'wl' ? t('已复制') : t('复制') }}
         </button>
+        <span class="text-[11px]" :style="{ color: 'var(--dim)' }">{{ t('世界等级（均衡等级）0–6') }}</span>
+      </div>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <label class="flex items-center gap-2 text-[13px]">
+          <span class="font-mono">/level</span>
+          <input v-model.number="plv" type="number" min="1" max="70"
+                 class="w-16 rounded-md px-1.5 py-1 text-center text-[13px] font-mono"
+                 :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
+        </label>
+        <button class="chip !h-8" :class="{ on: done === 'lv' }" @click="copy('/level ' + plv, 'lv')">
+          {{ done === 'lv' ? t('已复制') : t('复制') }}
+        </button>
+        <span class="text-[11px]" :style="{ color: 'var(--dim)' }">{{ t('账号等级（开拓等级）1–70') }}</span>
       </div>
       <div class="mt-3 grid gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
         <div>· {{ t('快捷指令：') }}<code class="font-mono">/energy</code> <code class="font-mono">/heal</code>
