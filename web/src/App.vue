@@ -8,6 +8,7 @@ import { useCopy } from './composables/useCopy'
 // 面板按需加载：数据（物品 4k 条 / 怪物 3k 条 / 关卡 3w 条）跟着各自的包走，不压首屏
 const UtilPanel = defineAsyncComponent(() => import('./components/UtilPanel.vue'))
 const MonsterPanel = defineAsyncComponent(() => import('./components/MonsterPanel.vue'))
+const MissionPanel = defineAsyncComponent(() => import('./components/MissionPanel.vue'))
 const WarsPanel = defineAsyncComponent(() => import('./components/WarsPanel.vue'))
 
 const { t } = useI18n()
@@ -23,6 +24,7 @@ const tab = ref('get')
     <GetPanel v-if="tab === 'get'" />
     <UtilPanel v-else-if="tab === 'util'" />
     <MonsterPanel v-else-if="tab === 'mon'" />
+    <MissionPanel v-else-if="tab === 'mission'" />
     <WarsPanel v-else-if="tab === 'war'" />
 
     <footer class="mt-8 flex flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed"

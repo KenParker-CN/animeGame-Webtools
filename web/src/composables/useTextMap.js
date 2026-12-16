@@ -27,12 +27,13 @@ export const tmCount = computed(() => Object.keys(TM.value).length)
 
 /** 本工具用到的全部 hash，拉取时只留这些（数据按需加载，避免首屏拖大） */
 async function neededHashes() {
-  const [chars, items, relics, monster, stage] = await Promise.all([
+  const [chars, items, relics, monster, stage, missions] = await Promise.all([
     import('../data/chars.json'),
     import('../data/items.json'),
     import('../data/relics.json'),
     import('../data/monster.json'),
-    import('../data/stage.json')
+    import('../data/stage.json'),
+    import('../data/missions.json')
   ])
   const set = new Set()
   chars.default.chars.forEach(c => c.hash && set.add(String(c.hash)))
@@ -40,6 +41,7 @@ async function neededHashes() {
   relics.default.relics.forEach(r => { if (r[8]) set.add(String(r[8])); if (r[9]) set.add(String(r[9])) })
   ;['npc', 'mon', 'prop'].forEach(k => monster.default[k].forEach(r => r[1] && set.add(String(r[1]))))
   stage.default.hashes.forEach(h => set.add(String(h)))
+  missions.default.rows.forEach(r => r[1] && set.add(String(r[1])))
   return Array.from(set)
 }
 

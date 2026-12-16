@@ -17,6 +17,7 @@ const TABS = [
   { id: 'get', zh: '获取' },
   { id: 'util', zh: '功能' },
   { id: 'mon', zh: '生成' },
+  { id: 'mission', zh: '任务' },
   { id: 'war', zh: '货币战争' }
 ]
 
