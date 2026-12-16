@@ -55,14 +55,33 @@ const subPool = computed(() =>
 const rarKey = computed(() => String(picked.value ? picked.value[4] : 5))
 function subPack() { return subaffix[rarKey.value] || subaffix['5'] }
 function stepVal(id, k) {
-  const arr = (subPack().vals[id - 1] || [])
-  return arr[k - 1]
+  const p = subPack()
+  const b = p.base[id - 1], st = p.step[id - 1]
+  if (b == null || st == null) return null
+  return b + st * k
+}
+/* 任意档位都能算：正常档位是 1..n，超过就往公式外推 */
+function onStep(s, e) {
+  const el = e.target
+  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 2)
+  if (el.value !== raw) el.value = raw
+  s.step = raw === '' ? 0 : Math.min(99, Number(raw))
 }
 function stepText(s, v) {
   const meta = subPool.value.find(o => o[0] === s.id)
   const val = stepVal(s.id, v)
   if (!meta || val == null) return String(v)
   return `${v} · ${fmt(val, meta[2])}${v > subPack().n ? '*' : ''}`
+}
+
+function stepLabel(s) {
+  const meta = subPool.value.find(o => o[0] === s.id)
+  if (!meta) return ''
+  const k = s.step
+  if (!k) return t('服务端默认')
+  const v = stepVal(s.id, k)
+  if (v == null) return ''
+  return fmt(v, meta[2]) + (k > subPack().n ? '*' : '')
 }
 
 /* 单条副词条的估算合计：每次强化都取当前档位 */
@@ -258,12 +277,17 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                        @input="onCnt(s, $event)"
                        @blur="s.cnt = clampCnt(s.cnt)" />
                 <button class="chip !h-6 !px-2" @click="bump(i, 1)">+</button>
-                <select v-model.number="s.step" :title="t('档位')"
-                        class="ml-auto rounded-md px-1 py-0.5 text-[11px]"
-                        :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }">
-                  <option :value="0">{{ t('不带档位') }}</option>
-                  <option v-for="v in [1, 2, 3, 4, 5]" :key="v" :value="v">{{ stepText(s, v) }}</option>
-                </select>
+                <div class="ml-auto flex items-center gap-1">
+                  <span class="text-[10px]" :style="{ color: 'var(--dim)' }">{{ t('档位') }}</span>
+                  <input :value="s.step" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                         class="w-7 rounded-md px-0 py-0.5 text-center font-mono text-[11px] outline-none"
+                         :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }"
+                         :placeholder="t('自动')"
+                         @input="onStep(s, $event)" />
+                  <span class="min-w-11 text-[10.5px] font-mono" :style="{ color: 'var(--acc)' }">
+                    {{ stepLabel(s) }}
+                  </span>
+                </div>
               </div>
               <div v-if="subSum(s)" class="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
                    :style="{ color: 'var(--dim)' }">
@@ -318,7 +342,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
           <div>· {{ t('-maxsteps 只在 lv<3 时生效，等级高了自己也会到顶') }}</div>
           <div>· {{ t('主词条 / 固定词条旁的数字都是该星级满级（lv15）的值') }}</div>
           <div>
-            · <b>*</b> {{ t('档位数值后面的星号表示该档超出正常范围（5★ 只有 1–2 档），是按公式外推的，游戏内不会出现') }}
+            · <b>*</b> {{ t('带 * 的是超出正常档位的外推值（5★ 正常只有 1–2 档）；服务器不校验档位上限，填多少都按 base + 每档值 × 档位 给值，实测 8:1:99 能给到 34.67% 暴击率') }}
           </div>
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
