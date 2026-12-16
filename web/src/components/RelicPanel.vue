@@ -100,6 +100,7 @@ function stepText(s, v) {
 function stepLabel(s) {
   const meta = subPool.value.find(o => o[0] === s.id)
   if (!meta) return ''
+  if (lvLocked.value) return t('等级≥3 不可设')
   const k = s.step
   if (!k) return t('服务端默认')
   const v = stepVal(s.id, k)
@@ -145,12 +146,9 @@ function useId() {
   pick([id, '自定义遗器 ' + id, 0, '', 5, '躯干', 53, 5])
 }
 
-/* 服务端限制：只要带档位（id:cnt:step），lv 必须 < 3，否则报错 */
+/* 服务端限制：lv ≥ 3 时不能带档位，此时档位整体置灰、指令只出两段式 */
 const hasStep = computed(() => subs.value.slice(0, subCount.value).some(s => s.id && Number(s.step) > 0))
-
-watch([hasStep, lv], () => {
-  if (hasStep.value && Number(lv.value) >= 3) lv.value = 2
-})
+const lvLocked = computed(() => Number(lv.value) >= 3)
 
 const cmd = computed(() => {
   const r = picked.value
@@ -160,7 +158,7 @@ const cmd = computed(() => {
   subs.value.forEach(s => {
     if (!s.id) return
     const cnt = clampCnt(s.cnt)
-    parts.push(s.step ? `${s.id}:${cnt}:${s.step}` : `${s.id}:${cnt}`)
+    parts.push(s.step && !lvLocked.value ? `${s.id}:${cnt}:${s.step}` : `${s.id}:${cnt}`)
   })
   parts.push('lv' + lv.value)
   return parts.join(' ')
@@ -267,20 +265,17 @@ function bump(i, d) {
           <div class="flex flex-wrap items-center gap-1.5">
             <label class="flex items-center gap-1.5 text-[12px]">
               <span>lv</span>
-              <input v-model.number="lv" type="number" min="0" :max="hasStep ? 2 : 15"
+              <input v-model.number="lv" type="number" min="0" max="15"
                      class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
                      :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
             </label>
           </div>
           <div class="mt-1.5 flex flex-wrap items-center gap-1">
             <button v-for="v in [0, 3, 6, 9, 12, 15]" :key="v" class="chip !h-6 !min-w-7 !px-2 text-[11px]"
-                    :class="{ on: Number(lv) === v }"
-                    :disabled="hasStep && v >= 3"
-                    :style="hasStep && v >= 3 ? { opacity: 0.35, cursor: 'not-allowed' } : {}"
-                    @click="lv = v">{{ v }}</button>
+                    :class="{ on: Number(lv) === v }" @click="lv = v">{{ v }}</button>
           </div>
-          <div v-if="hasStep" class="mt-1 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-            {{ t('带档位时等级必须 < 3，否则服务端报错；想要高等级就把档位清空（填 0）') }}
+          <div v-if="lvLocked" class="mt-1 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
+            {{ t('等级 ≥ 3 时不能带档位（服务端会报错），下面档位已置灰，指令只出两段式 词条:条数') }}
           </div>
 
           <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('主词条（s 参数）') }}</div>
@@ -338,7 +333,8 @@ function bump(i, d) {
                   <input :value="s.step" type="text" inputmode="numeric" pattern="[0-9]*"
                          class="rounded-md px-1 py-0.5 text-center font-mono text-[11px] outline-none"
                          style="min-width: 1.9rem; field-sizing: content;"
-                         :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }"
+                         :disabled="lvLocked"
+                         :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)', opacity: lvLocked ? 0.4 : 1 }"
                          :placeholder="t('自动')"
                          @input="onStep(s, $event)" />
                   <span class="whitespace-nowrap text-[10.5px] font-mono" :style="{ color: 'var(--acc)' }">
@@ -347,7 +343,10 @@ function bump(i, d) {
               </div>
               <div class="mt-1 flex flex-wrap items-center gap-1">
                 <button v-for="pr in STEP_PRESETS" :key="pr.label" class="chip !h-5 !px-1.5 text-[10px]"
-                        :class="{ on: Number(s.step) === pr.v }" @click="s.step = pr.v">{{ t(pr.label) }}</button>
+                        :class="{ on: Number(s.step) === pr.v }"
+                        :disabled="lvLocked"
+                        :style="lvLocked ? { opacity: 0.35, cursor: 'not-allowed' } : {}"
+                        @click="s.step = pr.v">{{ t(pr.label) }}</button>
               </div>
               <div v-if="subSum(s)" class="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
                    :style="{ color: 'var(--dim)' }">
