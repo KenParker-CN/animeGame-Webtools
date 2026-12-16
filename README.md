@@ -30,7 +30,7 @@
 
 ## 数据来源
 
-- 数据表、文本映射：[Dimbreath · turnbasedgamedata](https://gitlab.com/Dimbreath/turnbasedgamedata)、[Mar-7th · StarRailRes](https://github.com/Mar-7th/StarRailRes)
+- 数据表、文本映射：[Dimbreath · 数据仓库](https://gitlab.com/Dimbreath/turnbasedgamedata)、[Mar-7th · 数据仓库](https://github.com/Mar-7th/StarRailRes)
 - 图标素材：[Yatta](https://sr.yatta.moe)，备用 [gacha.gg](https://www.gacha.gg)
 - 关卡名称可导入 `TextMapCHS.json` 后自动匹配，不导入则只显示 ID
 
