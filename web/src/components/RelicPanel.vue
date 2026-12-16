@@ -14,7 +14,7 @@ const { copy, done } = useCopy()
 const SLOTS = ['全部', '头', '手', '躯干', '脚', '位面球', '连结绳']
 
 const q = ref('')
-const rarity = ref(0)
+const rarity = ref(5)
 const slot = ref('全部')
 const picked = ref(null)
 const rightCol = ref(null)
@@ -78,10 +78,11 @@ function pick(r) {
   const ms = data.main[String(r[6])] || []
   mainId.value = ms.length ? ms[0][0] : 0
   const pool = data.sub[String(r[7])] || data.sub['5'] || []
+  const topStep = (subaffix[String(r[4])] || subaffix['5']).n || 3
   subs.value = [8, 9, 5, 7].map(id => ({
     id: pool.some(s => s[0] === id) ? id : 0,
     cnt: 1,
-    step: 3
+    step: topStep
   }))
   if (window.innerWidth < 768) rightCol.value && rightCol.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
