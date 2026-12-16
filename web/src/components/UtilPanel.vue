@@ -20,7 +20,7 @@ const QUICK = [
 const UNLOCK = [
   ['all', '全部'],
   ['mission', '任务'],
-  ['rogue', 'rogue'],
+  ['rogue', '模拟宇宙'],
   ['tutorial', '教程'],
   ['challenge', '挑战'],
   ['grid', 'grid'],
@@ -96,7 +96,7 @@ function tap(cmd) {
       </button>
       <div class="mt-2 grid gap-1 text-[11.5px] leading-relaxed" :style="{ color: 'var(--dim)' }">
         <div>· {{ t('一次只带一个参数，想全开就选「全部」') }}</div>
-        <div>· {{ t('path 解锁主角全部命途，grid / rogue 属版本玩法内容') }}</div>
+        <div>· {{ t('rogue 覆盖所有模拟宇宙模式，grid 属版本玩法内容') }}</div>
       </div>
     </section>
 
