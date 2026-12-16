@@ -65,6 +65,17 @@ function stepText(s, v) {
   return `${v} · ${fmt(val, meta[2])}${v > subPack().n ? '*' : ''}`
 }
 
+/* 单条副词条的估算合计：每次强化都取当前档位 */
+function subSum(s) {
+  const meta = subPool.value.find(o => o[0] === s.id)
+  if (!meta) return null
+  const step = s.step || subPack().n || 1
+  const unit = stepVal(s.id, step)
+  if (unit == null) return null
+  const cnt = Math.max(1, s.cnt || 1)
+  return { unit, cnt, total: unit * cnt, isPct: meta[2], step }
+}
+
 const fixedInfo = computed(() => {
   const r = picked.value
   if (!r) return null
@@ -240,6 +251,16 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                   <option v-for="v in [1, 2, 3, 4, 5]" :key="v" :value="v">{{ stepText(s, v) }}</option>
                 </select>
               </div>
+              <div v-if="subSum(s)" class="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
+                   :style="{ color: 'var(--dim)' }">
+                <span>{{ t('估算合计') }}</span>
+                <b class="font-mono text-[12px]" :style="{ color: 'var(--acc)' }">
+                  {{ fmt(subSum(s).total, subSum(s).isPct) }}
+                </b>
+                <span class="opacity-75">
+                  （{{ fmt(subSum(s).unit, subSum(s).isPct) }} × {{ subSum(s).cnt }}）
+                </span>
+              </div>
             </div>
           </div>
 
@@ -288,6 +309,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
+          <div>· {{ t('估算合计 = 该档位数值 × 条数，按每次强化都落在同一档估算；游戏内强化是随机的，实际可能略有出入') }}</div>
         </div>
       </section>
     </div>
