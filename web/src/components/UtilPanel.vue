@@ -42,6 +42,23 @@ const buildCmd = computed(() => {
   return `/build ${a} ${f} ${who}`
 })
 
+/* /giveall 参数 */
+const GIVE = [
+  ['all', '全部'],
+  ['materials', '材料'],
+  ['valuables', '贵重物品'],
+  ['basic', '基础物品'],
+  ['lightcones', '光锥'],
+  ['relics', '遗器'],
+  ['avatars', '角色'],
+  ['unlocks', '装饰时装'],
+  ['food', '食物'],
+  ['pets', '宠物'],
+  ['pom', '帕姆时装']
+]
+const giveSel = ref('all')
+const giveCmd = computed(() => (giveSel.value ? `/giveall ${giveSel.value}` : ''))
+
 const wl = ref('6')
 const copied = ref('')
 function tap(cmd) {
@@ -148,6 +165,26 @@ function tap(cmd) {
       <div class="mt-2 grid gap-1 text-[11.5px] leading-relaxed" :style="{ color: 'var(--dim)' }">
         <div>· {{ t('配置文件在 data/save/build/player/[uid]/<配置名>.json') }}</div>
         <div>· {{ t('save 会把当前账号的装备存到服务器，load 换回来；配置名别用空格') }}</div>
+      </div>
+    </section>
+
+    <section class="card self-start md:col-span-2">
+      <h2 class="card-h">{{ t('5 · 全量发放 /giveall') }}</h2>
+      <div class="flex flex-wrap gap-1.5">
+        <button v-for="[id, zh] in GIVE" :key="id" class="chip" :class="{ on: giveSel === id }"
+                @click="giveSel = id">{{ t(zh) }}</button>
+      </div>
+      <div class="mt-2 rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
+           :style="{ background: 'var(--cmd-bg)', borderColor: 'var(--line)', color: 'var(--cmd-txt)' }">
+        {{ giveCmd }}
+      </div>
+      <button class="btn-primary mt-2" @click="copy(giveCmd, 'give')">
+        {{ done === 'give' ? t('已复制 ✓') : t('复制发放指令') }}
+      </button>
+      <div class="mt-2 grid gap-1 text-[11.5px] leading-relaxed" :style="{ color: 'var(--dim)' }">
+        <div>· {{ t('materials 373 种材料各 1 万，valuables 54 种贵重各 1 万') }}</div>
+        <div>· {{ t('basic 是 58 种虚拟币/代币，avatars 会一次解锁全部角色') }}</div>
+        <div>· {{ t('unlocks 装饰时装发放后需要重新登录才显示') }}</div>
       </div>
     </section>
   </div>
