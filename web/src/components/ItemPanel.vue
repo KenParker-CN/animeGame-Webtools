@@ -4,6 +4,8 @@ import data from '../data/items.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
+import { itemIcons } from '../composables/useIcon'
+import GameIcon from './GameIcon.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -91,8 +93,10 @@ const cmd = computed(() => {
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(it)">
-          <span class="flex h-7 w-7 flex-none items-center justify-center overflow-hidden rounded-[8px] text-[11px] font-semibold"
-                :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[it[2]]).slice(0, 1) }}</span>
+          <GameIcon :cands="itemIcons(it[0], it[2])" :size="30">
+            <span class="flex h-full w-full items-center justify-center text-[11px] font-semibold"
+                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[it[2]]).slice(0, 1) }}</span>
+          </GameIcon>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(it[4], it[1]) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
@@ -120,11 +124,14 @@ const cmd = computed(() => {
         </div>
 
         <template v-else>
-          <div class="mb-2.5 flex flex-wrap items-center gap-2">
+          <div class="mb-2.5 flex items-center gap-2.5">
+            <GameIcon :cands="itemIcons(item[0], item[2])" :size="48"></GameIcon>
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
             <b class="text-[15px]">{{ tm(item[4], item[1]) }}</b>
             <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[item[2]]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(item[3]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ item[0] }}</span>
+            </div>
           </div>
 
           <div class="mb-1.5 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('数量') }}</div>

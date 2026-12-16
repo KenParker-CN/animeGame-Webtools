@@ -4,6 +4,8 @@ import data from '../data/chars.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
+import { charIcons } from '../composables/useIcon'
+import GameIcon from './GameIcon.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -105,10 +107,12 @@ function pathName(c) { return t(data.paths[c.path]) }
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(c)">
-          <span class="flex h-7 w-7 flex-none items-center justify-center overflow-hidden rounded-full text-[11px] font-semibold text-white"
-                :style="{ background: ELEM_COLOR[data.elems[c.elem]] || '#999' }">
-            {{ t(data.elems[c.elem]).slice(0, 1) }}
-          </span>
+          <GameIcon :cands="charIcons(c.id)" round :size="30">
+            <span class="flex h-full w-full items-center justify-center text-[11px] font-semibold text-white"
+                  :style="{ background: ELEM_COLOR[data.elems[c.elem]] || '#999' }">
+              {{ t(data.elems[c.elem]).slice(0, 1) }}
+            </span>
+          </GameIcon>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ cName(c) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
@@ -131,7 +135,9 @@ function pathName(c) { return t(data.paths[c.path]) }
           {{ t('← 先在左侧选一个角色') }}
         </div>
         <template v-else>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2.5">
+            <GameIcon :cands="charIcons(picked.id)" round :size="48"></GameIcon>
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
             <b class="text-[16px]">{{ cName(picked) }}</b>
             <span class="rounded-md px-1.5 py-0.5 text-[11px]"
                   :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ elName(picked) }}</span>
@@ -139,6 +145,7 @@ function pathName(c) { return t(data.paths[c.path]) }
                   :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ pathName(picked) }}</span>
             <span class="text-[12px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked.rarity) }}</span>
             <span class="font-mono text-[12px]" :style="{ color: 'var(--acc)' }">{{ picked.id }}</span>
+            </div>
           </div>
 
           <div class="mt-3.5 text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('数值') }}</div>
@@ -183,9 +190,12 @@ function pathName(c) { return t(data.paths[c.path]) }
         <div class="mt-2 flex min-h-[52px] flex-wrap items-center gap-1.5 rounded-[10px] border p-2"
              :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
           <button v-for="(c, i) in team" :key="c.id"
-                  class="rounded-full border px-2.5 py-1 text-[12px]"
+                  class="flex items-center gap-1 rounded-full border py-0.5 pl-0.5 pr-2 text-[12px]"
                   :style="{ borderColor: 'var(--line)', color: 'var(--txt)' }"
-                  @click="team.splice(i, 1)">{{ cName(c) }} ×</button>
+                  @click="team.splice(i, 1)">
+            <GameIcon :cands="charIcons(c.id)" round :size="20"></GameIcon>
+            {{ cName(c) }} ×
+          </button>
           <span v-if="!team.length" class="text-[13px]" :style="{ color: 'var(--dim)' }">—</span>
         </div>
         <div class="mt-2 rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
