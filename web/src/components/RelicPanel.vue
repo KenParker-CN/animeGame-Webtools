@@ -63,8 +63,8 @@ function stepVal(id, k) {
 /* 任意档位都能算：正常档位是 1..n，超过就往公式外推 */
 function onStep(s, e) {
   const el = e.target
-  // 不设上限，只挡非数字和超出 int32 的长度
-  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 9)
+  // 不设上限，只挡非数字和超长（10 位到 99 亿，已远超 int32）
+  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 10)
   if (el.value !== raw) el.value = raw
   s.step = raw === '' ? 0 : Number(raw)
 }
@@ -83,6 +83,11 @@ function stepLabel(s) {
   const v = stepVal(s.id, k)
   if (v == null) return ''
   return fmt(v, meta[2]) + (k > subPack().n ? '*' : '')
+}
+
+const STEP_INT32_MAX = 2147483647
+function stepOverflow(s) {
+  return Number(s.step) > STEP_INT32_MAX
 }
 
 /* 单条副词条的估算合计：每次强化都取当前档位 */
@@ -278,17 +283,21 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                        @input="onCnt(s, $event)"
                        @blur="s.cnt = clampCnt(s.cnt)" />
                 <button class="chip !h-6 !px-2" @click="bump(i, 1)">+</button>
-                <div class="ml-auto flex items-center gap-1">
-                  <span class="text-[10px]" :style="{ color: 'var(--dim)' }">{{ t('档位') }}</span>
+              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5">
+                <span class="whitespace-nowrap text-[10px]" :style="{ color: 'var(--dim)' }">{{ t('档位') }}</span>
                   <input :value="s.step" type="text" inputmode="numeric" pattern="[0-9]*"
-                         class="w-12 rounded-md px-0.5 py-0.5 text-center font-mono text-[11px] outline-none"
+                         class="rounded-md px-1 py-0.5 text-center font-mono text-[11px] outline-none"
+                         style="min-width: 1.9rem; field-sizing: content;"
                          :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }"
                          :placeholder="t('自动')"
                          @input="onStep(s, $event)" />
-                  <span class="min-w-11 text-[10.5px] font-mono" :style="{ color: 'var(--acc)' }">
+                  <span class="whitespace-nowrap text-[10.5px] font-mono" :style="{ color: 'var(--acc)' }">
                     {{ stepLabel(s) }}
                   </span>
-                </div>
+                <span v-if="stepOverflow(s)" class="whitespace-nowrap text-[10px]" :style="{ color: 'var(--danger, #d94f4f)' }">
+                  ⚠ {{ t('超 int32') }}
+                </span>
               </div>
               <div v-if="subSum(s)" class="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
                    :style="{ color: 'var(--dim)' }">
