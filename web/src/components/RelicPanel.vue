@@ -89,7 +89,7 @@ const cmd = computed(() => {
     parts.push(mode.value === 'relics' ? `${s.id}:${s.cnt}:${s.step}` : `${s.id}:${s.cnt}`)
   })
   parts.push('lv' + lv.value)
-  if (mode.value === 'relics' && maxsteps.value) parts.push('-maxsteps')
+  if (mode.value === 'relics' && maxsteps.value && lv.value < 3) parts.push('-maxsteps')
   return parts.join(' ')
 })
 
@@ -103,7 +103,9 @@ function bump(i, d) {
   const s = subs.value[i]
   s.cnt = Math.min(6, Math.max(1, s.cnt + d))
 }
-watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
+watch([mode, lv], () => {
+  if (mode.value !== 'relics' || lv.value >= 3) maxsteps.value = false
+})
 </script>
 
 <template>
@@ -229,9 +231,11 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
                      :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
             </label>
             <button class="chip" :class="{ on: mode === 'give' }" @click="mode = 'give'">/give（{{ t('简写') }}）</button>
-            <button class="chip" :class="{ on: mode === 'relics' }" @click="mode = 'relics'">/relics（{{ t('可带档位') }}）</button>
-            <label class="flex items-center gap-1.5 text-[12px]" :style="{ opacity: mode === 'relics' ? 1 : 0.45 }">
-              <input v-model="maxsteps" type="checkbox" :disabled="mode !== 'relics'" /> -maxsteps
+            <button class="chip" :class="{ on: mode === 'relics' }" @click="mode = 'relics'">/relics（{{ t('旧版') }}）</button>
+            <label class="flex items-center gap-1.5 text-[12px]"
+                   :style="{ opacity: mode === 'relics' && lv < 3 ? 1 : 0.45 }">
+              <input v-model="maxsteps" type="checkbox" :disabled="mode !== 'relics' || lv >= 3" />
+              -maxsteps <span :style="{ color: 'var(--dim)' }">（{{ t('仅 lv<3 有效') }}）</span>
             </label>
           </div>
 
@@ -253,8 +257,9 @@ watch(mode, () => { if (mode.value !== 'relics') maxsteps.value = false })
       <section class="card">
         <h2 class="card-h">{{ t('格式说明') }}</h2>
         <div class="grid gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
-          <div>· <code class="font-mono">/relics 61013 s4 8:1:3 9:1:3 lv15</code> — {{ t('遗器ID + 主词条 s + 副词条 词条ID:条数:档位') }}</div>
-          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('简写模式，副词条只填 词条ID:条数') }}</div>
+          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('当前版本推荐用法：遗器ID + 主词条 s + 副词条 词条ID:条数') }}</div>
+          <div>· <code class="font-mono">/relics 61013 s4 8:1:3 9:1:3 lv15</code> — {{ t('旧版服务端的写法，新版已移除该命令') }}</div>
+          <div>· <code class="font-mono">-maxsteps</code> — {{ t('只在遗器 lv<3 时生效，等级高了自己也会到顶') }}</div>
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
