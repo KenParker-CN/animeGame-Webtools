@@ -32,3 +32,42 @@ export function monsterIcons(tplId, id) {
   if (id && String(id) !== String(tplId)) out.push(G + 'mostericon-monster_' + id + '.webp')
   return out
 }
+
+/* ---------- 元素 / 命途图标（本地资产，随包内联） ---------- */
+const LOCAL = import.meta.glob('../assets/icons/*.webp', { eager: true, query: '?url', import: 'default' })
+const pick = (n) => LOCAL['../assets/icons/' + n + '.webp'] || ''
+
+const ELEM_FILE = {
+  物理: 'Physical', 火: 'Fire', 冰: 'Ice', 雷: 'Thunder',
+  风: 'Wind', 量子: 'Quantum', 虚数: 'Imaginary'
+}
+const PATH_FILE = {
+  毁灭: 'Destruction', 巡猎: 'Hunt', 智识: 'Erudition', 同谐: 'Harmony', 虚无: 'Nihility',
+  存护: 'Preservation', 丰饶: 'Abundance', 记忆: 'Remembrance', 欢愉: 'Elation'
+}
+
+export function elemIcon(zh) {
+  const f = ELEM_FILE[zh]
+  return f ? pick('element_' + f) : ''
+}
+
+/* 命途原图是纯白线条，用作 mask 由 currentColor 着色 */
+export function pathIcon(zh) {
+  const f = PATH_FILE[zh]
+  return f ? pick('path_' + f) : ''
+}
+
+export function maskStyle(url) {
+  if (!url) return {}
+  return {
+    backgroundColor: 'currentColor',
+    maskImage: `url(${url})`,
+    WebkitMaskImage: `url(${url})`,
+    maskSize: 'contain',
+    WebkitMaskSize: 'contain',
+    maskRepeat: 'no-repeat',
+    WebkitMaskRepeat: 'no-repeat',
+    maskPosition: 'center',
+    WebkitMaskPosition: 'center'
+  }
+}
