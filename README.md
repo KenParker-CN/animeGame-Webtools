@@ -32,7 +32,9 @@
 
 - 数据表、文本映射：[Dimbreath · 数据仓库](https://gitlab.com/Dimbreath/turnbasedgamedata)、[Mar-7th · 数据仓库](https://github.com/Mar-7th/StarRailRes)
 - 图标素材：[Yatta](https://sr.yatta.moe)，备用 [gacha.gg](https://www.gacha.gg)
-- 关卡名称可导入 `TextMapCHS.json` 后自动匹配，不导入则只显示 ID
+- 名称显示统一走 TextMap：首次打开会从数据仓库流式读取 `TextMapCHS.json`（约 52 MB），只保留用到的名称并缓存在本地，之后不再下载
+- 支持 简体中文 / 繁體中文 / English 三种语言包，在「名称映射（TextMap）」里一键切换，全站名称（角色 / 物品 / 遗器 / 怪物 / 关卡）同步生效
+- 也可以手动导入本地的 `TextMapCHS.json` / `TextMapCHT.json` / `TextMapEN.json`；没命中或不想下载时回退页面内置的简体中文名
 
 ## 部署
 
