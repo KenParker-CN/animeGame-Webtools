@@ -5,9 +5,10 @@ const props = defineProps({
   cands: { type: Array, default: () => [] },
   size: { type: [Number, String], default: 28 },
   round: { type: Boolean, default: false },
-  bg: { type: String, default: 'var(--badge)' },
+  bg: { type: String, default: 'transparent' },
   contain: { type: Boolean, default: false },
-  imgStyle: { type: Object, default: () => ({}) }
+  imgStyle: { type: Object, default: () => ({}) },
+  imgClass: { type: String, default: '' }
 })
 
 const box = ref(null)
@@ -73,7 +74,7 @@ function onError() {
       alt=""
       :style="imgStyle"
       class="h-full w-full"
-      :class="contain ? 'object-contain' : 'object-cover'"
+      :class="[contain ? 'object-contain' : 'object-cover', imgClass]"
       decoding="async"
       referrerpolicy="no-referrer"
       @load="loaded = true"

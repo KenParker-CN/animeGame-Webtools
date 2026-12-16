@@ -111,8 +111,7 @@ function pathName(c) { return t(data.paths[c.path]) }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(c)">
           <GameIcon :cands="charIcons(c.id)" round :size="30">
-            <span class="flex h-full w-full items-center justify-center text-[11px] font-semibold text-white"
-                  :style="{ background: ELEM_COLOR[data.elems[c.elem]] || '#999' }">
+            <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">
               {{ t(data.elems[c.elem]).slice(0, 1) }}
             </span>
           </GameIcon>

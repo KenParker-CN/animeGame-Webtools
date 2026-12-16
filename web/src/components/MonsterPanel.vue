@@ -240,8 +240,7 @@ function clearParams() {
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pickRow(ty, row)">
           <GameIcon :cands="ty === 'prop' ? [] : mIcons(row[0])" :size="38" bg="transparent">
-            <span class="flex h-full w-full items-center justify-center text-[10px] font-semibold"
-                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(TYPENAME[ty]).slice(0, 1) }}</span>
+            <span class="text-[10px] font-medium" :style="{ color: 'var(--dim)' }">{{ t(TYPENAME[ty]).slice(0, 1) }}</span>
           </GameIcon>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ mname(row) || ('ID ' + row[0]) }}</b>
