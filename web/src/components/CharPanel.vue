@@ -4,7 +4,7 @@ import data from '../data/chars.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
-import { charIcons } from '../composables/useIcon'
+import { charIcons, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
 import GameIcon from './GameIcon.vue'
 
 const { t } = useI18n()
@@ -90,12 +90,14 @@ function pathName(c) { return t(data.paths[c.path]) }
         <button class="chip" :class="{ on: elem === '' }" @click="elem = ''">{{ t('全部') }}</button>
         <button v-for="e in data.elems" :key="e" class="chip !px-1.5" :class="{ on: elem === e }"
                 :title="t(e)" @click="elem = e">
-          <span class="inline-block h-2.5 w-2.5 rounded-full" :style="{ background: ELEM_COLOR[e] || '#999' }"></span>
+          <img :src="elemIcon(e)" alt="" class="h-4 w-4" />
         </button>
       </div>
       <div class="mt-1.5 flex flex-wrap gap-1.5">
         <button class="chip" :class="{ on: path === '' }" @click="path = ''">{{ t('全部') }}</button>
-        <button v-for="p in data.paths" :key="p" class="chip" :class="{ on: path === p }" @click="path = p">
+        <button v-for="p in data.paths" :key="p" class="chip !gap-1" :class="{ on: path === p }" @click="path = p">
+          <i class="inline-block h-3.5 w-3.5 flex-none"
+             :style="[maskStyle(pathIcon(p)), { color: path === p ? 'var(--acc)' : 'var(--txt)' }]"></i>
           {{ t(p) }}
         </button>
       </div>
@@ -115,8 +117,9 @@ function pathName(c) { return t(data.paths[c.path]) }
           </GameIcon>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ cName(c) }}</b>
-            <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
-              {{ pathName(c) }} · {{ c.id }}
+            <em class="flex items-center gap-1 text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
+              <i class="inline-block h-3 w-3 flex-none" :style="[maskStyle(pathIcon(data.paths[c.path])), { color: 'var(--dim)' }]"></i>
+              <span class="truncate">{{ pathName(c) }} · {{ c.id }}</span>
             </em>
           </span>
           <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(c.rarity) }}</span>
@@ -139,10 +142,14 @@ function pathName(c) { return t(data.paths[c.path]) }
             <GameIcon :cands="charIcons(picked.id)" round :size="48"></GameIcon>
             <div class="flex min-w-0 flex-wrap items-center gap-2">
             <b class="text-[16px]">{{ cName(picked) }}</b>
-            <span class="rounded-md px-1.5 py-0.5 text-[11px]"
-                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ elName(picked) }}</span>
-            <span class="rounded-md px-1.5 py-0.5 text-[11px]"
-                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ pathName(picked) }}</span>
+            <span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]"
+                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">
+              <img :src="elemIcon(data.elems[picked.elem])" alt="" class="h-3.5 w-3.5" />{{ elName(picked) }}
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]"
+                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">
+              <i class="inline-block h-3.5 w-3.5 flex-none" :style="maskStyle(pathIcon(data.paths[picked.path]))"></i>{{ pathName(picked) }}
+            </span>
             <span class="text-[12px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked.rarity) }}</span>
             <span class="font-mono text-[12px]" :style="{ color: 'var(--acc)' }">{{ picked.id }}</span>
             </div>
