@@ -10,8 +10,16 @@ const { copy, done } = useCopy()
 
 const TYPE_ZH = { Main: '主线', Branch: '支线', Gap: '间隙', Daily: '每日', Companion: '同行' }
 
+const ACTS = [
+  { id: 'accept', zh: '接取任务' },
+  { id: 'finishmain', zh: '完成整条' },
+  { id: 'goto', zh: '传送到任务点' },
+  { id: 'remove', zh: '移除任务' }
+]
+
 const q = ref('')
 const type = ref('')
+const act = ref('accept')
 const picked = ref(null)
 const rightCol = ref(null)
 
@@ -27,7 +35,8 @@ const list = computed(() => {
 function name(r) { return tm(r[1], r[4] || '#' + r[0]) }
 function typeName(r) { return TYPE_ZH[r[2]] ? t(TYPE_ZH[r[2]]) : t('其他') }
 
-const cmd = computed(() => (picked.value ? `/mission ${picked.value[0]}` : ''))
+const cmd = computed(() => (picked.value ? `/mission ${act.value} ${picked.value[0]}` : ''))
+const QUICKCMD = ['/mission running', '/mission pass']
 
 function pick(r) {
   picked.value = r
@@ -97,6 +106,10 @@ function pick(r) {
 
       <section class="card">
         <h2 class="card-h">{{ t('3 · 生成指令') }}</h2>
+        <div class="mb-2 flex flex-wrap gap-1.5">
+          <button v-for="a in ACTS" :key="a.id" class="chip" :class="{ on: act === a.id }"
+                  @click="act = a.id">{{ t(a.zh) }}</button>
+        </div>
         <div class="rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
              :style="{ background: 'var(--cmd-bg)', borderColor: 'var(--line)', color: 'var(--cmd-txt)' }">
           {{ cmd || '—' }}
@@ -106,9 +119,12 @@ function pick(r) {
                 @click="copy(cmd, 'mission')">
           {{ done === 'mission' ? t('已复制 ✓') : t('复制任务指令') }}
         </button>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          <button v-for="c in QUICKCMD" :key="c" class="chip font-mono" @click="copy(c, c)">{{ c }}</button>
+        </div>
         <div class="mt-2 text-[11.5px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-          · {{ t('任务名依赖 TextMap，未加载时显示为 ID') }}<br />
-          · {{ t('部分服务端未开放任务指令，具体以服务器 /help 为准') }}
+          · {{ t('finish 走子任务 ID：/mission finish <subID>') }}<br />
+          · {{ t('running 查进行中，pass 标记通过（无参数）') }}
         </div>
       </section>
     </div>
