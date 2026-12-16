@@ -27,29 +27,8 @@ const UNLOCK = [
   ['message', '手机消息'],
   ['path', '主角命途']
 ]
-const unlock = ref(['mission', 'tutorial', 'path'])
-function toggleUnlock(id) {
-  if (id === 'all') { unlock.value = unlock.value.includes('all') ? [] : ['all']; return }
-  unlock.value = unlock.value.filter(x => x !== 'all')
-  unlock.value.includes(id) ? (unlock.value = unlock.value.filter(x => x !== id)) : unlock.value.push(id)
-}
-const unlockCmd = computed(() => {
-  if (!unlock.value.length) return ''
-  const order = UNLOCK.map(u => u[0]).filter(k => unlock.value.includes(k))
-  return '/unlockall ' + order.join(' ')
-})
-
-/* /build 装备配置 */
-const buildAct = ref('get')
-const buildTarget = ref('all')
-const buildName = ref('default')
-const buildCmd = computed(() => {
-  const a = buildAct.value
-  const who = buildTarget.value || 'all'
-  if (a === 'get') return `/build ${who}`
-  const f = (buildName.value || '').trim().replace(/\s+/g, '_') || 'default'
-  return `/build ${a} ${f} ${who}`
-})
+const unlockSel = ref('all')
+const unlockCmd = computed(() => (unlockSel.value ? `/unlockall ${unlockSel.value}` : ''))
 
 const wl = ref('6')
 const copied = ref('')
@@ -103,8 +82,8 @@ function tap(cmd) {
     <section class="card self-start md:col-span-2">
       <h2 class="card-h">{{ t('3 · 一键解锁') }}</h2>
       <div class="flex flex-wrap gap-1.5">
-        <button v-for="[id, zh] in UNLOCK" :key="id" class="chip" :class="{ on: unlock.includes(id) }"
-                @click="toggleUnlock(id)">{{ t(zh) }}</button>
+        <button v-for="[id, zh] in UNLOCK" :key="id" class="chip" :class="{ on: unlockSel === id }"
+                @click="unlockSel = id">{{ t(zh) }}</button>
       </div>
       <div class="mt-2 rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
            :style="{ background: 'var(--cmd-bg)', borderColor: 'var(--line)', color: 'var(--cmd-txt)' }">
@@ -116,7 +95,7 @@ function tap(cmd) {
         {{ done === 'unlock' ? t('已复制 ✓') : t('复制解锁指令') }}
       </button>
       <div class="mt-2 grid gap-1 text-[11.5px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-        <div>· {{ t('勾「全部」等于 all，会把下面各项一起放行') }}</div>
+        <div>· {{ t('一次只带一个参数，想全开就选「全部」') }}</div>
         <div>· {{ t('path 解锁主角全部命途，grid / rogue 属版本玩法内容') }}</div>
       </div>
     </section>
