@@ -85,7 +85,7 @@ const cmd = computed(() => {
   if (!isFixed.value && mainId.value) parts.push('s' + mainId.value)
   subs.value.forEach(s => {
     if (!s.id) return
-    parts.push(`${s.id}:${s.cnt}`)
+    parts.push(s.step ? `${s.id}:${s.cnt}:${s.step}` : `${s.id}:${s.cnt}`)
   })
   parts.push('lv' + lv.value)
   if (maxsteps.value && lv.value < 3) parts.push('-maxsteps')
@@ -196,7 +196,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                  :style="{ background: 'var(--panel2)' }">
               <div class="mb-1 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
                 <span>{{ t('副词条') }} {{ i + 1 }}</span>
-                <span class="hidden sm:inline">{{ t('词条:条数') }}</span>
+                <span class="hidden sm:inline">{{ t('词条:条数:档位') }}</span>
               </div>
               <select v-model.number="s.id"
                       class="w-full rounded-md px-1.5 py-1 text-[12px]"
@@ -210,6 +210,12 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                 <button class="chip !h-6 !px-2" @click="bump(i, -1)">−</button>
                 <span class="min-w-4 text-center text-[12px]">{{ s.cnt }}</span>
                 <button class="chip !h-6 !px-2" @click="bump(i, 1)">+</button>
+                <select v-model.number="s.step" :title="t('档位')"
+                        class="ml-auto rounded-md px-1 py-0.5 text-[11px]"
+                        :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }">
+                  <option :value="0">{{ t('不带档位') }}</option>
+                  <option v-for="v in [1, 2, 3, 4, 5]" :key="v" :value="v">{{ v }}</option>
+                </select>
               </div>
             </div>
           </div>
@@ -246,7 +252,8 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
       <section class="card">
         <h2 class="card-h">{{ t('格式说明') }}</h2>
         <div class="grid gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
-          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('遗器ID + 主词条 s + 副词条 词条ID:条数') }}</div>
+          <div>· <code class="font-mono">/give 61013 s4 8:1:3 9:1:3 lv15</code> — {{ t('遗器ID + 主词条 s + 副词条 词条ID:条数:档位') }}</div>
+          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('不写档位就是两段式，档位交给服务端默认') }}</div>
           <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv0 -maxsteps</code> — {{ t('低等级遗器想直接拉满副词条时补 -maxsteps') }}</div>
           <div>· {{ t('-maxsteps 只在 lv<3 时生效，等级高了自己也会到顶') }}</div>
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
