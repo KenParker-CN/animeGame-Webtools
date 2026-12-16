@@ -78,8 +78,9 @@ function stepVal(id, k) {
 /* 任意档位都能算：正常档位是 1..n，超过就往公式外推 */
 function onStep(s, e) {
   const el = e.target
-  // 不设上限，只挡非数字和超长（12 位，实测百亿级仍然生效）
-  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 12)
+  // 实测上限在 uint32（4294967295）附近，再大服务端会把这整条吞掉
+  let raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 10)
+  if (raw !== '' && Number(raw) > 4294967295) raw = '4294967295'
   if (el.value !== raw) el.value = raw
   s.step = raw === '' ? 0 : Number(raw)
 }
@@ -372,7 +373,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
           <div>· {{ t('服务器硬上限：单条最多 6，一件遗器合计最多 24（4 条 × 6）') }}</div>
-          <div>· {{ t('档位本身没有上限，实测 99 亿都生效（客户端按浮点算，位数越多精度越差）') }}</div>
+          <div>· {{ t('档位实测上限是 4294967295（uint32 顶）：十亿、二十一亿都生效，但 88 亿 / 99 亿会被服务端吞掉，那条词条直接不生成') }}</div>
           <div>· {{ t('估算合计 = 该档位数值 × 条数，按每次强化都落在同一档估算；游戏内强化是随机的，实际可能略有出入') }}</div>
         </div>
       </section>
