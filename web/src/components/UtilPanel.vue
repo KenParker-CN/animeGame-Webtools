@@ -10,8 +10,8 @@ const QUICK = [
   ['/energy', '充满大招能量'],
   ['/heal', '全体治疗（/h 同义）'],
   ['/refill', '恢复秘技点（/rf 同义）'],
-  ['/du reset', '模拟宇宙 · 重置进度'],
-  ['/du blessall', '模拟宇宙 · 全祝福']
+  ['/du reset', '差分宇宙 · 重置进度'],
+  ['/du blessall', '差分宇宙 · 全祝福']
 ]
 
 const wl = ref('6')
