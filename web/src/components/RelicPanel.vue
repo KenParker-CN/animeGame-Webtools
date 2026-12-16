@@ -20,7 +20,6 @@ const picked = ref(null)
 const rightCol = ref(null)
 
 const lv = ref(15)
-const maxsteps = ref(false)
 const mainId = ref(0)
 const subs = ref([])
 /* 遗器可以只有 1–4 条副词条，默认 4 条 */
@@ -157,7 +156,6 @@ const cmd = computed(() => {
     parts.push(s.step ? `${s.id}:${cnt}:${s.step}` : `${s.id}:${cnt}`)
   })
   parts.push('lv' + lv.value)
-  if (maxsteps.value && lv.value < 3) parts.push('-maxsteps')
   return parts.join(' ')
 })
 
@@ -190,7 +188,6 @@ function bump(i, d) {
   const s = subs.value[i]
   s.cnt = clampCnt((Number(s.cnt) || 1) + d)
 }
-watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
 </script>
 
 <template>
@@ -346,10 +343,6 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                      class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
                      :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
             </label>
-            <label class="flex items-center gap-1.5 text-[12px]" :style="{ opacity: lv < 3 ? 1 : 0.45 }">
-              <input v-model="maxsteps" type="checkbox" :disabled="lv >= 3" />
-              -maxsteps <span :style="{ color: 'var(--dim)' }">（{{ t('仅 lv<3 有效') }}）</span>
-            </label>
           </div>
           <div class="mt-1.5 flex flex-wrap items-center gap-1">
             <button v-for="v in [0, 3, 6, 9, 12, 15]" :key="v" class="chip !h-6 !min-w-7 !px-2 text-[11px]"
@@ -378,8 +371,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
         <div class="grid gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
           <div>· <code class="font-mono">/give 61013 s4 8:1:3 9:1:3 lv15</code> — {{ t('遗器ID + 主词条 s + 副词条 词条ID:条数:档位') }}</div>
           <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('不写档位就是两段式，档位交给服务端默认') }}</div>
-          <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv0 -maxsteps</code> — {{ t('低等级遗器想直接拉满副词条时补 -maxsteps') }}</div>
-          <div>· {{ t('-maxsteps 只在 lv<3 时生效，等级高了自己也会到顶') }}</div>
+          <div>· {{ t('旧参数 -maxsteps 只是把档位拉满到正常的 2，现在默认档位就是 2，所以不用再带这个尾巴了') }}</div>
           <div>· {{ t('主词条 / 固定词条旁的数字都是该星级满级（lv15）的值') }}</div>
           <div>
             · <b>*</b> {{ t('带 * 的是超出正常档位的外推值（5★ 正常只有 1–2 档）；服务器不校验档位上限，填多少都按 base + 每档值 × 档位 给值，实测 8:1:99 能给到 34.67% 暴击率') }}
