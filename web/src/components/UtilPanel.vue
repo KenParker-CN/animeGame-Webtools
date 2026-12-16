@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 
@@ -13,6 +13,29 @@ const QUICK = [
   ['/du reset', '差分宇宙 · 重置进度'],
   ['/du blessall', '差分宇宙 · 全祝福']
 ]
+
+/* /unlockall 参数（顺序与服务器 /help 一致） */
+const UNLOCK = [
+  ['all', '全部'],
+  ['mission', '任务'],
+  ['rogue', 'rogue'],
+  ['tutorial', '教程'],
+  ['challenge', '挑战'],
+  ['grid', 'grid'],
+  ['message', '手机消息'],
+  ['path', '主角命途']
+]
+const unlock = ref(['mission', 'tutorial', 'path'])
+function toggleUnlock(id) {
+  if (id === 'all') { unlock.value = unlock.value.includes('all') ? [] : ['all']; return }
+  unlock.value = unlock.value.filter(x => x !== 'all')
+  unlock.value.includes(id) ? (unlock.value = unlock.value.filter(x => x !== id)) : unlock.value.push(id)
+}
+const unlockCmd = computed(() => {
+  if (!unlock.value.length) return ''
+  const order = UNLOCK.map(u => u[0]).filter(k => unlock.value.includes(k))
+  return '/unlockall ' + order.join(' ')
+})
 
 const wl = ref('6')
 const copied = ref('')
@@ -60,6 +83,27 @@ function tap(cmd) {
           <code class="font-mono">/refill</code> <code class="font-mono">/du reset</code> <code class="font-mono">/du blessall</code></div>
         <div>· {{ t('角色属性与组队已移到「角色」页') }}</div>
         <div>· {{ t('具体参数以你服务器 /help 为准') }}</div>
+      </div>
+    </section>
+
+    <section class="card self-start md:col-span-2">
+      <h2 class="card-h">{{ t('3 · 一键解锁') }}</h2>
+      <div class="flex flex-wrap gap-1.5">
+        <button v-for="[id, zh] in UNLOCK" :key="id" class="chip" :class="{ on: unlock.includes(id) }"
+                @click="toggleUnlock(id)">{{ t(zh) }}</button>
+      </div>
+      <div class="mt-2 rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
+           :style="{ background: 'var(--cmd-bg)', borderColor: 'var(--line)', color: 'var(--cmd-txt)' }">
+        {{ unlockCmd || '—' }}
+      </div>
+      <button class="btn-primary mt-2" :disabled="!unlockCmd"
+              :style="!unlockCmd ? { background: 'var(--badge)', color: 'var(--dim)', cursor: 'not-allowed' } : {}"
+              @click="copy(unlockCmd, 'unlock')">
+        {{ done === 'unlock' ? t('已复制 ✓') : t('复制解锁指令') }}
+      </button>
+      <div class="mt-2 grid gap-1 text-[11.5px] leading-relaxed" :style="{ color: 'var(--dim)' }">
+        <div>· {{ t('勾「全部」等于 all，会把下面各项一起放行') }}</div>
+        <div>· {{ t('path 解锁主角全部命途，grid / rogue 属版本玩法内容') }}</div>
       </div>
     </section>
   </div>
