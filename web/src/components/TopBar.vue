@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { useTheme } from '../composables/useTheme'
 import { useCopy } from '../composables/useCopy'
+import AboutModal from './AboutModal.vue'
 import { TM, TMETA, tmCount, tmProgress, fetchTextMap, clearTextMap, TM_PACKS } from '../composables/useTextMap'
 
 const { t, lang, LANGS, current, setLang } = useI18n()
@@ -22,6 +23,7 @@ const TABS = [
 ]
 
 const menu = ref(false)
+const about = ref(false)
 const tmMenu = ref(false)
 const root = ref(null)
 const tmRoot = ref(null)
@@ -80,7 +82,12 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
         </h1>
       </div>
 
-      <button class="btn-soft ml-auto hidden items-center gap-1.5 sm:inline-flex"
+      <button class="btn-soft ml-auto inline-flex items-center gap-1.5" @click="about = true">
+        <span class="text-[12px]">ⓘ</span>
+        <span class="hidden text-[12px] sm:inline">{{ t('关于') }}</span>
+      </button>
+
+      <button class="btn-soft hidden items-center gap-1.5 sm:inline-flex"
               :style="done === 'qq' ? { borderColor: 'var(--ok)' } : {}" @click="copy('1044187771', 'qq')">
         <span class="text-[12px]">{{ done === 'qq' ? '✓' : 'Q' }}</span>
         <span class="font-mono font-semibold" :style="{ color: 'var(--acc)' }">1044187771</span>
@@ -151,5 +158,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
                 : { borderColor: 'transparent', color: 'var(--dim)' }"
               @click="emit('update:tab', tb.id)">{{ t(tb.zh) }}</button>
     </nav>
+
+    <AboutModal v-if="about" @close="about = false" />
   </div>
 </template>
