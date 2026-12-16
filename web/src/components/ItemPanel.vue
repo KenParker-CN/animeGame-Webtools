@@ -129,11 +129,10 @@ const cmd = computed(() => {
             <ItemCard :type="isLC ? 'lightcone' : 'item'" :name="tm(item[4], item[1])" :rarity="item[3]"
                       :icon="itemIcons(item[0], item[2])[0]"></ItemCard>
             <div class="flex min-w-0 flex-1 flex-col">
-              <div class="flex flex-wrap items-center gap-2">
-                <b class="text-[15px]">{{ tm(item[4], item[1]) }}</b>
+              <div class="flex flex-wrap items-center gap-2 text-[12px]">
                 <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[item[2]]) }}</span>
-                <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(item[3]) }}</span>
-                <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ item[0] }}</span>
+                <span :style="{ color: 'var(--dim)' }">ID</span>
+                <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ item[0] }}</span>
               </div>
 
               <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('数量') }}</div>
