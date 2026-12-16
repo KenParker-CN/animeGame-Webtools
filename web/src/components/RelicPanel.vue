@@ -63,9 +63,10 @@ function stepVal(id, k) {
 /* 任意档位都能算：正常档位是 1..n，超过就往公式外推 */
 function onStep(s, e) {
   const el = e.target
-  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 3)
+  // 不设上限，只挡非数字和超出 int32 的长度
+  const raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 9)
   if (el.value !== raw) el.value = raw
-  s.step = raw === '' ? 0 : Math.min(999, Number(raw))
+  s.step = raw === '' ? 0 : Number(raw)
 }
 function stepText(s, v) {
   const meta = subPool.value.find(o => o[0] === s.id)
@@ -279,8 +280,8 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                 <button class="chip !h-6 !px-2" @click="bump(i, 1)">+</button>
                 <div class="ml-auto flex items-center gap-1">
                   <span class="text-[10px]" :style="{ color: 'var(--dim)' }">{{ t('档位') }}</span>
-                  <input :value="s.step" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"
-                         class="w-9 rounded-md px-0 py-0.5 text-center font-mono text-[11px] outline-none"
+                  <input :value="s.step" type="text" inputmode="numeric" pattern="[0-9]*"
+                         class="w-12 rounded-md px-0.5 py-0.5 text-center font-mono text-[11px] outline-none"
                          :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }"
                          :placeholder="t('自动')"
                          @input="onStep(s, $event)" />
