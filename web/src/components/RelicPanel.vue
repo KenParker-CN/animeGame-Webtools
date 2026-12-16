@@ -69,9 +69,8 @@ const fixedInfo = computed(() => {
   const r = picked.value
   if (!r) return null
   const ms = data.main[String(r[6])] || []
-  const mult = r[4] === 5 ? 6.25 : r[4] === 4 ? 5 : r[4] === 3 ? 3.75 : 2.5
   if (!ms.length) return { name: '', val: '' }
-  return { name: ms[0][1], val: r[4] === 5 ? fmt(ms[0][3] * mult, ms[0][2]) : '' }
+  return { name: ms[0][1], val: ms[0][3] ? fmt(ms[0][3] * 6.25, ms[0][2]) : '' }
 })
 
 function pick(r) {
@@ -198,8 +197,7 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
                     :class="{ on: mainId === m[0] }" @click="mainId = m[0]">
               <span>{{ t(m[1]) }}</span>
               <small class="text-[10px] opacity-70">
-                s{{ m[0] }}<template v-if="picked[4] === 5"> · {{ t('满级') }} {{ fmt(m[3] * 6.25, m[2]) }}</template>
-                <template v-else-if="m[3]"> · {{ fmt(m[3], m[2]) }}</template>
+                s{{ m[0] }}<template v-if="m[3]"> · {{ t('满级') }} {{ fmt(m[3] * 6.25, m[2]) }}</template>
               </small>
             </button>
           </div>
@@ -270,7 +268,10 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
           <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv15</code> — {{ t('不写档位就是两段式，档位交给服务端默认') }}</div>
           <div>· <code class="font-mono">/give 61013 s4 8:1 9:1 lv0 -maxsteps</code> — {{ t('低等级遗器想直接拉满副词条时补 -maxsteps') }}</div>
           <div>· {{ t('-maxsteps 只在 lv<3 时生效，等级高了自己也会到顶') }}</div>
-          <div>· {{ t('档位后面的数值是该档的实际加成，带 * 表示超出正常档位（5★ 只有 1–3 档）') }}</div>
+          <div>· {{ t('主词条 / 固定词条旁的数字都是该星级满级（lv15）的值') }}</div>
+          <div>
+            · <b>*</b> {{ t('档位数值后面的星号表示该档超出正常范围（5★ 只有 1–3 档），是按公式外推的，游戏内不会出现') }}
+          </div>
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），指令里不写 s 参数') }}</div>
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
