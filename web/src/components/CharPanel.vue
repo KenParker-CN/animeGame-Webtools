@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import data from '../data/chars.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
+import { tm } from '../composables/useTextMap'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -28,7 +29,7 @@ const list = computed(() => {
     (rarity.value === 0 || c.rarity === rarity.value) &&
     (!elem.value || data.elems[c.elem] === elem.value) &&
     (!path.value || data.paths[c.path] === path.value) &&
-    (!key || c.name.toLowerCase().includes(key) || String(c.id).includes(key))
+    (!key || cName(c).toLowerCase().includes(key) || c.name.toLowerCase().includes(key) || String(c.id).includes(key))
   )
   if (sort.value === 'rarity') rows = [...rows].sort((a, b) => b.rarity - a.rarity || a.id - b.id)
   else if (sort.value === 'new') rows = [...rows].sort((a, b) => b.id - a.id)
@@ -56,6 +57,7 @@ function preset(kind) {
   else if (kind === 'e0') attrs.value = { lv: 80, p: 0, e: 0, s: 10 }
   else attrs.value = { lv: 1, p: 0, e: 0, s: 1 }
 }
+function cName(c) { return tm(c.hash, c.name) }
 function elName(c) { return t(data.elems[c.elem]) }
 function pathName(c) { return t(data.paths[c.path]) }
 </script>
@@ -103,7 +105,7 @@ function pathName(c) { return t(data.paths[c.path]) }
             {{ t(data.elems[c.elem]).slice(0, 1) }}
           </span>
           <span class="min-w-0 flex-1">
-            <b class="block truncate text-[13px] font-medium">{{ c.name }}</b>
+            <b class="block truncate text-[13px] font-medium">{{ cName(c) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
               {{ pathName(c) }} · {{ c.id }}
             </em>
@@ -125,7 +127,7 @@ function pathName(c) { return t(data.paths[c.path]) }
         </div>
         <template v-else>
           <div class="flex flex-wrap items-center gap-2">
-            <b class="text-[16px]">{{ picked.name }}</b>
+            <b class="text-[16px]">{{ cName(picked) }}</b>
             <span class="rounded-md px-1.5 py-0.5 text-[11px]"
                   :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ elName(picked) }}</span>
             <span class="rounded-md px-1.5 py-0.5 text-[11px]"
@@ -178,7 +180,7 @@ function pathName(c) { return t(data.paths[c.path]) }
           <button v-for="(c, i) in team" :key="c.id"
                   class="rounded-full border px-2.5 py-1 text-[12px]"
                   :style="{ borderColor: 'var(--line)', color: 'var(--txt)' }"
-                  @click="team.splice(i, 1)">{{ c.name }} ×</button>
+                  @click="team.splice(i, 1)">{{ cName(c) }} ×</button>
           <span v-if="!team.length" class="text-[13px]" :style="{ color: 'var(--dim)' }">—</span>
         </div>
         <div class="mt-2 rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"
