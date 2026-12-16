@@ -5,6 +5,8 @@ import stageData from '../data/stage.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
+import { monsterIcons } from '../composables/useIcon'
+import GameIcon from './GameIcon.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -62,6 +64,8 @@ STAGE.forEach(s => { const g = stageGroup(s); GCOUNT[g] = (GCOUNT[g] || 0) + 1 }
 
 /* ---------- 怪物列表 ---------- */
 const TYPENAME = { npc: '场景怪', monster: '战斗怪', prop: '物件' }
+const MTPL = new Map(monster.mon.map((r, i) => [String(r[0]), monster.tpl ? monster.tpl[i] : r[0]]))
+const mIcons = (id) => monsterIcons(MTPL.get(String(id)), id)
 const mq = ref('')
 const mtype = ref('全部')
 
@@ -235,8 +239,10 @@ function clearParams() {
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pickRow(ty, row)">
-          <span class="flex h-7 w-7 flex-none items-center justify-center overflow-hidden rounded-[8px] text-[10px] font-semibold"
-                :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(TYPENAME[ty]).slice(0, 1) }}</span>
+          <GameIcon :cands="ty === 'prop' ? [] : mIcons(row[0])" :size="38" bg="transparent">
+            <span class="flex h-full w-full items-center justify-center text-[10px] font-semibold"
+                  :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(TYPENAME[ty]).slice(0, 1) }}</span>
+          </GameIcon>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ mname(row) || ('ID ' + row[0]) }}</b>
             <em class="block truncate text-[11px] not-italic"
@@ -262,10 +268,13 @@ function clearParams() {
       <section class="card">
         <h2 class="card-h">{{ t('2 · 主 ID（场景 / 战斗，二选一必填）') }}</h2>
 
-        <div class="mb-2 text-[13px]">
+        <div class="mb-2 flex items-center gap-2.5 text-[13px]">
           <template v-if="heroText">
-            <b>{{ heroText }}</b>
-            <span class="ml-1.5 text-[11px]" :style="{ color: 'var(--acc2)' }">{{ scene || battle }} · {{ t(heroType) }}</span>
+            <GameIcon :cands="mIcons(battle || scene)" :size="54" bg="transparent"></GameIcon>
+            <div class="min-w-0">
+              <b class="block truncate">{{ heroText }}</b>
+              <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ scene || battle }} · {{ t(heroType) }}</span>
+            </div>
           </template>
           <span v-else :style="{ color: 'var(--dim)' }">{{ t('← 左边选一个，或直接填 ID') }}</span>
         </div>

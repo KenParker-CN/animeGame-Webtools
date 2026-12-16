@@ -22,3 +22,13 @@ export function relicIcons(setIconId, slot) {
   if (!p || !setIconId) return []
   return [Y + 'relic/IconRelic_' + setIconId + '_' + p + '.png']
 }
+
+/* 怪物图标：gacha.gg 用「怪物模板 id」命名（注意拼写是 mostericon） */
+const G = 'https://www.gacha.gg/img/honkai-star-rail/dm/monster/'
+
+export function monsterIcons(tplId, id) {
+  const out = []
+  if (tplId) out.push(G + 'mostericon-monster_' + tplId + '.webp')
+  if (id && String(id) !== String(tplId)) out.push(G + 'mostericon-monster_' + id + '.webp')
+  return out
+}
