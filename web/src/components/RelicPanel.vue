@@ -340,6 +340,10 @@ watch(lv, () => { if (lv.value >= 3) maxsteps.value = false })
               -maxsteps <span :style="{ color: 'var(--dim)' }">（{{ t('仅 lv<3 有效') }}）</span>
             </label>
           </div>
+          <div class="mt-1.5 flex flex-wrap items-center gap-1">
+            <button v-for="v in [0, 3, 6, 9, 12, 15]" :key="v" class="chip !h-6 !min-w-7 !px-2 text-[11px]"
+                    :class="{ on: Number(lv) === v }" @click="lv = v">{{ v }}</button>
+          </div>
 
           <div class="mt-3 rounded-[10px] p-2.5" :style="{ background: 'var(--panel2)' }">
             <div class="break-all font-mono text-[13px]" data-noi18n>{{ cmd || '—' }}</div>
