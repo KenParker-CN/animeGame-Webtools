@@ -2,6 +2,7 @@
 import { ref, computed, inject, watch } from 'vue'
 import data from '../data/relics.json'
 import GameIcon from '../../../core/components/GameIcon.vue'
+import SelectBox from '../../../core/components/SelectBox.vue'
 import { relicIcon } from '../composables/useGiIcon'
 import { useCopy } from '../../../core/useCopy'
 
@@ -13,6 +14,7 @@ const picked = ref(null)
 const part = ref('生之花')
 const mainProp = ref(null)
 const lv = ref(20)
+const sub = ref([{ id: '', rolls: 1 }, { id: '', rolls: 1 }, { id: '', rolls: 1 }, { id: '', rolls: 1 }])
 
 const rows = computed(() => {
   const key = q.value.trim().toLowerCase()
@@ -30,10 +32,27 @@ const props = computed(() => data.mainProps[part.value] || [])
 const artId = computed(() => (picked.value ? picked.value[6 + partIndex.value] : 0))
 
 const lvNum = computed(() => Math.min(20, Math.max(0, parseInt(lv.value, 10) || 0)))
+/* 副词条：5 星档位可选，同一词条不重复 */
+const subOptions = computed(() => data.subProps.map(([id, label]) => ({ value: String(id), label })))
+function slotOptions(i) {
+  const used = sub.value.filter((v, j) => j !== i && v.id).map(v => v.id)
+  return subOptions.value.filter(o => !used.includes(o.value))
+}
+function resetSub() {
+  sub.value = [{ id: '', rolls: 1 }, { id: '', rolls: 1 }, { id: '', rolls: 1 }, { id: '', rolls: 1 }]
+}
+const subTotal = computed(() => sub.value.filter(v => v.id).reduce((n, v) => n + (parseInt(v.rolls, 10) || 1), 0))
+
 const cmd = computed(() => {
   if (!picked.value) return ''
-  const mp = mainProp.value ? mainProp.value[0] : ''
-  return `/give art ${artId.value} lv${lvNum.value}${mp ? ' ' + mp : ''}`
+  const bits = [`/give art ${artId.value} lv${lvNum.value}`]
+  if (mainProp.value) bits.push(mainProp.value[0])
+  for (const v of sub.value) {
+    if (!v.id) continue
+    const n = Math.min(6, Math.max(1, parseInt(v.rolls, 10) || 1))
+    bits.push(n > 1 ? `${v.id},${n}` : v.id)
+  }
+  return bits.join(' ')
 })
 
 function pick(r) {
@@ -42,7 +61,10 @@ function pick(r) {
 
 watch([props, part], () => {
   mainProp.value = props.value[0] || null
+  resetSub()
 }, { immediate: true })
+
+watch(picked, resetSub)
 </script>
 
 <template>
@@ -125,6 +147,20 @@ watch([props, part], () => {
             <span class="ml-1 font-mono text-[11px]" :style="{ color: 'var(--acc2)' }">单件 {{ artId }}</span>
           </div>
 
+          <div class="mt-3 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
+            <span>副词条（最多 4 条，共 {{ subTotal }} 段，5★+20 一般 8–9 段）</span>
+            <button class="chip !py-0.5 !text-[11px]" @click="resetSub">清空</button>
+          </div>
+          <div class="mt-1 flex flex-col gap-1.5">
+            <div v-for="(v, i) in sub" :key="i" class="flex items-center gap-1.5">
+              <SelectBox v-model="v.id" :options="slotOptions(i)" :placeholder="'副词条 ' + (i + 1)"
+                         :min-height="'1.7rem'" />
+              <input v-model="v.rolls" inputmode="numeric" title="强化段数"
+                     class="w-[38px] flex-none rounded-[8px] border px-1 py-1 text-center font-mono text-[11px] outline-none"
+                     :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
+            </div>
+          </div>
+
           <div class="mt-3 rounded-[10px] border px-3 py-2 font-mono text-[13px] break-all"
                :style="{ borderColor: 'var(--line)', background: 'var(--input)' }">{{ cmd }}</div>
 
@@ -144,7 +180,8 @@ watch([props, part], () => {
         <h2 class="card-h">格式说明</h2>
         <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
           <p>/give art &lt;单件ID&gt; lv20 &lt;主词条ID&gt; — 指定部位与主词条</p>
-          <p>/give art &lt;单件ID&gt; lv20 14001 501,4 201,1 — 追加副词条（id,强化次数）</p>
+          <p>/give art &lt;单件ID&gt; lv20 14001 501201 501061 — 追加副词条 ID</p>
+          <p>同一个副词条想多强化一次，可写成 501201,2（逗号后是段数）</p>
           <p>不写主词条 ID 时服务端随机；不带 lv 时默认 0 级。</p>
           <p class="font-sans">单件 ID 已按套装 × 部位取最高星级；4★ 上限 16 级、5★ 上限 20 级。</p>
         </div>

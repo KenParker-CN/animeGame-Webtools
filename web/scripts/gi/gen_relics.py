@@ -4,6 +4,7 @@
   relic_api.json                     https://gi.yatta.moe/api/v2/chs/reliquary  套装名/星级/2件4件效果/图标
   gi_ReliquaryExcelConfigData.json   单件（id/部位/图标/星级/mainPropDepotId）
   gi_ReliquaryMainPropExcelConfigData.json  主词条池
+  gi_ReliquaryAffixExcelConfigData.json     副词条池
   gi_ReliquarySetExcelConfigData.json       套装（用于筛掉未上线套装）
 产物：src/games/gi/data/relics.json
 格式：{"parts":[...], "mainProps":{"花":[[id,名称],...]}, "rows":[[setId,名称,星级,图标,2件,4件,花id,羽id,沙id,杯id,冠id]]}
@@ -75,6 +76,7 @@ def main():
     sets = json.load(open(os.path.join(CACHE, 'relic_api.json'), encoding='utf-8'))['data']['items']
     items = json.load(open(os.path.join(CACHE, 'gi_ReliquaryExcelConfigData.json'), encoding='utf-8'))
     mains = json.load(open(os.path.join(CACHE, 'gi_ReliquaryMainPropExcelConfigData.json'), encoding='utf-8'))
+    affix_tbl = json.load(open(os.path.join(CACHE, 'gi_ReliquaryAffixExcelConfigData.json'), encoding='utf-8'))
     # 以游戏数据里真实存在的套装为准：yatta 有些未上线套装（15047-15050 等）没有单件 id，无法生成指令
     set_ids = {x['setId'] for x in json.load(open(os.path.join(CACHE, 'gi_ReliquarySetExcelConfigData.json'), encoding='utf-8'))}
 
@@ -83,6 +85,18 @@ def main():
     main_props = {}
     for part, ids in PART_MAIN_IDS.items():
         main_props[part] = [[i, PROP_ZH.get(mid2prop.get(i), str(i))] for i in ids]
+
+    # 副词条：5 星档（depotId 501）共 10 类 × 4 档
+    def fmt_val(pt, v):
+        return (str(round(v * 100, 1)) + '%') if v < 1 else str(round(v, 1)).rstrip('0').rstrip('.')
+
+    sub_props = []
+    for x in affix_tbl:
+        if x.get('depotId') != 501:
+            continue
+        sub_props.append([x['id'], '%s %s' % (PROP_ZH.get(x['propType'], x['propType']), fmt_val(x['propType'], x['propValue']))])
+    order = {'生之花': 0}
+    sub_props.sort(key=lambda r: (r[1].split(' ')[0], r[0]))
 
     # 单件：按 (setId, 部位) 取星级最高的一件
     best = {}
@@ -126,7 +140,7 @@ def main():
                      *[r[1] for r in ids]])
 
     rows.sort(key=lambda r: (-r[2], r[0]))
-    data = {'parts': PARTS, 'mainProps': main_props, 'rows': rows}
+    data = {'parts': PARTS, 'mainProps': main_props, 'subProps': sub_props, 'rows': rows}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
     print('套装', len(rows), 'bytes', os.path.getsize(OUT))
