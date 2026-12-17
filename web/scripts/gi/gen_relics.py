@@ -52,6 +52,24 @@ PART_MAIN_IDS = {
 
 ICON_RE = re.compile(r'UI_RelicIcon_(\d+)_(\d)')
 
+# 套装字段 → 部位
+EQUIP_PART = {
+    'EQUIP_BRACER': '生之花', 'EQUIP_NECKLACE': '死之羽', 'EQUIP_SHOES': '时之沙',
+    'EQUIP_RING': '空之杯', 'EQUIP_DRESS': '理之冠',
+}
+
+
+def rank_from_max_level(mx):
+    return 5 if (mx or 0) >= 21 else 4
+
+
+def fetch_suit(sid):
+    """Excel 还没收录的新套装：单条接口返回 suit（各部位件 id / maxLevel）"""
+    import urllib.request
+    req = urllib.request.Request('https://gi.yatta.moe/api/v2/chs/reliquary/%d' % sid,
+                                 headers={'User-Agent': 'Mozilla/5.0'})
+    return json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8'))['data']
+
 
 def main():
     sets = json.load(open(os.path.join(CACHE, 'relic_api.json'), encoding='utf-8'))['data']['items']
@@ -85,16 +103,23 @@ def main():
     for sid_s, v in sets.items():
         sid = int(sid_s)
         if sid not in set_ids:
-            not_in_game.append((sid, v.get('name')))
-            continue
+            not_in_game.append((sid, v.get('name')))   # 下面走单条接口兜底
         ids = [best.get((sid, p)) for p in PARTS]
+        if not all(ids):
+            try:
+                suit = fetch_suit(sid).get('suit') or {}
+                got = {EQUIP_PART[k]: (rank_from_max_level(x.get('maxLevel')), x['id'])
+                       for k, x in suit.items() if k in EQUIP_PART}
+                ids = [got.get(p) for p in PARTS]
+            except Exception as e:
+                print('  单条兜底失败', sid, e)
         if not all(ids):
             skipped.append((sid, v.get('name')))
             continue
         star = max(r[0] for r in ids)
         affix = v.get('affixList') or {}
         # affixList 的 key 是 2100010/2100011 这类，按 key 排序固定为 2 件 / 4 件
-        texts = [affix[k] for k in sorted(affix)]
+        texts = [affix[k].replace('\\n', '\n') for k in sorted(affix)]
         rows.append([sid, v.get('name', ''), star, v.get('icon', ''),
                      texts[0] if len(texts) > 0 else '',
                      texts[1] if len(texts) > 1 else '',
