@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch , inject} from 'vue'
 import data from '../data/relics.json'
 import relicsets from '../data/relicsets.json'
 import subaffix from '../data/subaffix.json'
@@ -15,7 +15,7 @@ const { copy, done } = useCopy()
 
 const SLOTS = ['全部', '头', '手', '躯干', '脚', '位面球', '连结绳']
 
-const q = ref('')
+const q = inject('getSearch') // 搜索框在 GetPanel 里统一渲染
 const rarity = ref(5)
 const slot = ref('全部')
 const picked = ref(null)
@@ -210,22 +210,26 @@ function bump(i, d) {
 </script>
 
 <template>
-  <div class="grid gap-3.5 md:h-full md:min-h-0 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
-    <!-- 左：选择遗器 -->
-    <section class="card flex flex-col md:min-h-0">
-      <h2 class="card-h">{{ t('1 · 选择遗器') }}</h2>
-      <input v-model="q" class="field" :placeholder="t('搜索遗器名 / 套装名 / ID')" />
-      <div class="mt-1.5 flex flex-wrap gap-1.5">
+  <div class="flex flex-col gap-2.5 md:h-full md:min-h-0">
+    <!-- 筛选器：横跨整宽 -->
+    <div class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-2.5 md:gap-y-1.5 [&>div_.chip]:!h-6 [&>div_.chip]:!px-2 [&>div_.chip]:!text-[11px]">
+      <div class="flex flex-wrap gap-1.5">
         <button v-for="r in [0, 5, 4, 3, 2]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
           {{ r ? r + '★' : t('全部') }}
         </button>
       </div>
-      <div class="mt-1.5 flex flex-wrap gap-1.5">
+      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
+      <div class="flex flex-wrap gap-1.5">
         <button v-for="s in SLOTS" :key="s" class="chip" :class="{ on: slot === s }" @click="slot = s">
           {{ t(s) }}
         </button>
       </div>
+    </div>
 
+    <div class="grid gap-3.5 md:min-h-0 md:flex-1 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
+    <!-- 左：选择遗器 -->
+    <section class="card flex flex-col md:min-h-0">
+      <h2 class="card-h">{{ t('1 · 选择遗器') }}</h2>
       <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
         <button v-for="r in list" :key="r[0]"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
@@ -409,6 +413,7 @@ function bump(i, d) {
           <div>· {{ t('预估值 = 档位数值 × 条数，按每次强化同一档推算，实际有随机浮动') }}</div>
         </div>
       </section>
+    </div>
     </div>
   </div>
 </template>

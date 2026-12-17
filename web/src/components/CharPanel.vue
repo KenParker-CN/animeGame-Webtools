@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, inject } from 'vue'
 import data from '../data/chars.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
@@ -18,7 +18,7 @@ const ELEM_COLOR = {
   风: '#38d39f', 量子: '#6b7bff', 虚数: '#ffd84a'
 }
 
-const q = ref('')
+const q = inject('getSearch') // 搜索框在 GetPanel 里统一渲染
 const sort = ref('id')
 const rarity = ref(0)
 const elem = ref('')
@@ -82,30 +82,31 @@ function pathName(c) { return t(data.paths[c.path]) }
 </script>
 
 <template>
-  <div class="grid gap-3.5 md:h-full md:min-h-0 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
-    <!-- 左：选择 -->
-    <section class="card flex flex-col md:min-h-0">
-      <h2 class="card-h">{{ t('1 · 选择角色') }}</h2>
-      <input v-model="q" class="field" :placeholder="t('搜索角色名 / ID')" />
-      <div class="mt-2 flex flex-wrap gap-1.5">
+  <div class="flex flex-col gap-2.5 md:h-full md:min-h-0">
+    <!-- 筛选器：横跨整宽，排在搜索框和二级 tab 下面 -->
+    <div class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-2.5 md:gap-y-1.5 [&>div_.chip]:!h-6 [&>div_.chip]:!px-2 [&>div_.chip]:!text-[11px]">
+      <div class="flex flex-wrap gap-1.5">
         <button class="chip" :class="{ on: sort === 'id' }" @click="sort = 'id'">{{ t('按ID') }}</button>
         <button class="chip" :class="{ on: sort === 'rarity' }" @click="sort = 'rarity'">{{ t('按星级') }}</button>
         <button class="chip" :class="{ on: sort === 'new' }" @click="sort = 'new'">{{ t('按最新') }}</button>
       </div>
-      <div class="mt-1.5 flex flex-wrap gap-1.5">
+      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
+      <div class="flex flex-wrap gap-1.5">
         <button class="chip" :class="{ on: rarity === 0 }" @click="rarity = 0">{{ t('全部') }}</button>
         <button v-for="r in [5, 4]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
           {{ r }}★
         </button>
       </div>
-      <div class="mt-1.5 flex flex-wrap gap-1">
+      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
+      <div class="flex flex-wrap gap-1">
         <button class="chip" :class="{ on: elem === '' }" @click="elem = ''">{{ t('全部') }}</button>
         <button v-for="e in data.elems" :key="e" class="chip !px-1.5" :class="{ on: elem === e }"
                 :title="t(e)" @click="elem = e">
           <img :src="elemIcon(e)" alt="" class="h-4 w-4" />
         </button>
       </div>
-      <div class="mt-1.5 flex flex-wrap gap-1.5">
+      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
+      <div class="flex flex-wrap gap-1.5">
         <button class="chip" :class="{ on: path === '' }" @click="path = ''">{{ t('全部') }}</button>
         <button v-for="p in data.paths" :key="p" class="chip !gap-1" :class="{ on: path === p }" @click="path = p">
           <i class="inline-block h-3.5 w-3.5 flex-none"
@@ -113,7 +114,12 @@ function pathName(c) { return t(data.paths[c.path]) }
           {{ t(p) }}
         </button>
       </div>
+    </div>
 
+    <div class="grid gap-3.5 md:min-h-0 md:flex-1 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
+    <!-- 左：选择 -->
+    <section class="card flex flex-col md:min-h-0">
+      <h2 class="card-h">{{ t('1 · 选择角色') }}</h2>
       <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
         <button v-for="c in list" :key="c.id"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
@@ -230,6 +236,7 @@ function pathName(c) { return t(data.paths[c.path]) }
           {{ done === 'lineup' ? t('已复制 ✓') : t('复制组队指令') }}
         </button>
       </section>
+    </div>
     </div>
   </div>
 </template>

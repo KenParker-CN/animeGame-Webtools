@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, inject, onMounted, watch } from 'vue'
 import data from '../data/items.json'
 import itemdesc from '../data/itemdesc.json'
 import { useI18n } from '../composables/useI18n'
@@ -15,7 +15,7 @@ const { copy, done } = useCopy()
 
 const LC = 0 // data.itypes[0] === 光锥
 
-const q = ref('')
+const q = inject('getSearch') // 搜索框在 GetPanel 里统一渲染
 const type = ref('全部')
 const rarity = ref(0)
 const item = ref(null)
@@ -82,21 +82,25 @@ const cmd = computed(() => {
 </script>
 
 <template>
-  <div class="grid gap-3.5 md:h-full md:min-h-0 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
-    <section class="card flex flex-col md:min-h-0">
-      <h2 class="card-h">{{ t('1 · 选择物品') }}</h2>
-      <input v-model="q" class="field" :placeholder="t('搜索物品名 / 光锥名 / ID')" />
-      <div class="mt-1.5 flex flex-wrap gap-1.5">
+  <div class="flex flex-col gap-2.5 md:h-full md:min-h-0">
+    <!-- 筛选器：横跨整宽 -->
+    <div class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-2.5 md:gap-y-1.5 [&>div_.chip]:!h-6 [&>div_.chip]:!px-2 [&>div_.chip]:!text-[11px]">
+      <div class="flex flex-wrap gap-1.5">
         <button v-for="c in typeChips" :key="c" class="chip" :class="{ on: type === c }" @click="type = c">
           {{ c === '全部' ? t('全部') : t(c) }}
         </button>
       </div>
-      <div class="mt-1.5 flex flex-wrap gap-1.5">
+      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
+      <div class="flex flex-wrap gap-1.5">
         <button v-for="v in [0, 5, 4, 3, 2, 1]" :key="v" class="chip" :class="{ on: rarity === v }" @click="rarity = v">
           {{ v ? v + '★' : t('全部') }}
         </button>
       </div>
+    </div>
 
+    <div class="grid gap-3.5 md:min-h-0 md:flex-1 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
+    <section class="card flex flex-col md:min-h-0">
+      <h2 class="card-h">{{ t('1 · 选择物品') }}</h2>
       <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
         <div v-if="rows.length > 300" class="pb-1.5 text-[12px]" :style="{ color: 'var(--dim)' }">
           {{ t('共') }} {{ rows.length }} {{ t('条，仅显示前 300 条 · 用搜索或筛选缩小范围') }}
@@ -208,6 +212,7 @@ const cmd = computed(() => {
           <div>· {{ t('一次一条指令，换物品重新复制即可') }}</div>
         </div>
       </section>
+    </div>
     </div>
   </div>
 </template>
