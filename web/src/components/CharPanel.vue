@@ -6,6 +6,7 @@ import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
 import charrx from '../data/charrx.json'
 import { gotoItem } from '../composables/useNav'
+import { aliasHit, aliasShort, aliasText } from '../composables/useAlias'
 import { charIcons, charPortrait, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
 import Stars from './Stars.vue'
 import ItemCard from './ItemCard.vue'
@@ -45,7 +46,7 @@ const list = computed(() => {
     (rarity.value === 0 || c.rarity === rarity.value) &&
     (!elem.value || data.elems[c.elem] === elem.value) &&
     (!path.value || data.paths[c.path] === path.value) &&
-    (!key || cName(c).toLowerCase().includes(key) || c.name.toLowerCase().includes(key) || String(c.id).includes(key))
+    (!key || cName(c).toLowerCase().includes(key) || c.name.toLowerCase().includes(key) || String(c.id).includes(key) || aliasHit('char', c.id, key))
   )
   if (sort.value === 'rarity') rows = [...rows].sort((a, b) => b.rarity - a.rarity || a.id - b.id)
   else if (sort.value === 'new') rows = [...rows].sort((a, b) => b.id - a.id)
@@ -165,6 +166,9 @@ function pathName(c) { return t(data.paths[c.path]) }
             <div class="flex items-center gap-1.5 text-[12px]">
               <span :style="{ color: 'var(--dim)' }">ID</span>
               <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ picked.id }}</span>
+            </div>
+            <div v-if="aliasText('char', picked.id)" class="mt-1 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
+              {{ t('又名') }}：<span :title="aliasText('char', picked.id)">{{ aliasShort('char', picked.id) }}</span>
             </div>
 
             <div v-if="relItems.length" class="mt-2 flex flex-wrap items-center gap-1.5">

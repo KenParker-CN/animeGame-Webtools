@@ -7,6 +7,7 @@ import subaffix from '../data/subaffix.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
+import { aliasHit, aliasShort, aliasText } from '../composables/useAlias'
 import { relicIcons, propIcon, maskStyle } from '../composables/useIcon'
 import Stars from './Stars.vue'
 import SelectBox from './SelectBox.vue'
@@ -122,6 +123,7 @@ const list = computed(() => {
     if (!key) return true
     if (String(st.sid).includes(key)) return true
     if (tm(String(st.hash), st.name).toLowerCase().includes(key) || st.name.toLowerCase().includes(key)) return true
+    if (aliasHit('relic', st.sid, key)) return true
     /* 也可以直接搜某一件遗器的名字，命中后点进去会落到对应部位 */
     return st.rows.some(r => tm(r[8], r[1]).toLowerCase().includes(key) || r[1].toLowerCase().includes(key))
   })
@@ -360,6 +362,7 @@ function bump(i, d) {
             <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(picked[5]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ picked[0] }}</span>
             <span v-if="picked[3]" class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ tm(picked[9], picked[3]) }}</span>
+            <span v-if="aliasText('relic', picked[2])" class="text-[11px]" :style="{ color: 'var(--dim)' }" :title="aliasText('relic', picked[2])">· {{ aliasShort('relic', picked[2]) }}</span>
             </div>
           </div>
 

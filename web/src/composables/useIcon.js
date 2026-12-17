@@ -5,10 +5,13 @@ const Y = 'https://sr.yatta.moe/hsr/assets/UI/'
 const S = 'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/'
 /* StarRailRes 的 item 图标按「图标名」命名（≠ 道具 id），故走 itemicons.json 映射；
    fastly / cdn 两个 jsDelivr 节点在前，raw 兜底 */
+/* 注意：jsDelivr 对该仓库体积超限，只做 301 转发到 raw，并不真正缓存，
+   所以国内加速交给 gh-proxy，raw 与 jsDelivr 依次兜底 */
+const R = 'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/'
 const SRR = [
-  'https://fastly.jsdelivr.net/gh/Mar-7th/StarRailRes@master/',
-  'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/',
-  'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/'
+  'https://gh-proxy.com/' + R,
+  R,
+  'https://fastly.jsdelivr.net/gh/Mar-7th/StarRailRes@master/'
 ]
 
 export function charIcons(id) {
