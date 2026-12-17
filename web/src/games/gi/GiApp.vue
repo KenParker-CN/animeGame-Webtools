@@ -3,10 +3,12 @@ import { ref, provide, computed } from 'vue'
 import { useTheme } from '../../core/useTheme'
 import { SINGLE, OTHER } from '../../core/useBuild'
 import GiItemPanel from './components/GiItemPanel.vue'
+import GiQuickPanel from './components/GiQuickPanel.vue'
 
 const { dark, toggle } = useTheme()
 
 const TABS = [
+  { id: 'quick', zh: '快捷' },
   { id: 'item', zh: '物品' },
   { id: 'weapon', zh: '武器' },
   { id: 'char', zh: '角色' },
@@ -48,11 +50,12 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
     </div>
 
     <main class="mx-auto flex w-full max-w-[1240px] min-h-0 flex-1 flex-col gap-2.5 px-3 py-3 sm:px-5">
-      <input v-model="q" :placeholder="tab === 'item' ? '搜索物品名 / ID' : '搜索' + placeholder + '名 / ID'"
+      <input v-model="q" :placeholder="tab === 'item' ? '搜索物品名 / ID' : tab === 'quick' ? '搜索快捷指令 / 命令' : '搜索' + placeholder + '名 / ID'"
              class="w-full rounded-[12px] border px-3 py-2 text-[13px] outline-none"
              :style="{ borderColor: 'var(--line)', background: 'var(--panel)', color: 'var(--txt)' }" />
 
       <GiItemPanel v-if="tab === 'item'" class="min-h-0 md:flex-1" />
+      <GiQuickPanel v-else-if="tab === 'quick'" class="min-h-0" />
 
       <section v-else class="card">
         <h2 class="card-h">{{ placeholder }}</h2>
