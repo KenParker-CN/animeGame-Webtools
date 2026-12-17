@@ -19,7 +19,7 @@ const emptySub = () => ({ key: '', tier: 4, rolls: 1 })
 /* 默认双暴 + 攻击力% + 充能，4 档各 1 段 */
 const DEFAULT_SUB = ['CRITICAL', 'CRITICAL_HURT', 'ATTACK_PERCENT', 'CHARGE_EFFICIENCY']
 function defaultSub() {
-  const keys = DEFAULT_SUB.filter(k => data.subProps.some(g => g.key === k))
+  const keys = DEFAULT_SUB.filter(k => (data.subProps['5'] || []).some(g => g.key === k))
   const slots = keys.map(k => ({ key: k, tier: 4, rolls: 1 }))
   while (slots.length < 4) slots.push(emptySub())
   return slots.slice(0, 4)
@@ -57,7 +57,8 @@ const artId = computed(() => artIdFor(partIndex.value))
 
 const lvNum = computed(() => Math.min(lvMax.value, Math.max(0, parseInt(lv.value, 10) || 0)))
 /* 副词条：先选词条类型，再拨档位（1–4 档），数值随档位变 */
-const subGroups = computed(() => data.subProps)
+/* 副词条池随星级变：1★2档 2★3档 3★/4★/5★4档 */
+const subGroups = computed(() => data.subProps[String(rank.value)] || data.subProps['5'] || [])
 function groupOf(key) { return subGroups.value.find(g => g.key === key) || null }
 function tierOf(v) {
   const g = groupOf(v.key)
@@ -94,7 +95,13 @@ function stepRolls(i, d) {
   const v = sub.value[i]
   v.rolls = Math.min(6, Math.max(1, v.rolls + d))
 }
-function resetSub() { sub.value = defaultSub() }
+function resetSub() {
+  const gs = subGroups.value
+  sub.value = defaultSub().map(v => {
+    const g = v.key ? gs.find(x => x.key === v.key) : null
+    return g ? { ...v, tier: g.tiers.length } : v
+  })
+}
 function clearSub() { sub.value = [emptySub(), emptySub(), emptySub(), emptySub()] }
 const subTotal = computed(() => sub.value.filter(v => v.key).reduce((n, v) => n + v.rolls, 0))
 
@@ -125,7 +132,7 @@ watch(picked, () => {
   lv.value = LV_CAP[maxRank.value] || 20
   resetSub(); effOpen.value = false
 }, { immediate: false })
-watch(rank, r => { lv.value = LV_CAP[r] || 20 })
+watch(rank, r => { lv.value = LV_CAP[r] || 20; resetSub() })
 </script>
 
 <template>

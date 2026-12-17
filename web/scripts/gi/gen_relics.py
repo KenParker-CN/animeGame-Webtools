@@ -101,27 +101,37 @@ def main():
     def fmt_val(pt, v):
         return (str(round(v * 100, 1)) + '%') if v < 1 else str(round(v, 1)).rstrip('0').rstrip('.')
 
-    # 同一词条的 4 个数值就是四档（从小到大），label 标出档位
+    # 每个星级有自己的副词条池：1★101(2档) 2★201(3档) 3★301 4★401 5★501(4档)
+    SUB_DEPOT = {5: 501, 4: 401, 3: 301, 2: 201, 1: 101}
     by_type = {}
     for x in affix_tbl:
-        if x.get('depotId') != 501:
+        if x.get('depotId') != SUB_DEPOT[5]:
             continue
         by_type.setdefault(x['propType'], []).append(x)
     SUB_ORDER = ['FIGHT_PROP_HP', 'FIGHT_PROP_HP_PERCENT', 'FIGHT_PROP_ATTACK', 'FIGHT_PROP_ATTACK_PERCENT',
                  'FIGHT_PROP_DEFENSE', 'FIGHT_PROP_DEFENSE_PERCENT', 'FIGHT_PROP_ELEMENT_MASTERY',
                  'FIGHT_PROP_CHARGE_EFFICIENCY', 'FIGHT_PROP_CRITICAL', 'FIGHT_PROP_CRITICAL_HURT']
-    # 按词条分组，组内 4 档从小到大：{key,name,tiers:[[id,"值"]]}
-    sub_props = []
-    for pt, arr in sorted(by_type.items(), key=lambda kv: SUB_ORDER.index(kv[0]) if kv[0] in SUB_ORDER else 99):
-        arr.sort(key=lambda a: a['propValue'])
-        sub_props.append({
-            'key': pt.replace('FIGHT_PROP_', ''),
-            'name': PROP_ZH.get(pt, pt),
-            'tiers': [[a['id'], fmt_val(pt, a['propValue'])] for a in arr],
-        })
+    # 按星级分池，池内按词条分组、组内档位从小到大：{星级: [{key,name,tiers:[[id,"值"]]}]}
+    sub_props = {}
+    for star, depot in SUB_DEPOT.items():
+        groups = []
+        groups_by_type = {}
+        for x in affix_tbl:
+            if x.get('depotId') == depot:
+                groups_by_type.setdefault(x['propType'], []).append(x)
+        for pt, arr in sorted(groups_by_type.items(), key=lambda kv: SUB_ORDER.index(kv[0]) if kv[0] in SUB_ORDER else 99):
+            arr.sort(key=lambda a: a['propValue'])
+            groups.append({
+                'key': pt.replace('FIGHT_PROP_', ''),
+                'name': PROP_ZH.get(pt, pt),
+                'tiers': [[a['id'], fmt_val(pt, a['propValue'])] for a in arr],
+            })
+        sub_props[str(star)] = groups
 
 
-    # 单件：按 (setId, 部位) 收集各星级 id（同星级同部位有多个变体，取最小 id）
+    # 单件：按 (setId, 部位) 收集各星级 id
+    # 同星级同部位往往有多个变体（部分是"预置词条"件，depot 为 96x），优先取标准池件
+    DEPOT_BY_RANK = {5: 501, 4: 401, 3: 301, 2: 201, 1: 101}
     by_star = {}
     for x in items:
         m = ICON_RE.search(x.get('icon') or '')
@@ -135,9 +145,10 @@ def main():
         if not rk:
             continue
         d = by_star.setdefault((sid, part), {})
-        if rk not in d or x['id'] < d[rk]:
-            d[rk] = x['id']
-    best = {k: (max(v), v[max(v)]) for k, v in by_star.items()}
+        cand = (0 if x.get('appendPropDepotId') == DEPOT_BY_RANK.get(rk) else 1, x['id'])
+        if rk not in d or cand < d[rk]:
+            d[rk] = cand
+    best = {k: (max(v), v[max(v)][1]) for k, v in by_star.items()}
 
     rows, skipped, not_in_game = [], [], []
     for sid_s, v in sets.items():
@@ -169,7 +180,7 @@ def main():
         else:
             rks = sorted({rk for (ssid, _), d in by_star.items() if ssid == sid for rk in d}, reverse=True)
             for rk in rks:
-                arr = [by_star.get((sid, p), {}).get(rk) for p in PARTS]
+                arr = [(by_star.get((sid, p), {}).get(rk) or (1, None))[1] for p in PARTS]
                 if all(arr):
                     smap[rk] = arr
         affix = v.get('affixList') or {}
