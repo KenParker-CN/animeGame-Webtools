@@ -26,23 +26,25 @@
       },
       {
         "t": "纪行（战斗通行证）等级 50",
-        "c": "/prop bplevel {0}",
+        "c": "/prop {0} 50",
         "v": [
-          "50"
+          "battlepass"
         ],
         "vt": [
-          "等级"
-        ]
+          "参数名"
+        ],
+        "n": "参数依次试 battlepass / bp / player_bp_level；都不行就发 /help 看服务端支持的写法"
       },
       {
         "t": "深渊 12 层解锁",
-        "c": "/prop abyss {0}",
+        "c": "/prop {0} 12",
         "v": [
-          "12"
+          "tower"
         ],
         "vt": [
-          "层数"
-        ]
+          "参数名"
+        ],
+        "n": "参数依次试 tower / towerlevel / ut / unlocktower / abyssfloor"
       },
       {
         "t": "点亮全地图",
