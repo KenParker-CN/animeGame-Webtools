@@ -21,9 +21,9 @@ TYPE_ZH = {
     'MATERIAL_CONSUME': '消耗品',
     'MATERIAL_CONSUME_BATCH_USE': '消耗品',
     'MATERIAL_AVATAR_MATERIAL': '角色培养',
-    'MATERIAL_AVATAR_TALENT_MATERIAL': '天赋素材',
-    'MATERIAL_TALENT': '天赋书',
-    'MATERIAL_AVATAR_TRACE': '命座素材',
+    'MATERIAL_AVATAR_TALENT_MATERIAL': '命之座',
+    'MATERIAL_TALENT': '命之座',        # 该表里 117 条是「XX的命星」，7 条是「XX的记忆」，下面按名字再分
+    'MATERIAL_AVATAR_TRACE': '游迹',     # 角色走动拖尾
     'MATERIAL_AVATAR': '角色相关',
     'MATERIAL_EXCHANGE': '兑换材料',
     'MATERIAL_NAMECARD': '名片',
@@ -51,7 +51,7 @@ TYPE_ZH = {
 }
 
 # 展示顺序（大的在前）
-ORDER = ['角色培养', '天赋书', '天赋素材', '命座素材', '食物', '消耗品', '兑换材料', '小道具',
+ORDER = ['角色培养', '命之座', '游迹', '天赋记忆', '食物', '消耗品', '兑换材料', '小道具',
          '元素结晶', '武器强化', '圣遗物强化', '木材', '种子', '其他',
          '名片', '家具图纸', '七圣召唤', '尘歌壶唱片', '拍照姿势', '任务物品']
 
@@ -74,6 +74,9 @@ def main():
             continue
         desc = tm.get(str(it.get('descTextMapHash')), '') or ''
         sub = TYPE_ZH.get(it.get('materialType'), '其他')
+        # 命星归「命之座」，天赋记忆单独成组（两者同在 MATERIAL_TALENT 表里）
+        if sub == '命之座' and name.endswith('的记忆'):
+            sub = '天赋记忆'
         if it.get('itemType') == 'ITEM_VIRTUAL':
             sub = VIRTUAL_ZH
         counts[sub] = counts.get(sub, 0) + 1
