@@ -28,7 +28,7 @@ const rows = computed(() => {
 const lvNum = computed(() => Math.min(90, Math.max(1, parseInt(lv.value, 10) || 90)))
 const cNum = computed(() => Math.min(6, Math.max(0, parseInt(cons.value, 10) || 0)))
 const cmd = computed(() => picked.value ? `/give ${picked.value[0]} lv${lvNum.value} c${cNum.value}` : '')
-const extra = computed(() => picked.value ? `/setFetterLevel 10` : '')
+const extra = computed(() => picked.value ? `/avatar ${picked.value[0]} lv90 c6 t10 f10 sp` : '')
 
 function pick(c) { picked.value = c }
 
@@ -162,7 +162,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
             </button>
           </div>
           <div class="mt-1 text-[11px]" :style="{ color: 'var(--dim)' }">
-            好感另发；天赋等级用 /talent n 10 这类命令单独设置。
+            已有该角色时用上面这条 /avatar 一次拉满（等级/命座/技能/好感/特殊天赋）。
           </div>
         </template>
       </section>
@@ -171,8 +171,9 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
         <h2 class="card-h">格式说明</h2>
         <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
           <p>/give &lt;角色ID&gt; lv90 c6 — 等级 + 命座</p>
-          <p>/setFetterLevel 10 — 当前出战角色好感</p>
-          <p>/talent n 10 — 普攻/技能/爆发等级</p>
+          <p>/avatar &lt;ID&gt; lv90 c6 t10 f10 sp — 一键拉满</p>
+          <p>/avatar cur|all|team lv90 c6 t10 f10 — 当前/全部/队伍</p>
+          <p>/setFetterLevel 10 — 单独设好感</p>
           <p class="font-sans">旅行者分男女两个 ID（10000005 / 10000007），元素随主角切换。</p>
         </div>
       </section>
