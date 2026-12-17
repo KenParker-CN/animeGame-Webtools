@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../composables/useI18n'
-import { useCopy } from '../composables/useCopy'
+import { useCopy } from '../../../core/useCopy'
 import { TMETA, tmCount, clearTextMap } from '../composables/useTextMap'
 
 const emit = defineEmits(['close'])

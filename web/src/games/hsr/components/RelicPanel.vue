@@ -5,13 +5,13 @@ import relicsets from '../data/relicsets.json'
 import relicstory from '../data/relicstory.json'
 import subaffix from '../data/subaffix.json'
 import { useI18n } from '../composables/useI18n'
-import { useCopy } from '../composables/useCopy'
+import { useCopy } from '../../../core/useCopy'
 import { tm } from '../composables/useTextMap'
 import { aliasHit, aliasShort, aliasText } from '../composables/useAlias'
 import { relicIcons, propIcon, maskStyle } from '../composables/useIcon'
 import Stars from './Stars.vue'
-import SelectBox from './SelectBox.vue'
-import GameIcon from './GameIcon.vue'
+import SelectBox from '../../../core/components/SelectBox.vue'
+import GameIcon from '../../../core/components/GameIcon.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()

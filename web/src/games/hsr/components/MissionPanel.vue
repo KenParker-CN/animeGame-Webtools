@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import data from '../data/missions.json'
 import { useI18n } from '../composables/useI18n'
-import { useCopy } from '../composables/useCopy'
+import { useCopy } from '../../../core/useCopy'
 import { tm } from '../composables/useTextMap'
 
 const { t } = useI18n()

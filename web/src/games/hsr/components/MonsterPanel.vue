@@ -3,10 +3,10 @@ import { ref, computed } from 'vue'
 import monster from '../data/monster.json'
 import stageData from '../data/stage.json'
 import { useI18n } from '../composables/useI18n'
-import { useCopy } from '../composables/useCopy'
+import { useCopy } from '../../../core/useCopy'
 import { tm } from '../composables/useTextMap'
 import { monsterIcons } from '../composables/useIcon'
-import GameIcon from './GameIcon.vue'
+import GameIcon from '../../../core/components/GameIcon.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
