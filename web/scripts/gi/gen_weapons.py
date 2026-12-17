@@ -38,6 +38,8 @@ PROP_ZH = {
     'FIGHT_PROP_GRASS_ADD_HURT': '草元素伤害加成',
 }
 TYPES = ['单手剑', '双手剑', '长柄武器', '弓', '法器']
+# Excel 还没收录的新专武，用 yatta 单条接口兜底（含 1 级基础攻击与副属性）
+EXTRA_IDS = [12517, 15517]
 
 
 def main():
@@ -62,7 +64,30 @@ def main():
         desc = tm.get(str(x.get('descTextMapHash')), '') or ''
         desc = desc.replace('\\r', '').replace('\\n', '\n')
         rows.append([x['id'], name, x['rankLevel'], TYPE_ZH.get(x.get('weaponType'), ''),
-                     sub, round(base, 1), round(subv, 2), x.get('icon', ''), desc])
+                     sub, round(base, 1), round(subv, 4), x.get('icon', ''), desc])
+
+    for wid in EXTRA_IDS:
+        if any(r[0] == wid for r in rows):
+            continue
+        try:
+            import urllib.request
+            req = urllib.request.Request('https://gi.yatta.moe/api/v2/chs/weapon/%d' % wid,
+                                         headers={'User-Agent': 'Mozilla/5.0'})
+            d = json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8'))['data']
+            if not d.get('name'):
+                continue
+            base, sub, subv = 0.0, '', 0.0
+            for p2 in ((d.get('upgrade') or {}).get('prop') or []):
+                pt = p2.get('propType')
+                if pt == 'FIGHT_PROP_BASE_ATTACK':
+                    base = p2.get('initValue') or 0
+                elif pt and pt != 'FIGHT_PROP_NONE':
+                    sub = PROP_ZH.get(pt, '')
+                    subv = p2.get('initValue') or 0
+            rows.append([wid, d['name'], d.get('rank', 0), d.get('type', ''), sub,
+                         round(base, 1), round(subv, 4), d.get('icon', ''), d.get('description', '')])
+        except Exception as e:
+            print('  跳过', wid, e)
 
     rows.sort(key=lambda r: (-r[2], r[0]))
     data = {'types': TYPES, 'rows': rows}
