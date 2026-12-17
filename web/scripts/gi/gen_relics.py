@@ -165,7 +165,7 @@ def main():
                      texts[1] if len(texts) > 1 else '',
                      *[r[1] for r in ids]])
 
-    rows.sort(key=lambda r: (-r[2], r[0]))
+    rows.sort(key=lambda r: -r[0])   # 新套装在前
     data = {'parts': PARTS, 'mainProps': main_props, 'subProps': sub_props, 'rows': rows}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
