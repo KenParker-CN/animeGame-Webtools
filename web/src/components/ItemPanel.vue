@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import data from '../data/items.json'
+import itemdesc from '../data/itemdesc.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
@@ -132,6 +133,11 @@ const cmd = computed(() => {
                 <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[item[2]]) }}</span>
                 <span :style="{ color: 'var(--dim)' }">ID</span>
                 <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ item[0] }}</span>
+              </div>
+
+              <div v-if="itemdesc[String(item[0])]" class="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"
+                   :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
+                {{ itemdesc[String(item[0])] }}
               </div>
 
               <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('数量') }}</div>

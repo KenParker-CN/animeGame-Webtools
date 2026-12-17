@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import data from '../data/relics.json'
+import relicsets from '../data/relicsets.json'
 import subaffix from '../data/subaffix.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
@@ -23,6 +24,8 @@ const rightCol = ref(null)
 const lv = ref(15)
 const mainId = ref(0)
 const subs = ref([])
+/* 套装 2 / 4 件效果，来自 RelicSetSkillConfig + TextMap */
+const setBonus = computed(() => (picked.value && relicsets[String(picked.value[2])]?.b) || [])
 /* 遗器可以只有 1–4 条副词条，默认 4 条 */
 const subCount = ref(4)
 const DEFAULT_SUBS = [8, 9, 5, 7]
@@ -269,6 +272,15 @@ function bump(i, d) {
             <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked[4]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ picked[0] }}</span>
             <span v-if="picked[3]" class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ tm(picked[9], picked[3]) }}</span>
+            </div>
+          </div>
+
+          <div v-if="setBonus.length" class="mb-2.5 rounded-[10px] border px-2.5 py-2 text-[12px] leading-relaxed"
+               :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+            <div class="mb-1 text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('套装效果') }}</div>
+            <div v-for="b in setBonus" :key="b[0]" class="mb-0.5 flex gap-1.5 last:mb-0">
+              <span class="shrink-0 font-medium" :style="{ color: 'var(--acc)' }">{{ b[0] }}{{ t('件') }}</span>
+              <span>{{ b[1] }}</span>
             </div>
           </div>
 
