@@ -4,6 +4,8 @@ import data from '../data/chars.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
+import charrx from '../data/charrx.json'
+import { gotoItem } from '../composables/useNav'
 import { charIcons, charPortrait, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
 import ItemCard from './ItemCard.vue'
 import GameIcon from './GameIcon.vue'
@@ -21,6 +23,15 @@ const sort = ref('id')
 const rarity = ref(0)
 const elem = ref('')
 const path = ref('')
+const relItems = computed(() => {
+  const r = picked.value && charrx[String(picked.value.id)]
+  if (!r) return []
+  const out = []
+  if (r.r) out.push([r.r, '星魂'])
+  if (r.x) out.push([r.x, '奇缘星魂'])
+  return out
+})
+
 const picked = ref(null)
 const rightCol = ref(null)
 const team = ref([])
@@ -146,6 +157,15 @@ function pathName(c) { return t(data.paths[c.path]) }
             <div class="flex items-center gap-1.5 text-[12px]">
               <span :style="{ color: 'var(--dim)' }">ID</span>
               <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ picked.id }}</span>
+            </div>
+
+            <div v-if="relItems.length" class="mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('相关物品') }}</span>
+              <button v-for="ri in relItems" :key="ri[0]" class="chip !h-6 !px-2 text-[11px]"
+                      :title="t('点击在物品页查看')" @click="gotoItem(ri[0])">
+                {{ t(ri[1]) }}
+                <span class="ml-1 font-mono" :style="{ color: 'var(--acc)' }">{{ ri[0] }}</span>
+              </button>
             </div>
 
           <div class="mt-2.5 text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('数值') }}</div>

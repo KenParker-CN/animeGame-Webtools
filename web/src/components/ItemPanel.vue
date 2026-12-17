@@ -1,11 +1,12 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import data from '../data/items.json'
 import itemdesc from '../data/itemdesc.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
 import { itemIcons } from '../composables/useIcon'
+import { pendingItem } from '../composables/useNav'
 import ItemCard from './ItemCard.vue'
 import GameIcon from './GameIcon.vue'
 
@@ -60,6 +61,17 @@ function useId() {
   const id = parseInt(idHint.value, 10)
   item.value = [id, '自定义物品 ' + id, 5, 3]
 }
+
+/* 从角色页「相关物品」跳过来时自动选中 */
+function applyPending() {
+  const id = pendingItem.value
+  if (!id) return
+  const row = data.items.find(x => x[0] === id)
+  if (row) pick(row)
+  pendingItem.value = 0
+}
+onMounted(applyPending)
+watch(pendingItem, applyPending)
 
 const cmd = computed(() => {
   if (!item.value) return ''
