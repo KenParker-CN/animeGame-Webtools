@@ -110,11 +110,15 @@ def main():
     SUB_ORDER = ['FIGHT_PROP_HP', 'FIGHT_PROP_HP_PERCENT', 'FIGHT_PROP_ATTACK', 'FIGHT_PROP_ATTACK_PERCENT',
                  'FIGHT_PROP_DEFENSE', 'FIGHT_PROP_DEFENSE_PERCENT', 'FIGHT_PROP_ELEMENT_MASTERY',
                  'FIGHT_PROP_CHARGE_EFFICIENCY', 'FIGHT_PROP_CRITICAL', 'FIGHT_PROP_CRITICAL_HURT']
+    # 按词条分组，组内 4 档从小到大：{key,name,tiers:[[id,"值"]]}
     sub_props = []
     for pt, arr in sorted(by_type.items(), key=lambda kv: SUB_ORDER.index(kv[0]) if kv[0] in SUB_ORDER else 99):
         arr.sort(key=lambda a: a['propValue'])
-        for i, a in enumerate(arr, 1):
-            sub_props.append([a['id'], '%s %s（%d档）' % (PROP_ZH.get(pt, pt), fmt_val(pt, a['propValue']), i)])
+        sub_props.append({
+            'key': pt.replace('FIGHT_PROP_', ''),
+            'name': PROP_ZH.get(pt, pt),
+            'tiers': [[a['id'], fmt_val(pt, a['propValue'])] for a in arr],
+        })
 
 
     # 单件：按 (setId, 部位) 取星级最高的一件
