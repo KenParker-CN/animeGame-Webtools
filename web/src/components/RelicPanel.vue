@@ -7,7 +7,7 @@ import subaffix from '../data/subaffix.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
-import { relicIcons } from '../composables/useIcon'
+import { relicIcons, propIcon, maskStyle } from '../composables/useIcon'
 import Stars from './Stars.vue'
 import SelectBox from './SelectBox.vue'
 import GameIcon from './GameIcon.vue'
@@ -140,7 +140,8 @@ const subOptions = computed(() => [
   { value: 0, label: `— ${t('空')} —` },
   ...subPool.value.map(o => ({
     value: o[0],
-    label: `${o[0]} · ${t(o[1])}${o[3] ? ` (${fmt(o[3], o[2])})` : ''}`
+    label: `${o[0]} · ${t(o[1])}${o[3] ? ` (${fmt(o[3], o[2])})` : ''}`,
+    icon: propIcon(o[1])
   }))
 ])
 
@@ -404,7 +405,8 @@ function bump(i, d) {
 
           <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('主词条（s 参数）') }}</div>
           <div v-if="isFixed" class="rounded-[10px] px-3 py-2 text-[13px]" :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
-            {{ t(fixedInfo.name) }} · {{ t('固定') }}<template v-if="fixedInfo.val"> · {{ t('满级') }} {{ fixedInfo.val }}</template>
+            <span class="flex items-center gap-1"><i v-if="propIcon(fixedInfo.name)"
+                 class="inline-block h-3.5 w-3.5 flex-none" :style="maskStyle(propIcon(fixedInfo.name))"></i>{{ t(fixedInfo.name) }}</span> · {{ t('固定') }}<template v-if="fixedInfo.val"> · {{ t('满级') }} {{ fixedInfo.val }}</template>
             <span class="ml-1">（{{ t('指令不带 s 参数') }}）</span>
           </div>
           <div v-else-if="!mains.length" class="rounded-[10px] px-3 py-2 text-[13px]" :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
@@ -413,7 +415,11 @@ function bump(i, d) {
           <div v-else class="flex flex-wrap gap-1.5">
             <button v-for="m in mains" :key="m[0]" class="chip !h-auto !flex-col !items-start !gap-0.5 !px-2.5 !py-1.5"
                     :class="{ on: mainId === m[0] }" @click="mainId = m[0]">
-              <span>{{ t(m[1]) }}</span>
+              <span class="flex items-center gap-1">
+                <i v-if="propIcon(m[1])" class="inline-block h-3.5 w-3.5 flex-none"
+                   :style="maskStyle(propIcon(m[1]))"></i>
+                {{ t(m[1]) }}
+              </span>
               <small class="text-[10px] opacity-70">
                 s{{ m[0] }}<template v-if="m[3]"> · {{ t('满级') }} {{ fmt(m[3] * 6.25, m[2]) }}</template>
               </small>

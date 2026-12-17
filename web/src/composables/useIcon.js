@@ -63,6 +63,33 @@ export function pathIcon(zh) {
   return f ? pick('path_' + f) : ''
 }
 
+/* 遗器词条图标：取自 StarRailRes icon/property */
+const PROP_FILE = {
+  生命值: 'IconMaxHP', '生命值%': 'IconMaxHP',
+  攻击力: 'IconAttack', '攻击力%': 'IconAttack',
+  防御力: 'IconDefence', '防御力%': 'IconDefence',
+  速度: 'IconSpeed',
+  暴击率: 'IconCriticalChance',
+  暴击伤害: 'IconCriticalDamage',
+  效果命中: 'IconStatusProbability',
+  效果抵抗: 'IconStatusResistance',
+  击破特攻: 'IconBreakUp',
+  治疗量加成: 'IconHealRatio',
+  能量恢复效率: 'IconEnergyRecovery',
+  能量上限: 'IconEnergyLimit',
+  物理属性伤害提高: 'IconPhysicalAddedRatio',
+  火属性伤害提高: 'IconFireAddedRatio',
+  冰属性伤害提高: 'IconIceAddedRatio',
+  雷属性伤害提高: 'IconThunderAddedRatio',
+  风属性伤害提高: 'IconWindAddedRatio',
+  量子属性伤害提高: 'IconQuantumAddedRatio',
+  虚数属性伤害提高: 'IconImaginaryAddedRatio'
+}
+export function propIcon(zh) {
+  const f = PROP_FILE[zh]
+  return f ? pick('prop_' + f) : ''
+}
+
 export function maskStyle(url) {
   if (!url) return {}
   return {
