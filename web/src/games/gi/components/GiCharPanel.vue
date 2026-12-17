@@ -4,6 +4,8 @@ import data from '../data/avatars.json'
 import GameIcon from '../../../core/components/GameIcon.vue'
 import { avatarIcon, elemIcon, regionIcon } from '../composables/useGiIcon'
 import { useCopy } from '../../../core/useCopy'
+import weapons from '../data/weapons.json'
+import signature from '../data/signature.json'
 
 const { copy, done } = useCopy()
 
@@ -36,6 +38,14 @@ const tNum = computed(() => Math.min(15, Math.max(0, parseInt(talent.value, 10) 
 const fNum = computed(() => Math.min(10, Math.max(0, parseInt(fet.value, 10) || 0)))
 const cmd = computed(() => picked.value ? `/give ${picked.value[0]} lv${lvNum.value} c${cNum.value}` : '')
 const mode = ref('give')
+
+/* 专武映射（游戏数据里没有这个字段，靠 signature.json 维护） */
+const sigWeapon = computed(() => {
+  if (!picked.value) return null
+  const wid = signature[String(picked.value[0])]
+  if (!wid) return null
+  return (weapons.rows || weapons).find(r => r[0] === wid) || null
+})
 const cur = computed(() => (mode.value === 'avatar' ? extra.value : cmd.value))
 const extra = computed(() => picked.value
   ? `/avatar ${picked.value[0]} lv${lvNum.value} c${cNum.value} t${tNum.value} f${fNum.value} sp`
@@ -200,6 +210,16 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
                   @click="copy(cur, 'gi')">
             {{ done === 'gi' ? '已复制 ✓' : '复制指令' }}
           </button>
+
+          <div v-if="sigWeapon" class="mt-2 flex items-center gap-2 rounded-[10px] border px-2.5 py-1.5"
+               :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+            <span class="flex-none text-[11px]" :style="{ color: 'var(--dim)' }">专武</span>
+            <b class="text-[12px]">{{ sigWeapon[1] }}</b>
+            <span class="min-w-0 flex-1 truncate font-mono text-[11px]" :style="{ color: 'var(--acc)' }">/give {{ sigWeapon[0] }} lv90 r5</span>
+            <button class="btn-soft flex-none !px-2 !py-0.5 text-[11px]" @click="copy(`/give ${sigWeapon[0]} lv90 r5`, 'gi3')">
+              {{ done === 'gi3' ? '✓' : '复制' }}
+            </button>
+          </div>
 
           <div class="mt-1.5 text-[11px]" :style="{ color: 'var(--dim)' }">
             {{ mode === 'give'
