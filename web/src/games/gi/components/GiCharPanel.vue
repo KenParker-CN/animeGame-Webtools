@@ -14,6 +14,8 @@ const rarity = ref(0)
 const picked = ref(null)
 const lv = ref(90)
 const cons = ref(6)
+const talent = ref(10)
+const fet = ref(10)
 
 const rows = computed(() => {
   const key = q.value.trim().toLowerCase()
@@ -30,8 +32,12 @@ const elems = computed(() => data.elements.filter(e => e !== '多'))
 
 const lvNum = computed(() => Math.min(90, Math.max(1, parseInt(lv.value, 10) || 90)))
 const cNum = computed(() => Math.min(6, Math.max(0, parseInt(cons.value, 10) || 0)))
+const tNum = computed(() => Math.min(15, Math.max(0, parseInt(talent.value, 10) || 0)))
+const fNum = computed(() => Math.min(10, Math.max(0, parseInt(fet.value, 10) || 0)))
 const cmd = computed(() => picked.value ? `/give ${picked.value[0]} lv${lvNum.value} c${cNum.value}` : '')
-const extra = computed(() => picked.value ? `/avatar ${picked.value[0]} lv90 c6 t10 f10 sp` : '')
+const extra = computed(() => picked.value
+  ? `/avatar ${picked.value[0]} lv${lvNum.value} c${cNum.value} t${tNum.value} f${fNum.value} sp`
+  : '')
 
 function pick(c) { picked.value = c }
 
@@ -126,44 +132,55 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
         </div>
 
         <template v-else>
-          <div class="flex items-start gap-3">
-            <div class="flex w-[104px] flex-none flex-col items-center gap-1 rounded-[14px] p-2"
+          <div class="flex gap-3">
+            <!-- 左列：角色 / 头像 -->
+            <div class="flex w-[92px] flex-none flex-col items-center gap-1 rounded-[14px] px-2 py-1.5"
                  :style="{ background: 'var(--panel2)' }">
-              <GameIcon :cands="avatarIcon(picked[5])" :size="72" round>
-                <span class="text-[18px]" :style="{ color: 'var(--dim)' }">{{ picked[1].slice(0, 1) }}</span>
+              <span class="text-[10px]" :style="{ color: 'var(--dim)' }">角色</span>
+              <GameIcon :cands="avatarIcon(picked[5])" :size="64" round>
+                <span class="text-[16px]" :style="{ color: 'var(--dim)' }">{{ picked[1].slice(0, 1) }}</span>
               </GameIcon>
-              <span class="text-[10px]" :style="{ color: starColor(picked[2]) }">
+              <span class="text-[9px] leading-none" :style="{ color: starColor(picked[2]) }">
                 {{ '★'.repeat(Math.max(1, Math.min(5, picked[2]))) }}
               </span>
             </div>
-            <div class="flex min-w-0 flex-1 flex-col">
-              <div class="flex flex-wrap items-center gap-2">
+
+            <!-- 右列：名字 / ID / 四项数值 -->
+            <div class="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <b class="text-[15px]">{{ picked[1] }}</b>
-                <span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]"
-                      :style="{ background: elemColor(picked[3]), color: '#fff' }">
-                  <GameIcon v-if="elemIcon(picked[3]).length" :cands="elemIcon(picked[3])" :size="13" :tint="'#fff'" />
-                  {{ picked[3] || '—' }}
-                </span>
-                <span class="rounded-md px-1.5 py-0.5 text-[11px]"
-                      :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ picked[4] }}</span>
-              </div>
-              <div class="mt-1 flex items-center gap-1.5 text-[12px]">
-                <span :style="{ color: 'var(--dim)' }">ID</span>
-                <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ picked[0] }}</span>
-                <span v-if="picked[6]" class="ml-2 inline-flex items-center gap-1 text-[11px]" :style="{ color: 'var(--dim)' }">
-                  <GameIcon :cands="regionIcon(picked[6])" :size="22" round bg="rgba(58,63,85,.92)" imgClass="!object-contain" />
-                  {{ picked[6] }}
+                <span class="inline-flex items-center gap-1 text-[11px]" :style="{ color: 'var(--dim)' }">
+                  <GameIcon v-if="elemIcon(picked[3]).length" :cands="elemIcon(picked[3])" :size="14"
+                            :tint="'#fff'" :bg="elemColor(picked[3])" round />
+                  <span v-else class="text-[10px]" :style="{ color: elemColor(picked[3]) }">{{ picked[3] || '—' }}</span>
+                  {{ picked[4] }}
+                  <GameIcon v-if="picked[6]" :cands="regionIcon(picked[6])" :size="16" round
+                            bg="rgba(58,63,85,.92)" imgClass="!object-contain" />
                 </span>
               </div>
 
-              <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[12px]" :style="{ color: 'var(--dim)' }">
-                <span>等级</span>
-                <input v-model="lv" inputmode="numeric"
-                       class="w-[64px] rounded-[10px] border px-2 py-1 text-center font-mono text-[12px] outline-none"
-                       :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
-                <span class="ml-1">命座</span>
-                <button v-for="n in [0, 1, 2, 3, 4, 5, 6]" :key="n" class="chip" :class="{ on: cNum === n }"
-                        @click="cons = n">{{ n }}</button>
+              <div class="text-[12px]">
+                <span :style="{ color: 'var(--dim)' }">ID</span>
+                <span class="ml-1.5 font-mono" :style="{ color: 'var(--acc)' }">{{ picked[0] }}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px]" :style="{ color: 'var(--dim)' }">
+                <label class="inline-flex items-center gap-0.5">等级 lv
+                  <input v-model="lv" inputmode="numeric" class="w-[32px] rounded-[8px] border px-1 py-0.5 text-center font-mono text-[11px] outline-none"
+                         :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
+                </label>
+                <label class="inline-flex items-center gap-0.5">命座 c
+                  <input v-model="cons" inputmode="numeric" class="w-[30px] rounded-[8px] border px-1 py-0.5 text-center font-mono text-[11px] outline-none"
+                         :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
+                </label>
+                <label class="inline-flex items-center gap-0.5">天赋 t
+                  <input v-model="talent" inputmode="numeric" class="w-[30px] rounded-[8px] border px-1 py-0.5 text-center font-mono text-[11px] outline-none"
+                         :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
+                </label>
+                <label class="inline-flex items-center gap-0.5">好感 f
+                  <input v-model="fet" inputmode="numeric" class="w-[30px] rounded-[8px] border px-1 py-0.5 text-center font-mono text-[11px] outline-none"
+                         :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
+                </label>
               </div>
             </div>
           </div>
