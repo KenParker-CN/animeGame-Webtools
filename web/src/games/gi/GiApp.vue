@@ -4,6 +4,8 @@ import { useTheme } from '../../core/useTheme'
 import { SINGLE, OTHER } from '../../core/useBuild'
 import GiItemPanel from './components/GiItemPanel.vue'
 import GiQuickPanel from './components/GiQuickPanel.vue'
+import GiWeaponPanel from './components/GiWeaponPanel.vue'
+import GiCharPanel from './components/GiCharPanel.vue'
 
 const { dark, toggle } = useTheme()
 
@@ -56,6 +58,8 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
 
       <GiItemPanel v-if="tab === 'item'" class="min-h-0 md:flex-1" />
       <GiQuickPanel v-else-if="tab === 'quick'" class="min-h-0" />
+      <GiWeaponPanel v-else-if="tab === 'weapon'" class="min-h-0 md:flex-1" />
+      <GiCharPanel v-else-if="tab === 'char'" class="min-h-0 md:flex-1" />
 
       <section v-else class="card">
         <h2 class="card-h">{{ placeholder }}</h2>
@@ -66,7 +70,7 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
     </main>
 
     <footer class="mx-auto w-full max-w-[1240px] shrink-0 px-3 pb-4 text-[11px] sm:px-5" :style="{ color: 'var(--dim)' }">
-      指令集 Grasscutter · 数据 Dimbreath/AnimeGameData · 图标 enka.network · 非官方工具，与原游戏权利方无关
+      指令集 Grasscutter · 数据 Dimbreath/AnimeGameData + yatta.moe · 图标 yatta.moe / enka.network · 非官方工具，与原游戏权利方无关
     </footer>
   </div>
 </template>
