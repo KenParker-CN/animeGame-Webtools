@@ -60,6 +60,17 @@ EQUIP_PART = {
 }
 
 
+# 6.x 新套装：Excel 与 yatta 都还没有单件 id，id 段按「每套 10 个，前 5 个 5★」的规律推出
+# 后缀映射 1=空之杯 2=死之羽 3=理之冠 4=生之花 5=时之沙
+EXTRA_OFFSET = {'空之杯': 0, '死之羽': 1, '理之冠': 2, '生之花': 3, '时之沙': 4}
+EXTRA_SETS = {
+    15047: ('血红之证',      23841),
+    15048: ('炉火融炼之心',  23851),
+    15049: ('肇史之遗',      23861),
+    15050: ('遥天奉翠华引',  23871),
+}
+
+
 def rank_from_max_level(mx):
     return 5 if (mx or 0) >= 21 else 4
 
@@ -119,7 +130,10 @@ def main():
         if sid not in set_ids:
             not_in_game.append((sid, v.get('name')))   # 下面走单条接口兜底
         ids = [best.get((sid, p)) for p in PARTS]
-        if not all(ids):
+        if sid in EXTRA_SETS:
+            base = EXTRA_SETS[sid][1]
+            ids = [(5, base + EXTRA_OFFSET[p]) for p in PARTS]
+        elif not all(ids):
             try:
                 suit = fetch_suit(sid).get('suit') or {}
                 got = {EQUIP_PART[k]: (rank_from_max_level(x.get('maxLevel')), x['id'])
