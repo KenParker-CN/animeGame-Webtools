@@ -1,4 +1,5 @@
 <script setup>
+const build = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev'
 import { ref, provide, computed } from 'vue'
 import { useTheme } from '../../core/useTheme'
 import { SINGLE, OTHER } from '../../core/useBuild'
@@ -70,7 +71,7 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
     </main>
 
     <footer class="mx-auto w-full max-w-[1240px] shrink-0 px-3 pb-4 text-[11px] sm:px-5" :style="{ color: 'var(--dim)' }">
-      指令集 Grasscutter · 数据 Dimbreath/AnimeGameData + yatta.moe · 图标 yatta.moe / enka.network · 非官方工具，与原游戏权利方无关
+      指令集 Grasscutter · 数据 Dimbreath/AnimeGameData + yatta.moe · 图标 yatta.moe / enka.network · 非官方工具，与原游戏权利方无关 · <span :style="{ color: 'var(--acc2)' }">build {{ build }}</span>
     </footer>
   </div>
 </template>
