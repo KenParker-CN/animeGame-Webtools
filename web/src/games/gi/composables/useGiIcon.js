@@ -18,3 +18,10 @@ export function weaponIcon(icon) {
 export function avatarIcon(icon) {
   return cands(icon)
 }
+
+/* 元素图标：UI_Buff_Element_*（圆形元素符号） */
+const ELEM_EN = { 火: 'Fire', 水: 'Water', 风: 'Wind', 雷: 'Electric', 草: 'Grass', 冰: 'Ice', 岩: 'Rock' }
+export function elemIcon(zh) {
+  const e = ELEM_EN[zh]
+  return e ? cands('UI_Buff_Element_' + e) : []
+}

@@ -2,7 +2,7 @@
 import { ref, computed, inject } from 'vue'
 import data from '../data/avatars.json'
 import GameIcon from '../../../core/components/GameIcon.vue'
-import { avatarIcon } from '../composables/useGiIcon'
+import { avatarIcon, elemIcon } from '../composables/useGiIcon'
 import { useCopy } from '../../../core/useCopy'
 
 const { copy, done } = useCopy()
@@ -49,9 +49,13 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
 
       <div class="flex flex-wrap gap-1.5">
         <button class="chip !flex-none whitespace-nowrap" :class="{ on: elem === '全部' }" @click="elem = '全部'">全部元素</button>
-        <button v-for="e in data.elements" :key="e" class="chip !flex-none whitespace-nowrap" :class="{ on: elem === e }"
+        <button v-for="e in data.elements" :key="e"
+                class="chip !flex-none items-center gap-1 whitespace-nowrap" :class="{ on: elem === e }"
                 :style="elem === e ? { borderColor: elemColor(e), color: elemColor(e) } : {}"
-                @click="elem = e">{{ e }}</button>
+                @click="elem = e">
+          <GameIcon v-if="elemIcon(e).length" :cands="elemIcon(e)" :size="15" />
+          <span>{{ e }}</span>
+        </button>
       </div>
 
       <div class="flex flex-wrap gap-1.5">
@@ -88,6 +92,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ c[1] }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
+              <GameIcon v-if="elemIcon(c[3]).length" :cands="elemIcon(c[3])" :size="14" imgClass="!object-contain" />
               <span :style="{ color: elemColor(c[3]) }">{{ c[3] || '—' }}</span> · {{ c[4] }}
               <template v-if="c[6]"> · {{ c[6] }}</template>
             </em>
@@ -123,8 +128,11 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
             <div class="flex min-w-0 flex-1 flex-col">
               <div class="flex flex-wrap items-center gap-2">
                 <b class="text-[15px]">{{ picked[1] }}</b>
-                <span class="rounded-md px-1.5 py-0.5 text-[11px]"
-                      :style="{ background: 'var(--badge)', color: elemColor(picked[3]) }">{{ picked[3] || '—' }}</span>
+                <span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]"
+                      :style="{ background: 'var(--badge)', color: elemColor(picked[3]) }">
+                  <GameIcon v-if="elemIcon(picked[3]).length" :cands="elemIcon(picked[3])" :size="13" />
+                  {{ picked[3] || '—' }}
+                </span>
                 <span class="rounded-md px-1.5 py-0.5 text-[11px]"
                       :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ picked[4] }}</span>
               </div>
