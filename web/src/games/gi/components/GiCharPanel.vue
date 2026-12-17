@@ -1,0 +1,181 @@
+<script setup>
+import { ref, computed, inject } from 'vue'
+import data from '../data/avatars.json'
+import GameIcon from '../../../core/components/GameIcon.vue'
+import { avatarIcon } from '../composables/useGiIcon'
+import { useCopy } from '../../../core/useCopy'
+
+const { copy, done } = useCopy()
+
+const q = inject('giSearch', null) || ref('')
+const elem = ref('全部')
+const wtype = ref('全部')
+const rarity = ref(0)
+const picked = ref(null)
+const lv = ref(90)
+const cons = ref(6)
+
+const rows = computed(() => {
+  const key = q.value.trim().toLowerCase()
+  return data.rows.filter(c =>
+    (elem.value === '全部' || c[3] === elem.value) &&
+    (wtype.value === '全部' || c[4] === wtype.value) &&
+    (rarity.value === 0 || c[2] === rarity.value) &&
+    (!key || c[1].toLowerCase().includes(key) || String(c[0]).includes(key))
+  )
+})
+
+const lvNum = computed(() => Math.min(90, Math.max(1, parseInt(lv.value, 10) || 90)))
+const cNum = computed(() => Math.min(6, Math.max(0, parseInt(cons.value, 10) || 0)))
+const cmd = computed(() => picked.value ? `/give ${picked.value[0]} lv${lvNum.value} c${cNum.value}` : '')
+const extra = computed(() => picked.value ? `/setFetterLevel 10` : '')
+
+function pick(c) { picked.value = c }
+
+const ELEM_COLOR = {
+  火: '#ef7938', 水: '#3aa5e8', 风: '#5ad2b0', 雷: '#b08ee6',
+  草: '#8bc34a', 冰: '#7fd3ee', 岩: '#e0a13c', 多: '#8a8f99'
+}
+function elemColor(e) { return ELEM_COLOR[e] || '#8a8f99' }
+const STAR_COLOR = { 5: '#e0a13c', 4: '#a876d8', 3: '#5a90d0', 2: '#57a877', 1: '#8a8f99' }
+function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
+</script>
+
+<template>
+  <div class="flex flex-col gap-2.5 md:h-full md:min-h-0 md:flex-row">
+    <!-- 左：筛选 + 列表 -->
+    <section class="card flex flex-col gap-2 md:min-h-0 md:w-[420px] md:flex-none">
+      <h2 class="card-h">1 · 选择角色</h2>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button class="chip !flex-none whitespace-nowrap" :class="{ on: elem === '全部' }" @click="elem = '全部'">全部元素</button>
+        <button v-for="e in data.elements" :key="e" class="chip !flex-none whitespace-nowrap" :class="{ on: elem === e }"
+                :style="elem === e ? { borderColor: elemColor(e), color: elemColor(e) } : {}"
+                @click="elem = e">{{ e }}</button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button class="chip !flex-none whitespace-nowrap" :class="{ on: wtype === '全部' }" @click="wtype = '全部'">全部武器</button>
+        <button v-for="t in data.types" :key="t" class="chip !flex-none whitespace-nowrap" :class="{ on: wtype === t }"
+                @click="wtype = t">{{ t }}</button>
+      </div>
+
+      <div class="flex gap-1.5">
+        <button class="chip" :class="{ on: rarity === 0 }" @click="rarity = 0">全部星级</button>
+        <button v-for="r in [5, 4]" :key="r" class="chip" :class="{ on: rarity === r }"
+                @click="rarity = r">{{ r }}★</button>
+      </div>
+
+      <div class="text-[11px]" :style="{ color: 'var(--dim)' }">
+        共 {{ data.rows.length }} 名，筛出 {{ rows.length }} 名
+      </div>
+
+      <div class="mt-1 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
+        <button v-for="c in rows" :key="c[0]"
+                class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
+                :style="picked && picked[0] === c[0]
+                  ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
+                  : { borderColor: 'transparent', background: 'var(--panel2)' }"
+                @click="pick(c)">
+          <span class="flex w-11 flex-none flex-col items-center gap-0.5">
+            <GameIcon :cands="avatarIcon(c[5])" :size="34" round>
+              <span class="text-[11px]" :style="{ color: 'var(--dim)' }">{{ c[1].slice(0, 1) }}</span>
+            </GameIcon>
+            <span class="text-[9px] leading-none" :style="{ color: starColor(c[2]) }">
+              {{ '★'.repeat(Math.max(1, Math.min(5, c[2]))) }}
+            </span>
+          </span>
+          <span class="min-w-0 flex-1">
+            <b class="block truncate text-[13px] font-medium">{{ c[1] }}</b>
+            <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
+              <span :style="{ color: elemColor(c[3]) }">{{ c[3] || '—' }}</span> · {{ c[4] }}
+              <template v-if="c[6]"> · {{ c[6] }}</template>
+            </em>
+          </span>
+          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc2)' }">{{ c[0] }}</span>
+        </button>
+        <div v-if="!rows.length" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
+          没有匹配的角色
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：等级命座与指令 -->
+    <div class="flex flex-col gap-3.5 md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-0.5">
+      <section class="card">
+        <h2 class="card-h">2 · 等级命座与指令</h2>
+
+        <div v-if="!picked" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
+          ← 先在左侧选一名角色
+        </div>
+
+        <template v-else>
+          <div class="flex items-start gap-3">
+            <div class="flex w-[104px] flex-none flex-col items-center gap-1 rounded-[14px] p-2"
+                 :style="{ background: 'var(--panel2)' }">
+              <GameIcon :cands="avatarIcon(picked[5])" :size="72" round>
+                <span class="text-[18px]" :style="{ color: 'var(--dim)' }">{{ picked[1].slice(0, 1) }}</span>
+              </GameIcon>
+              <span class="text-[10px]" :style="{ color: starColor(picked[2]) }">
+                {{ '★'.repeat(Math.max(1, Math.min(5, picked[2]))) }}
+              </span>
+            </div>
+            <div class="flex min-w-0 flex-1 flex-col">
+              <div class="flex flex-wrap items-center gap-2">
+                <b class="text-[15px]">{{ picked[1] }}</b>
+                <span class="rounded-md px-1.5 py-0.5 text-[11px]"
+                      :style="{ background: 'var(--badge)', color: elemColor(picked[3]) }">{{ picked[3] || '—' }}</span>
+                <span class="rounded-md px-1.5 py-0.5 text-[11px]"
+                      :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ picked[4] }}</span>
+              </div>
+              <div class="mt-1 flex items-center gap-1.5 text-[12px]">
+                <span :style="{ color: 'var(--dim)' }">ID</span>
+                <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ picked[0] }}</span>
+                <span v-if="picked[6]" class="ml-2 text-[11px]" :style="{ color: 'var(--dim)' }">{{ picked[6] }}</span>
+              </div>
+
+              <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[12px]" :style="{ color: 'var(--dim)' }">
+                <span>等级</span>
+                <input v-model="lv" inputmode="numeric"
+                       class="w-[64px] rounded-[10px] border px-2 py-1 text-center font-mono text-[12px] outline-none"
+                       :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
+                <span class="ml-1">命座</span>
+                <button v-for="n in [0, 1, 2, 3, 4, 5, 6]" :key="n" class="chip" :class="{ on: cNum === n }"
+                        @click="cons = n">{{ n }}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 rounded-[10px] border px-3 py-2 font-mono text-[13px] break-all"
+               :style="{ borderColor: 'var(--line)', background: 'var(--input)' }">{{ cmd }}</div>
+
+          <button class="btn-soft mt-2 w-full" :style="done === 'gi' ? { borderColor: 'var(--ok)', color: 'var(--ok)' } : {}"
+                  @click="copy(cmd, 'gi')">
+            {{ done === 'gi' ? '已复制 ✓' : '复制指令' }}
+          </button>
+
+          <div class="mt-2 flex items-center gap-2 rounded-[10px] border px-2.5 py-2"
+               :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+            <span class="min-w-0 flex-1 font-mono text-[12px] break-all" :style="{ color: 'var(--dim)' }">{{ extra }}</span>
+            <button class="btn-soft flex-none !px-2 !py-1 text-[11px]" @click="copy(extra, 'gi2')">
+              {{ done === 'gi2' ? '✓' : '复制' }}
+            </button>
+          </div>
+          <div class="mt-1 text-[11px]" :style="{ color: 'var(--dim)' }">
+            好感另发；天赋等级用 /talent n 10 这类命令单独设置。
+          </div>
+        </template>
+      </section>
+
+      <section class="card">
+        <h2 class="card-h">格式说明</h2>
+        <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
+          <p>/give &lt;角色ID&gt; lv90 c6 — 等级 + 命座</p>
+          <p>/setFetterLevel 10 — 当前出战角色好感</p>
+          <p>/talent n 10 — 普攻/技能/爆发等级</p>
+          <p class="font-sans">旅行者分男女两个 ID（10000005 / 10000007），元素随主角切换。</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
