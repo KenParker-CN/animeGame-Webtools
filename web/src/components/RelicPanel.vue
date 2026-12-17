@@ -33,6 +33,15 @@ const picked = computed(() => {
   if (rarity.value && cell.byRar[rarity.value]) return cell.byRar[rarity.value]
   return cell.best
 })
+/* 当前套装里真实存在的星级（降序），用于右侧星级选择 */
+const setRarities = computed(() => {
+  const st = pickedSet.value
+  if (!st) return []
+  const set = new Set()
+  Object.values(st.slots).forEach(c => Object.keys(c.byRar).forEach(k => set.add(Number(k))))
+  return [...set].sort((a, b) => b - a)
+})
+
 const setSlots = computed(() => {
   const st = pickedSet.value
   if (!st) return []
@@ -104,10 +113,6 @@ const sets = computed(() => {
 const list = computed(() => {
   const key = q.value.trim().toLowerCase()
   const rows = sets.value.filter(st => {
-    if (rarity.value) {
-      const has = Object.values(st.slots).some(c => c.byRar[rarity.value])
-      if (!has) return false
-    }
     if (!key) return true
     if (String(st.sid).includes(key)) return true
     if (tm(String(st.hash), st.name).toLowerCase().includes(key) || st.name.toLowerCase().includes(key)) return true
@@ -194,6 +199,7 @@ const fixedInfo = computed(() => {
 function pickSet(st) {
   override.value = null
   pickedSet.value = st
+  rarity.value = 0
   /* 搜索词命中某一件遗器时，直接落到它所在的部位 */
   const key = q.value.trim().toLowerCase()
   const hit = key && st.rows.find(r => tm(r[8], r[1]).toLowerCase().includes(key) || r[1].toLowerCase().includes(key))
@@ -277,15 +283,6 @@ function bump(i, d) {
 
 <template>
   <div class="flex flex-col gap-2.5 md:h-full md:min-h-0">
-    <!-- 筛选器：星级（部位在右侧选中套装后选） -->
-    <div class="flex shrink-0 flex-col gap-1 md:gap-1.5 [&_button.chip]:!h-6 [&_button.chip]:!px-2 [&_button.chip]:!text-[11px]">
-      <div class="flex flex-wrap gap-1.5">
-        <button v-for="r in [0, 5, 4, 3, 2]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
-          {{ r ? r + '★' : t('全部') }}
-        </button>
-      </div>
-    </div>
-
     <div class="grid gap-3.5 md:min-h-0 md:flex-1 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <!-- 左：选择遗器 -->
     <section class="card flex flex-col md:min-h-0">
@@ -325,10 +322,16 @@ function bump(i, d) {
       <section class="card">
         <h2 class="card-h">{{ t('2 · 配置词条') }}</h2>
 
-        <div v-if="setSlots.length" class="mb-2.5 flex flex-wrap items-center gap-1.5">
+        <div v-if="setSlots.length" class="mb-2 flex flex-wrap items-center gap-1.5">
           <span class="mr-0.5 text-[11px]" :style="{ color: 'var(--dim)' }">{{ t('部位') }}</span>
           <button v-for="x in setSlots" :key="x" class="chip !h-6 !px-2 text-[11px]"
                   :class="{ on: pickedSlot === x }" @click="pickSlot(x)">{{ t(x) }}</button>
+        </div>
+        <div v-if="setRarities.length" class="mb-2.5 flex flex-wrap items-center gap-1.5">
+          <span class="mr-0.5 text-[11px]" :style="{ color: 'var(--dim)' }">{{ t('星级') }}</span>
+          <button class="chip !h-6 !px-2 text-[11px]" :class="{ on: rarity === 0 }" @click="rarity = 0">{{ t('最高') }}</button>
+          <button v-for="r in setRarities" :key="r" class="chip !h-6 !px-2 text-[11px]"
+                  :class="{ on: rarity === r }" @click="rarity = r">{{ r }}★</button>
         </div>
 
         <div v-if="!picked" class="py-2 text-[13px]" :style="{ color: 'var(--dim)' }">
