@@ -142,7 +142,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
 
           <div v-if="picked[5]" class="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"
                :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
-            {{ picked[5] }}
+            <span class="whitespace-pre-line">{{ picked[5] }}</span>
           </div>
 
           <div class="mt-3 rounded-[10px] border px-3 py-2 font-mono text-[13px] break-all"
