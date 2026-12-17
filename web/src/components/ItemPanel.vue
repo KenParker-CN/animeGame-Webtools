@@ -110,16 +110,19 @@ const cmd = computed(() => {
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(it)">
-          <GameIcon :cands="itemIcons(it[0], it[2])" :size="30">
-            <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t(data.itypes[it[2]]).slice(0, 1) }}</span>
-          </GameIcon>
+          <span class="flex w-10 flex-none flex-col items-center gap-0.5">
+            <GameIcon :cands="itemIcons(it[0], it[2])" :size="30">
+              <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t(data.itypes[it[2]]).slice(0, 1) }}</span>
+            </GameIcon>
+            <span class="whitespace-nowrap text-[8px] leading-none tracking-tighter" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(it[3]) }}</span>
+          </span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(it[4], it[1]) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
-              {{ t(data.itypes[it[2]]) }} · {{ it[0] }}
+              {{ t(data.itypes[it[2]]) }}
             </em>
           </span>
-          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(it[3]) }}</span>
+          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc2)' }">{{ it[0] }}</span>
         </button>
 
         <div v-if="!rows.length" class="py-5 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
