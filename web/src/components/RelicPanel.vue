@@ -8,6 +8,7 @@ import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
 import { relicIcons } from '../composables/useIcon'
+import Stars from './Stars.vue'
 import SelectBox from './SelectBox.vue'
 import GameIcon from './GameIcon.vue'
 
@@ -307,7 +308,7 @@ function bump(i, d) {
             <GameIcon :cands="relicIcons(st.sid, (Object.keys(st.slots)[0] || '头'))" :size="36">
               <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('套') }}</span>
             </GameIcon>
-            <span class="whitespace-nowrap text-[9px] leading-none tracking-tight" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(st.rarity) }}</span>
+            <Stars :n="st.rarity" :size="9" :gap="0.5" class="mt-0.5" />
           </span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(String(st.hash), st.name) }}</b>
@@ -351,7 +352,7 @@ function bump(i, d) {
           <div class="mb-2.5 flex items-center gap-2.5">
             <span class="flex flex-none flex-col items-center gap-0.5">
               <GameIcon :cands="relicIcons(picked[2], picked[5])" :size="60"></GameIcon>
-              <span class="whitespace-nowrap text-[10px] leading-none tracking-tight" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked[4]) }}</span>
+              <Stars :n="picked[4]" :size="12" :gap="1" />
             </span>
             <div class="flex min-w-0 flex-wrap items-center gap-2">
             <b class="text-[15px]">{{ tm(picked[8], picked[1]) }}</b>

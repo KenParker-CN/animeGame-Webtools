@@ -9,6 +9,7 @@ import { itemIcons } from '../composables/useIcon'
 import { pendingItem } from '../composables/useNav'
 import ItemCard from './ItemCard.vue'
 import GameIcon from './GameIcon.vue'
+import Stars from './Stars.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -110,11 +111,11 @@ const cmd = computed(() => {
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(it)">
-          <span class="flex w-10 flex-none flex-col items-center gap-0.5">
+          <span class="flex w-11 flex-none flex-col items-center gap-0.5">
             <GameIcon :cands="itemIcons(it[0], it[2])" :size="30">
               <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t(data.itypes[it[2]]).slice(0, 1) }}</span>
             </GameIcon>
-            <span class="whitespace-nowrap text-[8px] leading-none tracking-tighter" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(it[3]) }}</span>
+            <Stars :n="it[3]" :size="8" :gap="0.5" class="mt-0.5" />
           </span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(it[4], it[1]) }}</b>
