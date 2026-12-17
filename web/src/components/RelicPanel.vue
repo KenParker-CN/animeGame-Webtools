@@ -331,16 +331,16 @@ function bump(i, d) {
       <section class="card">
         <h2 class="card-h">{{ t('2 · 配置词条') }}</h2>
 
-        <div v-if="setSlots.length" class="mb-2 flex flex-wrap items-center gap-1.5">
-          <span class="mr-0.5 text-[11px]" :style="{ color: 'var(--dim)' }">{{ t('部位') }}</span>
-          <button v-for="x in setSlots" :key="x" class="chip !h-6 !px-2 text-[11px]"
-                  :class="{ on: pickedSlot === x }" @click="pickSlot(x)">{{ t(x) }}</button>
-        </div>
         <div v-if="setRarities.length" class="mb-2.5 flex flex-wrap items-center gap-1.5">
           <span class="mr-0.5 text-[11px]" :style="{ color: 'var(--dim)' }">{{ t('星级') }}</span>
           <button class="chip !h-6 !px-2 text-[11px]" :class="{ on: rarity === 0 }" @click="rarity = 0">{{ t('最高') }}</button>
           <button v-for="r in setRarities" :key="r" class="chip !h-6 !px-2 text-[11px]"
                   :class="{ on: rarity === r }" @click="rarity = r">{{ r }}★</button>
+        </div>
+        <div v-if="setSlots.length" class="mb-2 flex flex-wrap items-center gap-1.5">
+          <span class="mr-0.5 text-[11px]" :style="{ color: 'var(--dim)' }">{{ t('部位') }}</span>
+          <button v-for="x in setSlots" :key="x" class="chip !h-6 !px-2 text-[11px]"
+                  :class="{ on: pickedSlot === x }" @click="pickSlot(x)">{{ t(x) }}</button>
         </div>
 
         <div v-if="!picked" class="py-2 text-[13px]" :style="{ color: 'var(--dim)' }">
