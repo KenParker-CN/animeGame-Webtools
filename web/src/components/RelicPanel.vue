@@ -18,6 +18,8 @@ const SLOTS = ['头', '手', '躯干', '脚', '位面球', '连结绳']
 
 const q = inject('getSearch') // 搜索框在 GetPanel 里统一渲染
 const rarity = ref(5)
+/* 外圈 = 隧洞遗器（头手躯干脚），内圈 = 位面饰品（位面球连结绳） */
+const ring = ref('全部')
 const rightCol = ref(null)
 
 /* 先选套装、再选部位；picked 由二者推导 */
@@ -98,11 +100,12 @@ const sets = computed(() => {
   for (const r of data.relics) {
     let st = map.get(r[2])
     if (!st) {
-      st = { sid: r[2], name: r[3], hash: r[9], rarity: r[4], slots: {}, rows: [] }
+      st = { sid: r[2], name: r[3], hash: r[9], rarity: r[4], slots: {}, rows: [], planar: false }
       map.set(r[2], st)
     }
     st.rarity = Math.max(st.rarity, r[4])
     st.rows.push(r)
+    if (r[5] === '位面球' || r[5] === '连结绳') st.planar = true
     const cell = st.slots[r[5]] || (st.slots[r[5]] = { best: r, byRar: {} })
     cell.byRar[r[4]] = r
     if (r[4] > cell.best[4]) cell.best = r
@@ -113,6 +116,8 @@ const sets = computed(() => {
 const list = computed(() => {
   const key = q.value.trim().toLowerCase()
   const rows = sets.value.filter(st => {
+    if (ring.value === '外圈' && st.planar) return false
+    if (ring.value === '内圈' && !st.planar) return false
     if (!key) return true
     if (String(st.sid).includes(key)) return true
     if (tm(String(st.hash), st.name).toLowerCase().includes(key) || st.name.toLowerCase().includes(key)) return true
@@ -287,6 +292,10 @@ function bump(i, d) {
     <!-- 左：选择遗器 -->
     <section class="card flex flex-col md:min-h-0">
       <h2 class="card-h">{{ t('1 · 选择套装') }}</h2>
+      <div class="mb-2 flex flex-wrap gap-1.5">
+        <button v-for="r in ['全部', '外圈', '内圈']" :key="r" class="chip"
+                :class="{ on: ring === r }" @click="ring = r">{{ t(r) }}</button>
+      </div>
       <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
         <button v-for="st in list" :key="st.sid"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
