@@ -53,7 +53,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
                 class="chip !flex-none items-center gap-1 whitespace-nowrap" :class="{ on: elem === e }"
                 :style="elem === e ? { borderColor: elemColor(e), color: elemColor(e) } : {}"
                 @click="elem = e">
-          <GameIcon v-if="elemIcon(e).length" :cands="elemIcon(e)" :size="15" />
+          <GameIcon v-if="elemIcon(e).length" :cands="elemIcon(e)" :size="16" :tint="'#fff'" :bg="elemColor(e)" round />
           <span>{{ e }}</span>
         </button>
       </div>
@@ -92,7 +92,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ c[1] }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
-              <GameIcon v-if="elemIcon(c[3]).length" :cands="elemIcon(c[3])" :size="14" imgClass="!object-contain" />
+              <GameIcon v-if="elemIcon(c[3]).length" :cands="elemIcon(c[3])" :size="14" :tint="'#fff'" :bg="elemColor(c[3])" round />
               <span :style="{ color: elemColor(c[3]) }">{{ c[3] || '—' }}</span> · {{ c[4] }}
               <template v-if="c[6]">
                 · <GameIcon class="!inline-flex align-middle" :cands="regionIcon(c[6])" :size="16" round
@@ -132,8 +132,8 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
               <div class="flex flex-wrap items-center gap-2">
                 <b class="text-[15px]">{{ picked[1] }}</b>
                 <span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]"
-                      :style="{ background: 'var(--badge)', color: elemColor(picked[3]) }">
-                  <GameIcon v-if="elemIcon(picked[3]).length" :cands="elemIcon(picked[3])" :size="13" />
+                      :style="{ background: elemColor(picked[3]), color: '#fff' }">
+                  <GameIcon v-if="elemIcon(picked[3]).length" :cands="elemIcon(picked[3])" :size="13" :tint="'#fff'" />
                   {{ picked[3] || '—' }}
                 </span>
                 <span class="rounded-md px-1.5 py-0.5 text-[11px]"

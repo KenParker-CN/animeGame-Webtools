@@ -8,7 +8,9 @@ const props = defineProps({
   bg: { type: String, default: 'transparent' },
   contain: { type: Boolean, default: false },
   imgStyle: { type: Object, default: () => ({}) },
-  imgClass: { type: String, default: '' }
+  imgClass: { type: String, default: '' },
+  // 传入颜色时用 CSS mask 渲染成单色剪影（适合白色线稿图标）
+  tint: { type: String, default: '' }
 })
 
 const box = ref(null)
@@ -68,6 +70,17 @@ function onError() {
     :style="{ width: px, height: px, background: bg }"
   >
     <slot v-if="noIcon"></slot>
+    <span
+      v-if="tint && src"
+      class="h-full w-full"
+      :style="{
+        background: tint,
+        maskImage: `url(${src})`, WebkitMaskImage: `url(${src})`,
+        maskSize: 'contain', WebkitMaskSize: 'contain',
+        maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat',
+        maskPosition: 'center', WebkitMaskPosition: 'center'
+      }"
+    ></span>
     <img
       v-else-if="src"
       :src="src"

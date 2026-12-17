@@ -23,7 +23,9 @@ export function avatarIcon(icon) {
 const ELEM_EN = { 火: 'Fire', 水: 'Water', 风: 'Wind', 雷: 'Electric', 草: 'Grass', 冰: 'Ice', 岩: 'Rock' }
 export function elemIcon(zh) {
   const e = ELEM_EN[zh]
-  return e ? cands('UI_Buff_Element_' + e) : []
+  // 用 guidebook/elements 那套线稿（UI_MessageIcon_*），配合 mask 染色更清晰；
+  // 旧的 UI_Buff_Element_* 自带光晕，浅底上会发虚
+  return e ? ['https://gi.yatta.moe/assets/UI/other/UI_MessageIcon_' + e + '.png'] : []
 }
 
 /* 地区徽记：/assets/UI/chapter/UI_ChapterIcon_*（章节/旅行日志里的国家 logo） */
