@@ -69,8 +69,8 @@ const cmd = computed(() => {
 </script>
 
 <template>
-  <div class="grid gap-3.5 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
-    <section class="card">
+  <div class="grid gap-3.5 md:h-full md:min-h-0 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
+    <section class="card flex flex-col md:min-h-0">
       <h2 class="card-h">{{ t('1 · 选择物品') }}</h2>
       <input v-model="q" class="field" :placeholder="t('搜索物品名 / 光锥名 / ID')" />
       <div class="mt-1.5 flex flex-wrap gap-1.5">
@@ -84,7 +84,7 @@ const cmd = computed(() => {
         </button>
       </div>
 
-      <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:max-h-[calc(100vh-320px)]">
+      <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
         <div v-if="rows.length > 300" class="pb-1.5 text-[12px]" :style="{ color: 'var(--dim)' }">
           {{ t('共') }} {{ rows.length }} {{ t('条，仅显示前 300 条 · 用搜索或筛选缩小范围') }}
         </div>
@@ -115,7 +115,7 @@ const cmd = computed(() => {
       </div>
     </section>
 
-    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5">
+    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5 md:min-h-0 md:overflow-y-auto md:pr-0.5">
       <section class="card">
         <h2 class="card-h">{{ t('2 · 数量与指令') }}</h2>
 

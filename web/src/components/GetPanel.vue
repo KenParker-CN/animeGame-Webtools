@@ -23,7 +23,8 @@ const cur = computed(() => (sub.value === 'item' ? ItemPanel : sub.value === 're
 </script>
 
 <template>
-  <div class="mb-2.5 flex gap-1.5">
+  <div class="md:flex md:h-full md:min-h-0 md:flex-col">
+  <div class="mb-2.5 flex shrink-0 gap-1.5">
     <button v-for="s in SUBS" :key="s.id"
             class="rounded-full border px-3 py-1 text-[12.5px] transition-colors"
             :style="sub === s.id
@@ -32,7 +33,10 @@ const cur = computed(() => (sub.value === 'item' ? ItemPanel : sub.value === 're
             @click="pick(s.id)">{{ t(s.zh) }}</button>
   </div>
 
-  <KeepAlive>
-    <component :is="cur" />
-  </KeepAlive>
+  <div class="md:min-h-0 md:flex-1">
+    <KeepAlive>
+      <component :is="cur" />
+    </KeepAlive>
+  </div>
+  </div>
 </template>
