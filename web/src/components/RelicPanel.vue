@@ -14,13 +14,30 @@ import GameIcon from './GameIcon.vue'
 const { t } = useI18n()
 const { copy, done } = useCopy()
 
-const SLOTS = ['全部', '头', '手', '躯干', '脚', '位面球', '连结绳']
+const SLOTS = ['头', '手', '躯干', '脚', '位面球', '连结绳']
 
 const q = inject('getSearch') // 搜索框在 GetPanel 里统一渲染
 const rarity = ref(5)
-const slot = ref('全部')
-const picked = ref(null)
 const rightCol = ref(null)
+
+/* 先选套装、再选部位；picked 由二者推导 */
+const pickedSet = ref(null)
+const pickedSlot = ref('')
+const override = ref(null)   // 手填 ID 的自定义遗器
+const picked = computed(() => {
+  if (override.value) return override.value
+  const st = pickedSet.value
+  if (!st || !pickedSlot.value) return null
+  const cell = st.slots[pickedSlot.value]
+  if (!cell) return null
+  if (rarity.value && cell.byRar[rarity.value]) return cell.byRar[rarity.value]
+  return cell.best
+})
+const setSlots = computed(() => {
+  const st = pickedSet.value
+  if (!st) return []
+  return SLOTS.filter(x => st.slots[x])
+})
 
 const lv = ref(15)
 const mainId = ref(0)
@@ -67,15 +84,37 @@ function fmt(v, isPct) {
   return String(Math.round(v * 100) / 100)
 }
 
+const sets = computed(() => {
+  const map = new Map()
+  for (const r of data.relics) {
+    let st = map.get(r[2])
+    if (!st) {
+      st = { sid: r[2], name: r[3], hash: r[9], rarity: r[4], slots: {}, rows: [] }
+      map.set(r[2], st)
+    }
+    st.rarity = Math.max(st.rarity, r[4])
+    st.rows.push(r)
+    const cell = st.slots[r[5]] || (st.slots[r[5]] = { best: r, byRar: {} })
+    cell.byRar[r[4]] = r
+    if (r[4] > cell.best[4]) cell.best = r
+  }
+  return [...map.values()]
+})
+
 const list = computed(() => {
   const key = q.value.trim().toLowerCase()
-  let rows = data.relics.filter(r =>
-    (rarity.value === 0 || r[4] === rarity.value) &&
-    (slot.value === '全部' || r[5] === slot.value) &&
-    (!key || tm(r[8], r[1]).toLowerCase().includes(key) || tm(r[9], r[3]).toLowerCase().includes(key) ||
-      r[1].toLowerCase().includes(key) || r[3].toLowerCase().includes(key) || String(r[0]).includes(key))
-  )
-  rows.sort((a, b) => a[0] - b[0])
+  const rows = sets.value.filter(st => {
+    if (rarity.value) {
+      const has = Object.values(st.slots).some(c => c.byRar[rarity.value])
+      if (!has) return false
+    }
+    if (!key) return true
+    if (String(st.sid).includes(key)) return true
+    if (tm(String(st.hash), st.name).toLowerCase().includes(key) || st.name.toLowerCase().includes(key)) return true
+    /* 也可以直接搜某一件遗器的名字，命中后点进去会落到对应部位 */
+    return st.rows.some(r => tm(r[8], r[1]).toLowerCase().includes(key) || r[1].toLowerCase().includes(key))
+  })
+  rows.sort((a, b) => a.sid - b.sid)
   return rows.slice(0, 300)
 })
 
@@ -152,24 +191,40 @@ const fixedInfo = computed(() => {
   return { name: ms[0][1], val: ms[0][3] ? fmt(ms[0][3] * 6.25, ms[0][2]) : '' }
 })
 
-function pick(r) {
-  picked.value = r
+function pickSet(st) {
+  override.value = null
+  pickedSet.value = st
+  /* 搜索词命中某一件遗器时，直接落到它所在的部位 */
+  const key = q.value.trim().toLowerCase()
+  const hit = key && st.rows.find(r => tm(r[8], r[1]).toLowerCase().includes(key) || r[1].toLowerCase().includes(key))
+  pickedSlot.value = (hit && hit[5]) || SLOTS.find(x => st.slots[x]) || ''
+  if (window.innerWidth < 768) rightCol.value && rightCol.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function pickSlot(name) {
+  pickedSlot.value = name
+}
+
+function useId() {
+  const id = parseInt(idHint.value, 10)
+  pickedSet.value = null
+  pickedSlot.value = ''
+  override.value = [id, '自定义遗器 ' + id, 0, '', 5, '躯干', 53, 5]
+}
+
+/* 换遗器/换部位时重置主词条与副词条 */
+watch(picked, r => {
+  if (!r) return
   const ms = data.main[String(r[6])] || []
   mainId.value = ms.length ? ms[0][0] : 0
   const pool = data.sub[String(r[7])] || data.sub['5'] || []
   const topStep = (subaffix[String(r[4])] || subaffix['5']).n || 3
   subs.value = DEFAULT_SUBS.map((id, i) => ({
-    id: i < subCount.value && pool.some(s => s[0] === id) ? id : 0,
+    id: i < subCount.value && pool.some(x => x[0] === id) ? id : 0,
     cnt: 1,
     step: topStep
   }))
-  if (window.innerWidth < 768) rightCol.value && rightCol.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
-function useId() {
-  const id = parseInt(idHint.value, 10)
-  pick([id, '自定义遗器 ' + id, 0, '', 5, '躯干', 53, 5])
-}
+})
 
 /* 服务端限制：lv ≥ 3 时不能带档位，此时档位整体置灰、指令只出两段式 */
 const hasStep = computed(() => subs.value.slice(0, subCount.value).some(s => s.id && s.step != null))
@@ -222,16 +277,11 @@ function bump(i, d) {
 
 <template>
   <div class="flex flex-col gap-2.5 md:h-full md:min-h-0">
-    <!-- 筛选器：星级 / 部位 各占一行 -->
+    <!-- 筛选器：星级（部位在右侧选中套装后选） -->
     <div class="flex shrink-0 flex-col gap-1 md:gap-1.5 [&_button.chip]:!h-6 [&_button.chip]:!px-2 [&_button.chip]:!text-[11px]">
       <div class="flex flex-wrap gap-1.5">
         <button v-for="r in [0, 5, 4, 3, 2]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
           {{ r ? r + '★' : t('全部') }}
-        </button>
-      </div>
-      <div class="flex flex-wrap gap-1.5">
-        <button v-for="s in SLOTS" :key="s" class="chip" :class="{ on: slot === s }" @click="slot = s">
-          {{ t(s) }}
         </button>
       </div>
     </div>
@@ -239,28 +289,28 @@ function bump(i, d) {
     <div class="grid gap-3.5 md:min-h-0 md:flex-1 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <!-- 左：选择遗器 -->
     <section class="card flex flex-col md:min-h-0">
-      <h2 class="card-h">{{ t('1 · 选择遗器') }}</h2>
+      <h2 class="card-h">{{ t('1 · 选择套装') }}</h2>
       <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
-        <button v-for="r in list" :key="r[0]"
+        <button v-for="st in list" :key="st.sid"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
-                :style="picked && picked[0] === r[0]
+                :style="pickedSet && pickedSet.sid === st.sid
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
-                @click="pick(r)">
-          <GameIcon :cands="relicIcons(r[2], r[5])" :size="36">
-            <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t(r[5]) }}</span>
+                @click="pickSet(st)">
+          <GameIcon :cands="relicIcons(st.sid, (Object.keys(st.slots)[0] || '头'))" :size="36">
+            <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('套') }}</span>
           </GameIcon>
           <span class="min-w-0 flex-1">
-            <b class="block truncate text-[13px] font-medium">{{ tm(r[8], r[1]) }}</b>
+            <b class="block truncate text-[13px] font-medium">{{ tm(String(st.hash), st.name) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
-              {{ tm(r[9], r[3]) }} · {{ r[0] }}
+              {{ Object.keys(st.slots).length }}{{ t('件') }} · {{ st.sid }}
             </em>
           </span>
-          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(r[4]) }}</span>
+          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(st.rarity) }}</span>
         </button>
 
         <div v-if="!list.length" class="py-5 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
-          {{ t('没有匹配的遗器') }}
+          {{ t('没有匹配的套装') }}
         </div>
         <button v-if="idHint" class="btn-soft mt-1 w-full" @click="useId">
           {{ t('直接使用 ID') }} {{ idHint }}
@@ -273,8 +323,14 @@ function bump(i, d) {
       <section class="card">
         <h2 class="card-h">{{ t('2 · 配置词条') }}</h2>
 
+        <div v-if="setSlots.length" class="mb-2.5 flex flex-wrap items-center gap-1.5">
+          <span class="mr-0.5 text-[11px]" :style="{ color: 'var(--dim)' }">{{ t('部位') }}</span>
+          <button v-for="x in setSlots" :key="x" class="chip !h-6 !px-2 text-[11px]"
+                  :class="{ on: pickedSlot === x }" @click="pickSlot(x)">{{ t(x) }}</button>
+        </div>
+
         <div v-if="!picked" class="py-2 text-[13px]" :style="{ color: 'var(--dim)' }">
-          {{ t('← 先在左侧选一件遗器') }}
+          {{ t('← 先在左侧选一个套装') }}
         </div>
 
         <template v-else>
