@@ -207,9 +207,9 @@ function bump(i, d) {
 </script>
 
 <template>
-  <div class="grid gap-3.5 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
+  <div class="grid items-start gap-3.5 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <!-- 左：选择遗器 -->
-    <section class="card">
+    <section class="card md:sticky md:top-[164px]">
       <h2 class="card-h">{{ t('1 · 选择遗器') }}</h2>
       <input v-model="q" class="field" :placeholder="t('搜索遗器名 / 套装名 / ID')" />
       <div class="mt-1.5 flex flex-wrap gap-1.5">
@@ -223,7 +223,7 @@ function bump(i, d) {
         </button>
       </div>
 
-      <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:max-h-[calc(100vh-320px)]">
+      <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:max-h-[calc(100vh-400px)]">
         <button v-for="r in list" :key="r[0]"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
                 :style="picked && picked[0] === r[0]
