@@ -45,9 +45,9 @@ function pick(r) {
 </script>
 
 <template>
-  <div class="grid gap-3.5 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
+  <div class="grid gap-3.5 md:h-full md:min-h-0 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <!-- 左：选择 -->
-    <section class="card">
+    <section class="card flex flex-col md:min-h-0">
       <h2 class="card-h">{{ t('1 · 选择任务') }}</h2>
       <input v-model="q" class="field" :placeholder="t('搜索任务名 / ID')" />
       <div class="mt-2 flex flex-wrap gap-1.5">
@@ -60,7 +60,7 @@ function pick(r) {
         {{ t('共') }} {{ data.rows.length }} {{ t('条有名字的任务') }}
       </div>
 
-      <div class="mt-2 max-h-[38vh] overflow-y-auto pr-0.5 md:max-h-[calc(100vh-320px)]">
+      <div class="mt-2 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
         <button v-for="r in list" :key="r[0]"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
                 :style="picked && picked[0] === r[0]
@@ -81,7 +81,7 @@ function pick(r) {
     </section>
 
     <!-- 右：详情 / 指令 -->
-    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5">
+    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5 md:min-h-0 md:overflow-y-auto md:pr-0.5">
       <section class="card">
         <h2 class="card-h">{{ t('2 · 任务信息') }}</h2>
         <div v-if="!picked" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">

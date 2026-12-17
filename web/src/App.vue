@@ -18,16 +18,19 @@ const tab = ref('get')
 </script>
 
 <template>
+  <div class="md:flex md:h-[100dvh] md:flex-col">
   <TopBar :tab="tab" @update:tab="v => (tab = v)" />
 
-  <main class="mx-auto max-w-[1180px] px-3 pt-3 pb-10 sm:px-4 sm:pt-3.5">
-    <GetPanel v-if="tab === 'get'" />
-    <UtilPanel v-else-if="tab === 'util'" />
-    <MonsterPanel v-else-if="tab === 'mon'" />
-    <MissionPanel v-else-if="tab === 'mission'" />
-    <WarsPanel v-else-if="tab === 'war'" />
+  <main class="mx-auto flex w-full max-w-[1180px] flex-1 min-h-0 flex-col px-3 pt-3 pb-4 sm:px-4 sm:pt-3.5">
+    <div class="min-h-0 flex-1 md:overflow-y-auto md:pr-0.5">
+      <GetPanel v-if="tab === 'get'" />
+      <UtilPanel v-else-if="tab === 'util'" />
+      <MonsterPanel v-else-if="tab === 'mon'" />
+      <MissionPanel v-else-if="tab === 'mission'" />
+      <WarsPanel v-else-if="tab === 'war'" />
+    </div>
 
-    <footer class="mt-8 flex flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed"
+    <footer class="mt-3 flex shrink-0 flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed"
             :style="{ color: 'var(--dim)' }">
       <div class="flex flex-wrap items-center justify-center gap-1.5">
         <span>{{ t('使用反馈 / 问题交流：QQ 群') }}</span>
@@ -45,4 +48,5 @@ const tab = ref('get')
       </div>
     </footer>
   </main>
+  </div>
 </template>
