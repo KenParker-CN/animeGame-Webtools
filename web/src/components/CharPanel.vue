@@ -7,6 +7,7 @@ import { tm } from '../composables/useTextMap'
 import charrx from '../data/charrx.json'
 import { gotoItem } from '../composables/useNav'
 import { charIcons, charPortrait, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
+import Stars from './Stars.vue'
 import ItemCard from './ItemCard.vue'
 import GameIcon from './GameIcon.vue'
 
@@ -124,13 +125,13 @@ function pathName(c) { return t(data.paths[c.path]) }
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(c)">
-          <span class="flex w-10 flex-none flex-col items-center gap-0.5">
+          <span class="flex w-11 flex-none flex-col items-center gap-0.5">
             <GameIcon :cands="charIcons(c.id)" round :size="30">
               <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">
                 {{ t(data.elems[c.elem]).slice(0, 1) }}
               </span>
             </GameIcon>
-            <span class="whitespace-nowrap text-[8px] leading-none tracking-tighter" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(c.rarity) }}</span>
+            <Stars :n="c.rarity" :size="8" :gap="0.5" class="mt-0.5" />
           </span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ cName(c) }}</b>

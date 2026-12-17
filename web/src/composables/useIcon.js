@@ -46,6 +46,12 @@ const PATH_FILE = {
   存护: 'Preservation', 丰饶: 'Abundance', 记忆: 'Remembrance', 欢愉: 'Elation'
 }
 
+/* 星级：游戏内的金色星芒贴图（StarRailRes / icon/deco/Star{n}.png），按颗数切换 */
+export function starIcon(n) {
+  const k = Math.max(0, Math.min(5, Math.round(Number(n) || 0)))
+  return k ? pick('star' + k) : ''
+}
+
 export function elemIcon(zh) {
   const f = ELEM_FILE[zh]
   return f ? pick('element_' + f) : ''

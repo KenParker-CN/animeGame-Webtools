@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { maskStyle, pathIcon, elemIcon } from '../composables/useIcon'
+import Stars from './Stars.vue'
 
 const props = defineProps({
   type: { type: String, default: 'char' }, // char | lightcone | item
@@ -70,10 +71,7 @@ const bg = computed(() => tone.value.bg)
       <div class="px-1.5 pb-2 text-center">
         <div class="truncate text-[15px] font-semibold leading-snug text-white"
              style="text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.65)">{{ name }}</div>
-        <div class="text-[10px] leading-tight tracking-[.12em]"
-             :style="{ color: tone.star, textShadow: '0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.6)' }">
-          {{ '★'.repeat(rarity) }}
-        </div>
+        <Stars :n="rarity" :size="10" :gap="1.5" class="mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]" />
       </div>
       <!-- 卡底实心色条 -->
       <div class="h-[5px]" :style="{ background: tone.solid, boxShadow: `0 0 10px ${tone.glow}` }"></div>
