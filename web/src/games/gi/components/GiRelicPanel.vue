@@ -14,7 +14,8 @@ const picked = ref(null)
 const part = ref('生之花')
 const mainProp = ref(null)
 const lv = ref(20)
-const sub = ref([{ id: '', rolls: 1 }, { id: '', rolls: 1 }, { id: '', rolls: 1 }, { id: '', rolls: 1 }])
+const emptySub = () => ({ key: '', tier: 4, rolls: 1 })
+const sub = ref([emptySub(), emptySub(), emptySub(), emptySub()])
 
 const rows = computed(() => {
   const key = q.value.trim().toLowerCase()
@@ -32,25 +33,46 @@ const props = computed(() => data.mainProps[part.value] || [])
 const artId = computed(() => (picked.value ? picked.value[6 + partIndex.value] : 0))
 
 const lvNum = computed(() => Math.min(20, Math.max(0, parseInt(lv.value, 10) || 0)))
-/* 副词条：5 星档位可选，同一词条不重复 */
-const subOptions = computed(() => data.subProps.map(([id, label]) => ({ value: String(id), label })))
+/* 副词条：先选词条类型，再拨档位（1–4 档），数值随档位变 */
+const subGroups = computed(() => data.subProps)
+function groupOf(key) { return subGroups.value.find(g => g.key === key) || null }
+function tierOf(v) {
+  const g = groupOf(v.key)
+  if (!g) return null
+  const i = Math.min(g.tiers.length, Math.max(1, v.tier)) - 1
+  return g.tiers[i]
+}
+function tierId(v) { const t = tierOf(v); return t ? t[0] : 0 }
+function maxTier(v) { const g = groupOf(v.key); return g ? g.tiers.length : 4 }
 function slotOptions(i) {
-  const used = sub.value.filter((v, j) => j !== i && v.id).map(v => v.id)
-  return subOptions.value.filter(o => !used.includes(o.value))
+  const me = sub.value[i]
+  const t = tierOf(me)
+  const used = sub.value.filter((x, j) => j !== i && x.key).map(x => x.key)
+  return subGroups.value.filter(g => !used.includes(g.key)).map(g => ({
+    value: g.key,
+    label: g.name + ' ' + g.tiers[Math.min(g.tiers.length, Math.max(1, me.key === g.key ? me.tier : g.tiers.length)) - 1][1]
+  }))
 }
-function resetSub() {
-  sub.value = [{ id: '', rolls: 1 }, { id: '', rolls: 1 }, { id: '', rolls: 1 }, { id: '', rolls: 1 }]
+function stepTier(i, d) {
+  const v = sub.value[i]
+  v.tier = Math.min(maxTier(v), Math.max(1, v.tier + d))
 }
-const subTotal = computed(() => sub.value.filter(v => v.id).reduce((n, v) => n + (parseInt(v.rolls, 10) || 1), 0))
+function stepRolls(i, d) {
+  const v = sub.value[i]
+  v.rolls = Math.min(6, Math.max(1, v.rolls + d))
+}
+function resetSub() { sub.value = [emptySub(), emptySub(), emptySub(), emptySub()] }
+const subTotal = computed(() => sub.value.filter(v => v.key).reduce((n, v) => n + v.rolls, 0))
 
 const cmd = computed(() => {
   if (!picked.value) return ''
   const bits = [`/give art ${artId.value} lv${lvNum.value}`]
   if (mainProp.value) bits.push(mainProp.value[0])
   for (const v of sub.value) {
-    if (!v.id) continue
-    const n = Math.min(6, Math.max(1, parseInt(v.rolls, 10) || 1))
-    bits.push(n > 1 ? `${v.id},${n}` : v.id)
+    if (!v.key) continue
+    const id = tierId(v)
+    if (!id) continue
+    bits.push(v.rolls > 1 ? `${id},${v.rolls}` : String(id))
   }
   return bits.join(' ')
 })
@@ -152,12 +174,19 @@ watch(picked, resetSub)
             <button class="chip !py-0.5 !text-[11px]" @click="resetSub">清空</button>
           </div>
           <div class="mt-1 flex flex-col gap-1.5">
-            <div v-for="(v, i) in sub" :key="i" class="flex items-center gap-1.5">
-              <SelectBox v-model="v.id" :options="slotOptions(i)" :placeholder="'副词条 ' + (i + 1)"
+            <div v-for="(v, i) in sub" :key="i" class="flex items-center gap-1">
+              <div class="stepper" :class="{ off: !v.key }">
+                <button type="button" :disabled="!v.key || v.tier <= 1" @click="stepTier(i, -1)">−</button>
+                <span class="w-[26px] text-center">{{ v.tier }}档</span>
+                <button type="button" :disabled="!v.key || v.tier >= maxTier(v)" @click="stepTier(i, 1)">+</button>
+              </div>
+              <SelectBox v-model="v.key" :options="slotOptions(i)" :placeholder="'副词条 ' + (i + 1)"
                          class="min-w-0 flex-1" :min-height="'1.7rem'" wide />
-              <input v-model="v.rolls" inputmode="numeric" title="强化段数"
-                     class="w-[38px] flex-none rounded-[8px] border px-1 py-1 text-center font-mono text-[11px] outline-none"
-                     :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
+              <div class="stepper" :class="{ off: !v.key }">
+                <button type="button" :disabled="!v.key || v.rolls <= 1" @click="stepRolls(i, -1)">−</button>
+                <span class="w-[26px] text-center" title="强化段数">{{ v.rolls }}段</span>
+                <button type="button" :disabled="!v.key || v.rolls >= 6" @click="stepRolls(i, 1)">+</button>
+              </div>
             </div>
           </div>
 
@@ -174,6 +203,7 @@ watch(picked, resetSub)
             <p v-if="picked[5]" class="whitespace-pre-line"><span :style="{ color: 'var(--acc)' }">4 件套 </span>{{ picked[5] }}</p>
           </div>
         </template>
+
       </section>
 
       <section class="card">
@@ -189,3 +219,37 @@ watch(picked, resetSub)
     </div>
   </div>
 </template>
+<style scoped>
+.stepper {
+  display: flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input);
+  font-size: 11px;
+  line-height: 1;
+  height: 1.7rem;
+  padding: 0 1px;
+  color: var(--txt);
+}
+.stepper.off { opacity: .45; }
+.stepper button {
+  width: 20px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stepper button:not(:disabled):active { background: var(--sel); color: var(--acc); }
+.stepper button:disabled { opacity: .35; }
+</style>
+
