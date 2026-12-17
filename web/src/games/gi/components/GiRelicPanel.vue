@@ -14,6 +14,7 @@ const picked = ref(null)
 const part = ref('生之花')
 const mainProp = ref(null)
 const lv = ref(20)
+const effOpen = ref(false)
 const emptySub = () => ({ key: '', tier: 4, rolls: 1 })
 const sub = ref([emptySub(), emptySub(), emptySub(), emptySub()])
 
@@ -86,7 +87,7 @@ watch([props, part], () => {
   resetSub()
 }, { immediate: true })
 
-watch(picked, resetSub)
+watch(picked, () => { resetSub(); effOpen.value = false })
 </script>
 
 <template>
@@ -149,9 +150,28 @@ watch(picked, resetSub)
             </div>
           </div>
 
+          <div class="mt-2.5 rounded-[10px] border px-2.5 py-2" :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+            <div class="relative">
+            <div class="space-y-1 overflow-hidden text-[11.5px] leading-relaxed"
+                 :style="{ maxHeight: effOpen ? 'none' : '4.6em' }">
+              <p v-if="picked[4]" class="whitespace-pre-line"><span :style="{ color: 'var(--acc)' }">2 件套 </span>{{ picked[4] }}</p>
+              <p v-if="picked[5]" class="whitespace-pre-line"><span :style="{ color: 'var(--acc)' }">4 件套 </span>{{ picked[5] }}</p>
+            </div>
+            <div v-if="!effOpen" class="pointer-events-none absolute inset-x-0 bottom-0 h-6"
+                 :style="{ background: 'linear-gradient(to bottom, transparent, var(--panel2))' }"></div>
+            </div>
+            <button class="mt-1 text-[11px]" :style="{ color: 'var(--acc)' }" @click="effOpen = !effOpen">
+              {{ effOpen ? '收起' : '展开全文' }}
+            </button>
+          </div>
+
           <div class="mt-3 text-[11px]" :style="{ color: 'var(--dim)' }">部位</div>
           <div class="mt-1 flex flex-wrap gap-1.5">
-            <button v-for="p in data.parts" :key="p" class="chip" :class="{ on: part === p }" @click="part = p">{{ p }}</button>
+            <button v-for="(p, pi) in data.parts" :key="p" class="chip !px-2 !py-1 leading-tight" :class="{ on: part === p }"
+                    @click="part = p">
+              <span class="block text-[12px]">{{ p }}</span>
+              <span class="block font-mono text-[10px]" :style="{ color: 'var(--dim)' }">{{ picked[6 + pi] }}</span>
+            </button>
           </div>
 
           <div class="mt-3 text-[11px]" :style="{ color: 'var(--dim)' }">主词条</div>
@@ -166,7 +186,6 @@ watch(picked, resetSub)
                    class="w-[64px] rounded-[10px] border px-2 py-1 text-center font-mono text-[12px] outline-none"
                    :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
             <span class="text-[11px]">0–20</span>
-            <span class="ml-1 font-mono text-[11px]" :style="{ color: 'var(--acc2)' }">单件 {{ artId }}</span>
           </div>
 
           <div class="mt-3 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
@@ -198,10 +217,6 @@ watch(picked, resetSub)
             {{ done === 'gi' ? '已复制 ✓' : '复制指令' }}
           </button>
 
-          <div class="mt-3 space-y-1 text-[11.5px] leading-relaxed">
-            <p v-if="picked[4]" class="whitespace-pre-line"><span :style="{ color: 'var(--acc)' }">2 件套 </span>{{ picked[4] }}</p>
-            <p v-if="picked[5]" class="whitespace-pre-line"><span :style="{ color: 'var(--acc)' }">4 件套 </span>{{ picked[5] }}</p>
-          </div>
         </template>
 
       </section>
