@@ -9,7 +9,7 @@ import { useCopy } from '../../../core/useCopy'
 const { copy, done } = useCopy()
 
 const q = inject('giSearch', null) || ref('')
-const star = ref(0)
+const star = ref(0)   // 列表不再按星级筛，改到右侧选件星级
 const picked = ref(null)
 const part = ref('生之花')
 const mainProp = ref(null)
@@ -29,8 +29,7 @@ const sub = ref(defaultSub())
 const rows = computed(() => {
   const key = q.value.trim().toLowerCase()
   return data.rows.filter(r =>
-    (star.value === 0 || r[2] === star.value) &&
-    (!key || r[1].toLowerCase().includes(key) || String(r[0]).includes(key))
+    !key || r[1].toLowerCase().includes(key) || String(r[0]).includes(key)
   )
 })
 
@@ -39,9 +38,19 @@ const stars = computed(() => [...new Set(data.rows.map(r => r[2]))].sort((a, b) 
 /* 每个位置后面跟 5 个部位的单件 id：花/羽/沙/杯/冠 */
 const partIndex = computed(() => Math.max(0, data.parts.indexOf(part.value)))
 const props = computed(() => data.mainProps[part.value] || [])
-const artId = computed(() => (picked.value ? picked.value[6 + partIndex.value] : 0))
+/* 套装自带星级：5★ 套可切 4★ 件（同套装 4★ 段 = 5★ id + 5） */
+const maxRank = computed(() => (picked.value ? picked.value[2] : 5))
+const rank = ref(5)
+const rankOpts = computed(() => (maxRank.value >= 5 ? [5, 4] : [4]))
+const lvMax = computed(() => (rank.value >= 5 ? 20 : 16))
+function artIdFor(pi) {
+  if (!picked.value) return 0
+  const base = picked.value[6 + pi]
+  return maxRank.value >= 5 && rank.value === 4 ? base + 5 : base
+}
+const artId = computed(() => artIdFor(partIndex.value))
 
-const lvNum = computed(() => Math.min(20, Math.max(0, parseInt(lv.value, 10) || 0)))
+const lvNum = computed(() => Math.min(lvMax.value, Math.max(0, parseInt(lv.value, 10) || 0)))
 /* 副词条：先选词条类型，再拨档位（1–4 档），数值随档位变 */
 const subGroups = computed(() => data.subProps)
 function groupOf(key) { return subGroups.value.find(g => g.key === key) || null }
@@ -106,7 +115,12 @@ watch([props, part], () => {
   resetSub()
 }, { immediate: true })
 
-watch(picked, () => { resetSub(); effOpen.value = false })
+watch(picked, () => {
+  rank.value = maxRank.value
+  lv.value = maxRank.value >= 5 ? 20 : 16
+  resetSub(); effOpen.value = false
+})
+watch(rank, r => { lv.value = r >= 5 ? 20 : 16 })
 </script>
 
 <template>
@@ -115,12 +129,9 @@ watch(picked, () => { resetSub(); effOpen.value = false })
     <section class="card flex flex-col gap-2 md:min-h-0 md:w-[420px] md:flex-none">
       <h2 class="card-h">1 · 选择套装</h2>
 
-      <div class="flex flex-wrap gap-1.5">
-        <button class="chip" :class="{ on: star === 0 }" @click="star = 0">全部星级</button>
-        <button v-for="s in stars" :key="s" class="chip" :class="{ on: star === s }" @click="star = s">{{ s }}★</button>
+      <div class="text-[11px]" :style="{ color: 'var(--dim)' }">
+        共 {{ data.rows.length }} 套{{ rows.length !== data.rows.length ? '，筛出 ' + rows.length + ' 套' : '' }}
       </div>
-
-      <div class="text-[11px]" :style="{ color: 'var(--dim)' }">共 {{ data.rows.length }} 套，筛出 {{ rows.length }} 套</div>
 
       <div class="-mr-1 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1">
         <button v-for="r in rows" :key="r[0]"
@@ -184,12 +195,21 @@ watch(picked, () => { resetSub(); effOpen.value = false })
             </button>
           </div>
 
+          <div class="mt-3 text-[11px]" :style="{ color: 'var(--dim)' }">星级</div>
+          <div class="mt-1 flex flex-wrap gap-1.5">
+            <button v-for="s in rankOpts" :key="s" class="chip !text-[12px]" :class="{ on: rank === s }"
+                    @click="rank = s">{{ s }}★</button>
+            <span class="self-center text-[11px]" :style="{ color: 'var(--dim)' }">
+              {{ maxRank >= 5 && rank === 4 ? '4★ 件（上限 16 级）' : (maxRank >= 5 ? '5★ 件（上限 20 级）' : '该套只有 4★') }}
+            </span>
+          </div>
+
           <div class="mt-3 text-[11px]" :style="{ color: 'var(--dim)' }">部位</div>
           <div class="mt-1 flex flex-wrap gap-1.5">
             <button v-for="(p, pi) in data.parts" :key="p" class="chip !px-2 !py-1 leading-tight" :class="{ on: part === p }"
                     @click="part = p">
               <span class="block text-[12px]">{{ p }}</span>
-              <span class="block font-mono text-[10px]" :style="{ color: 'var(--dim)' }">{{ picked[6 + pi] }}</span>
+              <span class="block font-mono text-[10px]" :style="{ color: 'var(--dim)' }">{{ artIdFor(pi) }}</span>
             </button>
           </div>
 
@@ -204,11 +224,11 @@ watch(picked, () => { resetSub(); effOpen.value = false })
             <input v-model="lv" inputmode="numeric"
                    class="w-[64px] rounded-[10px] border px-2 py-1 text-center font-mono text-[12px] outline-none"
                    :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
-            <span class="text-[11px]">0–20</span>
+            <span class="text-[11px]">0–{{ lvMax }}</span>
           </div>
 
           <div class="mt-3 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
-            <span>副词条（最多 4 条，共 {{ subTotal }} 段，5★+20 一般 8–9 段）</span>
+            <span>副词条（最多 4 条，共 {{ subTotal }} 段，{{ rank >= 5 ? '5★+20' : '4★+16' }} 一般 8–9 段）</span>
             <button class="chip !py-0.5 !text-[11px]" @click="clearSub">清空</button>
           </div>
           <div class="mt-1 flex flex-col gap-1.5">
