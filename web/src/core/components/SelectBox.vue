@@ -9,7 +9,8 @@ const props = defineProps({
   emptyText: { type: String, default: '没有可选内容' },
   align: { type: String, default: 'left' },
   maxHeight: { type: String, default: '16rem' },
-  minHeight: { type: String, default: '1.85rem' }
+  minHeight: { type: String, default: '1.85rem' },
+  wide: { type: Boolean, default: false }   // 浮层按内容撑宽，避免长词条被截断
 })
 const emit = defineEmits(['update:modelValue', 'change'])
 
@@ -18,6 +19,7 @@ const hover = ref(null)
 const root = ref(null)
 const btn = ref(null)
 const pos = ref({ left: 0, top: 0, bottom: 0, width: 0, up: false })
+const wideMax = computed(() => Math.min(340, (typeof window === 'undefined' ? 380 : window.innerWidth) - 16) + 'px')
 
 const current = computed(() => props.options.find(o => same(o.value, props.modelValue)) || null)
 const currentLabel = computed(() => (current.value ? current.value.label : props.placeholder))
@@ -118,7 +120,9 @@ onBeforeUnmount(() => {
                border: '1px solid var(--line)',
                maxHeight: maxHeight,
                left: pos.left + 'px',
-               width: pos.width + 'px',
+               width: wide ? 'max-content' : pos.width + 'px',
+               minWidth: wide ? pos.width + 'px' : undefined,
+               maxWidth: wide ? wideMax : undefined,
                ...(pos.up ? { bottom: pos.bottom + 'px' } : { top: pos.top + 'px' })
              }">
           <button v-for="o in options" :key="String(o.value)"
