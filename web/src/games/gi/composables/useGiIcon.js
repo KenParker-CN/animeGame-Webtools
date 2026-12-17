@@ -25,3 +25,13 @@ export function elemIcon(zh) {
   const e = ELEM_EN[zh]
   return e ? cands('UI_Buff_Element_' + e) : []
 }
+
+/* 地区徽记：/assets/UI/chapter/UI_ChapterIcon_*（章节/旅行日志里的国家 logo） */
+const REGION_EN = {
+  蒙德: 'Mengde', 璃月: 'Liyue', 稻妻: 'Inazuma', 须弥: 'Sumeru',
+  枫丹: 'Fontaine', 纳塔: 'Natlan', 至冬: 'Snezhnaya', 挪德卡莱: 'NodKrai'
+}
+export function regionIcon(zh) {
+  const r = REGION_EN[zh]
+  return r ? ['https://gi.yatta.moe/assets/UI/chapter/UI_ChapterIcon_' + r + '.png'] : []
+}

@@ -2,7 +2,7 @@
 import { ref, computed, inject } from 'vue'
 import data from '../data/avatars.json'
 import GameIcon from '../../../core/components/GameIcon.vue'
-import { avatarIcon, elemIcon } from '../composables/useGiIcon'
+import { avatarIcon, elemIcon, regionIcon } from '../composables/useGiIcon'
 import { useCopy } from '../../../core/useCopy'
 
 const { copy, done } = useCopy()
@@ -94,7 +94,10 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
               <GameIcon v-if="elemIcon(c[3]).length" :cands="elemIcon(c[3])" :size="14" imgClass="!object-contain" />
               <span :style="{ color: elemColor(c[3]) }">{{ c[3] || '—' }}</span> · {{ c[4] }}
-              <template v-if="c[6]"> · {{ c[6] }}</template>
+              <template v-if="c[6]">
+                · <GameIcon class="!inline-flex align-middle" :cands="regionIcon(c[6])" :size="16" round
+                            bg="rgba(58,63,85,.92)" imgClass="!object-contain" /> {{ c[6] }}
+              </template>
             </em>
           </span>
           <span class="flex-none text-[11px]" :style="{ color: 'var(--acc2)' }">{{ c[0] }}</span>
@@ -139,7 +142,10 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
               <div class="mt-1 flex items-center gap-1.5 text-[12px]">
                 <span :style="{ color: 'var(--dim)' }">ID</span>
                 <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ picked[0] }}</span>
-                <span v-if="picked[6]" class="ml-2 text-[11px]" :style="{ color: 'var(--dim)' }">{{ picked[6] }}</span>
+                <span v-if="picked[6]" class="ml-2 inline-flex items-center gap-1 text-[11px]" :style="{ color: 'var(--dim)' }">
+                  <GameIcon :cands="regionIcon(picked[6])" :size="22" round bg="rgba(58,63,85,.92)" imgClass="!object-contain" />
+                  {{ picked[6] }}
+                </span>
               </div>
 
               <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[12px]" :style="{ color: 'var(--dim)' }">
