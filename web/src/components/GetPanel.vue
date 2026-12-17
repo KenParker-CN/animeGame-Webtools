@@ -17,7 +17,7 @@ const SUBS = [
 
 const sub = ref(localStorage.getItem('lc-get-sub') || 'char')
 
-/* 搜索框提到二级 tab 之上、全宽，三个子面板共用同一个查询词 */
+/* 全宽搜索框排在二级 tab 之下，三个子面板共用同一个查询词 */
 const q = ref('')
 provide('getSearch', q)
 const PLACEHOLDER = {
@@ -38,7 +38,6 @@ const cur = computed(() => (sub.value === 'item' ? ItemPanel : sub.value === 're
 
 <template>
   <div class="md:flex md:h-full md:min-h-0 md:flex-col">
-  <input v-model="q" class="field mb-2.5 shrink-0" :placeholder="t(ph)" />
   <div class="mb-2.5 flex shrink-0 gap-1.5">
     <button v-for="s in SUBS" :key="s.id"
             class="rounded-full border px-3 py-1 text-[12.5px] transition-colors"
@@ -47,6 +46,7 @@ const cur = computed(() => (sub.value === 'item' ? ItemPanel : sub.value === 're
               : { background: 'transparent', borderColor: 'var(--line)', color: 'var(--dim)' }"
             @click="pick(s.id)">{{ t(s.zh) }}</button>
   </div>
+  <input v-model="q" class="field mb-2.5 shrink-0" :placeholder="t(ph)" />
 
   <div class="md:min-h-0 md:flex-1">
     <KeepAlive>
