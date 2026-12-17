@@ -38,15 +38,18 @@ const stars = computed(() => [...new Set(data.rows.map(r => r[2]))].sort((a, b) 
 /* 每个位置后面跟 5 个部位的单件 id：花/羽/沙/杯/冠 */
 const partIndex = computed(() => Math.max(0, data.parts.indexOf(part.value)))
 const props = computed(() => data.mainProps[part.value] || [])
-/* 套装自带星级：5★ 套可切 4★ 件（同套装 4★ 段 = 5★ id + 5） */
-const maxRank = computed(() => (picked.value ? picked.value[2] : 5))
+/* 套装各星级可选：数据里每套带 {星级: [花,羽,沙,杯,冠]} */
+const LV_CAP = { 5: 20, 4: 16, 3: 12, 2: 8, 1: 4 }
+const starMap = computed(() => (picked.value ? picked.value[11] || {} : {}))
+const rankOpts = computed(() => Object.keys(starMap.value).map(Number).sort((a, b) => b - a))
+const maxRank = computed(() => rankOpts.value[0] || 5)
 const rank = ref(5)
-const rankOpts = computed(() => (maxRank.value >= 5 ? [5, 4] : [4]))
-const lvMax = computed(() => (rank.value >= 5 ? 20 : 16))
+const lvMax = computed(() => LV_CAP[rank.value] || 20)
 function artIdFor(pi) {
-  if (!picked.value) return 0
-  const base = picked.value[6 + pi]
-  return maxRank.value >= 5 && rank.value === 4 ? base + 5 : base
+  const m = starMap.value
+  if (!m) return 0
+  const arr = m[String(rank.value)] || m[String(maxRank.value)]
+  return arr ? arr[pi] : 0
 }
 const artId = computed(() => artIdFor(partIndex.value))
 
@@ -117,10 +120,10 @@ watch([props, part], () => {
 
 watch(picked, () => {
   rank.value = maxRank.value
-  lv.value = maxRank.value >= 5 ? 20 : 16
+  lv.value = LV_CAP[maxRank.value] || 20
   resetSub(); effOpen.value = false
-})
-watch(rank, r => { lv.value = r >= 5 ? 20 : 16 })
+}, { immediate: false })
+watch(rank, r => { lv.value = LV_CAP[r] || 20 })
 </script>
 
 <template>
@@ -200,7 +203,7 @@ watch(rank, r => { lv.value = r >= 5 ? 20 : 16 })
             <button v-for="s in rankOpts" :key="s" class="chip !text-[12px]" :class="{ on: rank === s }"
                     @click="rank = s">{{ s }}★</button>
             <span class="self-center text-[11px]" :style="{ color: 'var(--dim)' }">
-              {{ maxRank >= 5 && rank === 4 ? '4★ 件（上限 16 级）' : (maxRank >= 5 ? '5★ 件（上限 20 级）' : '该套只有 4★') }}
+              {{ rankOpts.length > 1 ? rank + '★ 件（上限 ' + lvMax + ' 级）' : '该套只有 ' + rank + '★' }}
             </span>
           </div>
 
@@ -228,7 +231,7 @@ watch(rank, r => { lv.value = r >= 5 ? 20 : 16 })
           </div>
 
           <div class="mt-3 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
-            <span>副词条（最多 4 条，共 {{ subTotal }} 段，{{ rank >= 5 ? '5★+20' : '4★+16' }} 一般 8–9 段）</span>
+            <span>副词条（最多 4 条，共 {{ subTotal }} 段，{{ rank }}★+{{ lvMax }} 一般 8–9 段）</span>
             <button class="chip !py-0.5 !text-[11px]" @click="clearSub">清空</button>
           </div>
           <div class="mt-1 flex flex-col gap-1.5">
@@ -269,7 +272,7 @@ watch(rank, r => { lv.value = r >= 5 ? 20 : 16 })
           <p>/give &lt;单件ID&gt; lv20 14001 501201 501061 — 追加副词条 ID</p>
           <p>同一个副词条想多强化一次，可写成 501201,2（逗号后是段数）</p>
           <p>不写主词条 ID 时服务端随机；不带 lv 时默认 0 级。</p>
-          <p class="font-sans">单件 ID 已按套装 × 部位取最高星级；4★ 上限 16 级、5★ 上限 20 级。</p>
+          <p class="font-sans">星级上限：5★ 20 级、4★ 16、3★ 12、2★ 8、1★ 4；低星件的单件 ID 与 5★ 不同，切星级会自动换。</p>
         </div>
       </section>
     </div>

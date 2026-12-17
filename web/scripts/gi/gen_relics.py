@@ -121,8 +121,8 @@ def main():
         })
 
 
-    # 单件：按 (setId, 部位) 取星级最高的一件
-    best = {}
+    # 单件：按 (setId, 部位) 收集各星级 id（同星级同部位有多个变体，取最小 id）
+    by_star = {}
     for x in items:
         m = ICON_RE.search(x.get('icon') or '')
         if not m:
@@ -132,9 +132,12 @@ def main():
         if not part:
             continue
         rk = x.get('rankLevel') or 0
-        key = (sid, part)
-        if key not in best or rk > best[key][0] or (rk == best[key][0] and x['id'] < best[key][1]):
-            best[key] = (rk, x['id'])
+        if not rk:
+            continue
+        d = by_star.setdefault((sid, part), {})
+        if rk not in d or x['id'] < d[rk]:
+            d[rk] = x['id']
+    best = {k: (max(v), v[max(v)]) for k, v in by_star.items()}
 
     rows, skipped, not_in_game = [], [], []
     for sid_s, v in sets.items():
@@ -157,13 +160,26 @@ def main():
             skipped.append((sid, v.get('name')))
             continue
         star = max(r[0] for r in ids)
+        # 每套各星级的五件 id：{星级: [花,羽,沙,杯,冠]}
+        smap = {}
+        if sid in EXTRA_SETS:
+            base = EXTRA_SETS[sid][1]
+            smap[5] = [base + EXTRA_OFFSET[p] for p in PARTS]
+            smap[4] = [base + 5 + EXTRA_OFFSET[p] for p in PARTS]
+        else:
+            rks = sorted({rk for (ssid, _), d in by_star.items() if ssid == sid for rk in d}, reverse=True)
+            for rk in rks:
+                arr = [by_star.get((sid, p), {}).get(rk) for p in PARTS]
+                if all(arr):
+                    smap[rk] = arr
         affix = v.get('affixList') or {}
         # affixList 的 key 是 2100010/2100011 这类，按 key 排序固定为 2 件 / 4 件
         texts = [affix[k].replace('\\n', '\n') for k in sorted(affix)]
         rows.append([sid, v.get('name', ''), star, v.get('icon', ''),
                      texts[0] if len(texts) > 0 else '',
                      texts[1] if len(texts) > 1 else '',
-                     *[r[1] for r in ids]])
+                     *[r[1] for r in ids],
+                     {str(k): v for k, v in sorted(smap.items(), reverse=True)}])
 
     rows.sort(key=lambda r: -r[0])   # 新套装在前
     data = {'parts': PARTS, 'mainProps': main_props, 'subProps': sub_props, 'rows': rows}
