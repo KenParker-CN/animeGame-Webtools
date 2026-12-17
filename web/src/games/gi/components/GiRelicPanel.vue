@@ -134,8 +134,8 @@ watch([props, part], () => {
           </button>
 
           <div class="mt-3 space-y-1 text-[11.5px] leading-relaxed">
-            <p v-if="picked[4]"><span :style="{ color: 'var(--acc)' }">2 件套 </span>{{ picked[4] }}</p>
-            <p v-if="picked[5]"><span :style="{ color: 'var(--acc)' }">4 件套 </span>{{ picked[5] }}</p>
+            <p v-if="picked[4]" class="whitespace-pre-line"><span :style="{ color: 'var(--acc)' }">2 件套 </span>{{ picked[4] }}</p>
+            <p v-if="picked[5]" class="whitespace-pre-line"><span :style="{ color: 'var(--acc)' }">4 件套 </span>{{ picked[5] }}</p>
           </div>
         </template>
       </section>
