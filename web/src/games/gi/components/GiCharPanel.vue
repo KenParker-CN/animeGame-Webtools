@@ -95,11 +95,15 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ c[1] }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
-              <GameIcon v-if="elemIcon(c[3]).length" :cands="elemIcon(c[3])" :size="14" :tint="'#fff'" :bg="elemColor(c[3])" round />
-              <span :style="{ color: elemColor(c[3]) }">{{ c[3] || '—' }}</span> · {{ c[4] }}
+              <!-- 元素/地区都只留图标，避免和文字重复 -->
+              <GameIcon v-if="elemIcon(c[3]).length" class="!inline-flex align-middle" :cands="elemIcon(c[3])" :size="15"
+                        :tint="'#fff'" :bg="elemColor(c[3])" round />
+              <span v-else :style="{ color: elemColor(c[3]) }">{{ c[3] || '—' }}</span>
+              <span class="mx-1">·</span>{{ c[4] }}
               <template v-if="c[6]">
-                · <GameIcon class="!inline-flex align-middle" :cands="regionIcon(c[6])" :size="16" round
-                            bg="rgba(58,63,85,.92)" imgClass="!object-contain" /> {{ c[6] }}
+                <span class="mx-1">·</span>
+                <GameIcon class="!inline-flex align-middle" :cands="regionIcon(c[6])" :size="18" round
+                          bg="rgba(58,63,85,.92)" imgClass="!object-contain" />
               </template>
             </em>
           </span>
