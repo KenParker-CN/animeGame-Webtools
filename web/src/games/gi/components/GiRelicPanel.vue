@@ -154,7 +154,7 @@ watch(picked, resetSub)
           <div class="mt-1 flex flex-col gap-1.5">
             <div v-for="(v, i) in sub" :key="i" class="flex items-center gap-1.5">
               <SelectBox v-model="v.id" :options="slotOptions(i)" :placeholder="'副词条 ' + (i + 1)"
-                         :min-height="'1.7rem'" />
+                         class="min-w-0 flex-1" :min-height="'1.7rem'" wide />
               <input v-model="v.rolls" inputmode="numeric" title="强化段数"
                      class="w-[38px] flex-none rounded-[8px] border px-1 py-1 text-center font-mono text-[11px] outline-none"
                      :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
