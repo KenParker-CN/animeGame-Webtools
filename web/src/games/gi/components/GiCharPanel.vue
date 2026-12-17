@@ -35,6 +35,8 @@ const cNum = computed(() => Math.min(6, Math.max(0, parseInt(cons.value, 10) || 
 const tNum = computed(() => Math.min(15, Math.max(0, parseInt(talent.value, 10) || 0)))
 const fNum = computed(() => Math.min(10, Math.max(0, parseInt(fet.value, 10) || 0)))
 const cmd = computed(() => picked.value ? `/give ${picked.value[0]} lv${lvNum.value} c${cNum.value}` : '')
+const mode = ref('give')
+const cur = computed(() => (mode.value === 'avatar' ? extra.value : cmd.value))
 const extra = computed(() => picked.value
   ? `/avatar ${picked.value[0]} lv${lvNum.value} c${cNum.value} t${tNum.value} f${fNum.value} sp`
   : '')
@@ -185,23 +187,24 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
             </div>
           </div>
 
-          <div class="mt-3 rounded-[10px] border px-3 py-2 font-mono text-[13px] break-all"
-               :style="{ borderColor: 'var(--line)', background: 'var(--input)' }">{{ cmd }}</div>
+          <!-- 指令：/give 与 /avatar 二选一，单框显示 -->
+          <div class="mt-3 flex items-center gap-2">
+            <button class="chip !text-[11px]" :class="{ on: mode === 'give' }" @click="mode = 'give'">/give 发角色</button>
+            <button class="chip !text-[11px]" :class="{ on: mode === 'avatar' }" @click="mode = 'avatar'">/avatar 一键拉满</button>
+          </div>
+
+          <div class="mt-2 rounded-[10px] border px-3 py-2 font-mono text-[13px] break-all"
+               :style="{ borderColor: 'var(--line)', background: 'var(--input)' }">{{ cur }}</div>
 
           <button class="btn-soft mt-2 w-full" :style="done === 'gi' ? { borderColor: 'var(--ok)', color: 'var(--ok)' } : {}"
-                  @click="copy(cmd, 'gi')">
+                  @click="copy(cur, 'gi')">
             {{ done === 'gi' ? '已复制 ✓' : '复制指令' }}
           </button>
 
-          <div class="mt-2 flex items-center gap-2 rounded-[10px] border px-2.5 py-2"
-               :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
-            <span class="min-w-0 flex-1 font-mono text-[12px] break-all" :style="{ color: 'var(--dim)' }">{{ extra }}</span>
-            <button class="btn-soft flex-none !px-2 !py-1 text-[11px]" @click="copy(extra, 'gi2')">
-              {{ done === 'gi2' ? '✓' : '复制' }}
-            </button>
-          </div>
-          <div class="mt-1 text-[11px]" :style="{ color: 'var(--dim)' }">
-            已有该角色时用上面这条 /avatar 一次拉满（等级/命座/技能/好感/特殊天赋）。
+          <div class="mt-1.5 text-[11px]" :style="{ color: 'var(--dim)' }">
+            {{ mode === 'give'
+              ? '/give 给角色或发一个新角色，只带等级与命座。'
+              : '/avatar 只对已拥有的角色生效，可一次拉满等级/命座/技能/好感并解锁特殊天赋；不传 sp 则不加特殊天赋。' }}
           </div>
         </template>
       </section>
