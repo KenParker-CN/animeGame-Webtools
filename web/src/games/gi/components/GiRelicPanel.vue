@@ -216,8 +216,8 @@ watch(picked, () => { resetSub(); effOpen.value = false })
                 <span class="w-[14px] text-center font-mono">{{ v.rolls }}</span>
                 <button type="button" :disabled="!v.key || v.rolls >= 6" @click="stepRolls(i, 1)">+</button>
               </div>
-              <span class="w-[46px] flex-none text-right font-mono text-[10.5px]"
-                    :style="{ color: v.key ? 'var(--acc2)' : 'var(--dim)' }">{{ v.key ? '≈' + est(v) : '' }}</span>
+              <span class="w-[54px] flex-none pl-1.5 text-right font-mono text-[10.5px]"
+                    :style="{ color: v.key ? 'var(--acc2)' : 'var(--dim)' }">{{ v.key ? '≈ ' + est(v) : '' }}</span>
             </div>
           </div>
 
