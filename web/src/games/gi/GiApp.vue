@@ -1,52 +1,69 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, provide, computed } from 'vue'
 import { useTheme } from '../../core/useTheme'
-import { OTHER } from '../../core/useBuild'
+import { SINGLE, OTHER } from '../../core/useBuild'
+import GiItemPanel from './components/GiItemPanel.vue'
 
 const { dark, toggle } = useTheme()
-const tab = ref('soon')
+
+const TABS = [
+  { id: 'item', zh: '物品' },
+  { id: 'weapon', zh: '武器' },
+  { id: 'char', zh: '角色' },
+  { id: 'relic', zh: '圣遗物' },
+  { id: 'monster', zh: '怪物' }
+]
+const tab = ref('item')
+const q = ref('')
+provide('giSearch', q)
+
+const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
 </script>
 
 <template>
-  <div class="min-h-screen" :style="{ background: 'var(--bg)', color: 'var(--txt)' }">
-    <header class="sticky top-0 z-30 border-b backdrop-blur-[14px]"
-            :style="{ background: 'var(--header)', borderColor: 'var(--line)' }">
-      <div class="mx-auto flex max-w-[1080px] items-center gap-2 px-3 py-2.5 sm:px-5">
+  <div class="flex min-h-full flex-col md:h-[100dvh] md:min-h-0 md:overflow-hidden">
+    <div class="z-30 shrink-0 border-b backdrop-blur-[14px]"
+         :style="{ background: 'var(--header)', borderColor: 'var(--line)' }">
+      <header class="mx-auto flex max-w-[1240px] items-center gap-2 px-3 pt-2.5 pb-2 sm:px-5">
         <h1 class="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[.5px] sm:text-[17px]">
           Grasscutter <span :style="{ color: 'var(--acc)' }">GM 指令生成器</span>
         </h1>
         <button class="btn-soft flex-none" :title="dark ? '夜间' : '白夜'" @click="toggle">
           <span class="text-[12px]">{{ dark ? '🌙' : '☀' }}</span>
         </button>
-        <a class="btn-soft flex-none no-underline" :href="OTHER.hsr">
+        <a v-if="!SINGLE" class="btn-soft inline-flex flex-none items-center gap-1 no-underline" :href="OTHER.hsr">
           <span class="text-[12px]">🚄</span>
-          <span class="ml-1 hidden text-[12px] sm:inline">崩铁版</span>
+          <span class="hidden text-[11px] sm:inline">崩铁版</span>
         </a>
-      </div>
-    </header>
+      </header>
 
-    <main class="mx-auto flex max-w-[1080px] flex-col gap-3 px-3 py-4 sm:px-5">
-      <section class="card">
-        <h2 class="card-h">原神 · 建设中</h2>
+      <nav class="mx-auto flex max-w-[1240px] gap-1.5 overflow-x-auto px-3 sm:px-5" style="scrollbar-width:none">
+        <button v-for="tb in TABS" :key="tb.id"
+                class="flex-none rounded-t-[10px] border border-b-0 px-3.5 py-2 text-[13px] sm:text-[14px]"
+                :style="tab === tb.id
+                  ? { background: 'var(--panel)', borderColor: 'var(--line)', color: 'var(--acc)', fontWeight: 700 }
+                  : { borderColor: 'transparent', color: 'var(--dim)' }"
+                @click="tab = tb.id">{{ tb.zh }}</button>
+      </nav>
+    </div>
+
+    <main class="mx-auto flex w-full max-w-[1240px] min-h-0 flex-1 flex-col gap-2.5 px-3 py-3 sm:px-5">
+      <input v-model="q" :placeholder="tab === 'item' ? '搜索物品名 / ID' : '搜索' + placeholder + '名 / ID'"
+             class="w-full rounded-[12px] border px-3 py-2 text-[13px] outline-none"
+             :style="{ borderColor: 'var(--line)', background: 'var(--panel)', color: 'var(--txt)' }" />
+
+      <GiItemPanel v-if="tab === 'item'" class="min-h-0 md:flex-1" />
+
+      <section v-else class="card">
+        <h2 class="card-h">{{ placeholder }}</h2>
         <p class="text-[13px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-          这一侧用的是 Grasscutter 的指令体系（<code>/give @id x9999 lv90 r35</code> 这一套），
-          和崩铁版不共用面板逻辑，只共用主题、图标与交互组件。
+          {{ placeholder }}面板还在接数据，先把物品这条链路跑通。
         </p>
-        <p class="mt-2 text-[13px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-          目前等你确认指令语法与数据源，接入后这里的结构会和崩铁版对齐：左侧选实体，右侧出指令。
-        </p>
-      </section>
-
-      <section class="card">
-        <h2 class="card-h">规划中的面板</h2>
-        <div class="flex flex-wrap gap-1.5">
-          <span class="chip" v-for="x in ['角色', '武器', '圣遗物', '物品 / 材料', '怪物 / 掉落', '任务', '成就', '世界等级']" :key="x">{{ x }}</span>
-        </div>
       </section>
     </main>
 
-    <footer class="mx-auto max-w-[1080px] px-3 pb-6 text-[11px] sm:px-5" :style="{ color: 'var(--dim)' }">
-      指令集 Grasscutter · 非官方工具，与原游戏权利方无关
+    <footer class="mx-auto w-full max-w-[1240px] shrink-0 px-3 pb-4 text-[11px] sm:px-5" :style="{ color: 'var(--dim)' }">
+      指令集 Grasscutter · 数据 Dimbreath/AnimeGameData · 图标 enka.network · 非官方工具，与原游戏权利方无关
     </footer>
   </div>
 </template>

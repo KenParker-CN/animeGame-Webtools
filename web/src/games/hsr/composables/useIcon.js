@@ -106,20 +106,7 @@ export function propIcon(zh) {
   return f ? pick('prop_' + f) : ''
 }
 
-export function maskStyle(url) {
-  if (!url) return {}
-  return {
-    backgroundColor: 'currentColor',
-    maskImage: `url(${url})`,
-    WebkitMaskImage: `url(${url})`,
-    maskSize: 'contain',
-    WebkitMaskSize: 'contain',
-    maskRepeat: 'no-repeat',
-    WebkitMaskRepeat: 'no-repeat',
-    maskPosition: 'center',
-    WebkitMaskPosition: 'center'
-  }
-}
+export { maskStyle } from '../../../core/useMask'
 
 /* 角色半身立绘（Yatta 卡面同款形象图） */
 const SR = 'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_preview/'

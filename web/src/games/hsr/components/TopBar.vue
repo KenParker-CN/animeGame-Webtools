@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { useTheme } from '../../../core/useTheme'
-import { useCopy } from '../composables/useCopy'
+import { useCopy } from '../../../core/useCopy'
 import { SINGLE, OTHER } from '../../../core/useBuild'
 import AboutModal from './AboutModal.vue'
 import { TM, TMETA, tmCount, tmProgress, fetchTextMap, clearTextMap, TM_PACKS } from '../composables/useTextMap'

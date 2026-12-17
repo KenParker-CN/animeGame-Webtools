@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { maskStyle } from '../composables/useIcon'
+import { maskStyle } from '../useMask'
 
 const props = defineProps({
   modelValue: { type: [String, Number], default: '' },

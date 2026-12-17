@@ -2,7 +2,7 @@
 import { ref, computed, inject } from 'vue'
 import data from '../data/chars.json'
 import { useI18n } from '../composables/useI18n'
-import { useCopy } from '../composables/useCopy'
+import { useCopy } from '../../../core/useCopy'
 import { tm } from '../composables/useTextMap'
 import charrx from '../data/charrx.json'
 import { gotoItem } from '../composables/useNav'
@@ -10,7 +10,7 @@ import { aliasHit, aliasShort, aliasText } from '../composables/useAlias'
 import { charIcons, charPortrait, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
 import Stars from './Stars.vue'
 import ItemCard from './ItemCard.vue'
-import GameIcon from './GameIcon.vue'
+import GameIcon from '../../../core/components/GameIcon.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()

@@ -1,0 +1,100 @@
+# -*- coding: utf-8 -*-
+"""生成原神（Grasscutter）物品数据
+源：
+  MaterialExcelConfigData.json  https://gitlab.com/Dimbreath/AnimeGameData  ExcelBinOutput/
+  TextMapCHS.json               同名仓库 TextMap/
+产物：src/games/gi/data/items.json
+格式：{"types":{key:中文}, "items":[[id, 名称, 子类, 星级, 图标, 描述, 堆叠上限], ...]}
+用法：GI_CACHE=/tmp python3 scripts/gi/gen_items.py
+"""
+import json
+import os
+
+CACHE = os.environ.get('GI_CACHE', '/tmp')
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'games', 'gi', 'data', 'items.json')
+
+# 子类中文名（按 materialType）
+TYPE_ZH = {
+    'MATERIAL_QUEST': '任务物品',
+    'MATERIAL_FOOD': '食物',
+    'MATERIAL_SPICE_FOOD': '食物',
+    'MATERIAL_CONSUME': '消耗品',
+    'MATERIAL_CONSUME_BATCH_USE': '消耗品',
+    'MATERIAL_AVATAR_MATERIAL': '角色培养',
+    'MATERIAL_AVATAR_TALENT_MATERIAL': '天赋素材',
+    'MATERIAL_TALENT': '天赋书',
+    'MATERIAL_AVATAR_TRACE': '命座素材',
+    'MATERIAL_AVATAR': '角色相关',
+    'MATERIAL_EXCHANGE': '兑换材料',
+    'MATERIAL_NAMECARD': '名片',
+    'MATERIAL_FURNITURE_FORMULA': '家具图纸',
+    'MATERIAL_FURNITURE_SUITE_FORMULA': '家具图纸',
+    'MATERIAL_GCG_CARD': '七圣召唤',
+    'MATERIAL_GCG_CARD_FACE': '七圣召唤',
+    'MATERIAL_GCG_CARD_BACK': '七圣召唤',
+    'MATERIAL_GCG_FIELD': '七圣召唤',
+    'MATERIAL_BGM': '尘歌壶唱片',
+    'MATERIAL_WOOD': '木材',
+    'MATERIAL_HOME_SEED': '种子',
+    'MATERIAL_PHOTOGRAPH_POSE': '拍照姿势',
+    'MATERIAL_WEAPON_EXP_STONE': '武器强化',
+    'MATERIAL_WEAPON_SKIN': '武器外观',
+    'MATERIAL_RELIQUARY_MATERIAL': '圣遗物强化',
+    'MATERIAL_ELEM_CRYSTAL': '元素结晶',
+    'MATERIAL_FISH_BAIT': '鱼饵',
+    'MATERIAL_FISH_ROD': '鱼竿',
+    'MATERIAL_WIDGET': '小道具',
+    'MATERIAL_CHEST': '宝箱',
+    'MATERIAL_COSTUME': '衣装',
+    'MATERIAL_FLYCLOAK': '风之翼',
+    'MATERIAL_NOTICE_ADD_HP': '恢复道具',
+}
+
+# 展示顺序（大的在前）
+ORDER = ['角色培养', '天赋书', '天赋素材', '命座素材', '食物', '消耗品', '兑换材料', '小道具',
+         '元素结晶', '武器强化', '圣遗物强化', '木材', '种子', '其他',
+         '名片', '家具图纸', '七圣召唤', '尘歌壶唱片', '拍照姿势', '任务物品']
+
+# 映射成 itemType 层（Grasscutter 的 /give 不看子类，这里只用于 UI 分组）
+VIRTUAL_ZH = '虚拟物品'
+
+
+def main():
+    mat = json.load(open(os.path.join(CACHE, 'gi_material.json'), encoding='utf-8'))
+    tm = json.load(open(os.path.join(CACHE, 'gi_tm_medium.json'), encoding='utf-8'))
+
+    items = []
+    counts = {}
+    for it in mat:
+        if it.get('isHidden'):
+            continue
+        iid = it.get('id')
+        name = tm.get(str(it.get('nameTextMapHash')), '')
+        if not iid or not name:
+            continue
+        desc = tm.get(str(it.get('descTextMapHash')), '') or ''
+        sub = TYPE_ZH.get(it.get('materialType'), '其他')
+        if it.get('itemType') == 'ITEM_VIRTUAL':
+            sub = VIRTUAL_ZH
+        counts[sub] = counts.get(sub, 0) + 1
+        items.append([iid, name, sub, it.get('rankLevel') or 0, it.get('icon') or '', desc,
+                      it.get('stackLimit') or 0])
+
+    items.sort(key=lambda r: (ORDER.index(r[2]) if r[2] in ORDER else 99, r[0]))
+    types = [k for k in ORDER if k in counts] + ([VIRTUAL_ZH] if VIRTUAL_ZH in counts else [])
+    for k in counts:
+        if k not in types:
+            types.append(k)
+
+    data = {'types': types, 'counts': counts, 'items': items}
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+    size = os.path.getsize(OUT)
+    print('items', len(items), 'types', len(types), 'bytes', size)
+    for k in types:
+        print('  ', k, counts.get(k, 0))
+
+
+if __name__ == '__main__':
+    main()

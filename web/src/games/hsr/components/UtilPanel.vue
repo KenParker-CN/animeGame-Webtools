@@ -1,10 +1,10 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
-import { useCopy } from '../composables/useCopy'
+import { useCopy } from '../../../core/useCopy'
 import { tm } from '../composables/useTextMap'
 import charsData from '../data/chars.json'
-import SelectBox from './SelectBox.vue'
+import SelectBox from '../../../core/components/SelectBox.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()

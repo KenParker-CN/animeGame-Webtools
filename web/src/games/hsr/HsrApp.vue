@@ -3,7 +3,7 @@ import { ref, defineAsyncComponent } from 'vue'
 import TopBar from './components/TopBar.vue'
 import GetPanel from './components/GetPanel.vue'
 import { useI18n } from './composables/useI18n'
-import { useCopy } from './composables/useCopy'
+import { useCopy } from '../../core/useCopy'
 
 // 面板按需加载：数据（物品 4k 条 / 怪物 3k 条 / 关卡 3w 条）跟着各自的包走，不压首屏
 const UtilPanel = defineAsyncComponent(() => import('./components/UtilPanel.vue'))
