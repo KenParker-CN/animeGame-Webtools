@@ -77,7 +77,7 @@ const subTotal = computed(() => sub.value.filter(v => v.key).reduce((n, v) => n 
 
 const cmd = computed(() => {
   if (!picked.value) return ''
-  const bits = [`/give art ${artId.value} lv${lvNum.value}`]
+  const bits = [`/give ${artId.value} lv${lvNum.value}`]
   if (mainProp.value) bits.push(mainProp.value[0])
   for (const v of sub.value) {
     if (!v.key) continue
@@ -236,8 +236,8 @@ watch(picked, () => { resetSub(); effOpen.value = false })
       <section class="card">
         <h2 class="card-h">格式说明</h2>
         <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
-          <p>/give art &lt;单件ID&gt; lv20 &lt;主词条ID&gt; — 指定部位与主词条</p>
-          <p>/give art &lt;单件ID&gt; lv20 14001 501201 501061 — 追加副词条 ID</p>
+          <p>/give &lt;单件ID&gt; lv20 &lt;主词条ID&gt; — 指定部位与主词条</p>
+          <p>/give &lt;单件ID&gt; lv20 14001 501201 501061 — 追加副词条 ID</p>
           <p>同一个副词条想多强化一次，可写成 501201,2（逗号后是段数）</p>
           <p>不写主词条 ID 时服务端随机；不带 lv 时默认 0 级。</p>
           <p class="font-sans">单件 ID 已按套装 × 部位取最高星级；4★ 上限 16 级、5★ 上限 20 级。</p>
