@@ -123,9 +123,36 @@
         "n": "所有已拥有角色命座拉满，重登生效"
       },
       {
-        "t": "全队元素能量充满",
-        "c": "/spawn 2008 x25",
-        "n": "2008 是元素能量球实体；有的服务端用 /e get"
+        "t": "切换主角性别",
+        "c": "/gender {0}",
+        "v": [
+          "male"
+        ],
+        "vt": [
+          "male / female"
+        ],
+        "n": "只影响旅行者"
+      },
+      {
+        "t": "切换主角元素",
+        "c": "/element {0}",
+        "v": [
+          "wind"
+        ],
+        "vt": [
+          "wind/rock/electro/grass/hydro/ice/none"
+        ],
+        "n": "wind 风 / rock 岩 / electro 雷 / grass 草 / hydro 水 / ice 冰 / none 无"
+      },
+      {
+        "t": "全队充能",
+        "c": "/e team",
+        "n": "等价 /energy team；老写法是 /spawn 2008 x25 掉能量球"
+      },
+      {
+        "t": "清除当前角色能量",
+        "c": "/e clean",
+        "n": "等价 /energy clean"
       },
       {
         "t": "清空当前角色命之座",
