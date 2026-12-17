@@ -24,8 +24,11 @@ TYPE_ZH = {
 REGION_ZH = {
     'MONDSTADT': '蒙德', 'LIYUE': '璃月', 'INAZUMA': '稻妻', 'SUMERU': '须弥',
     'FONTAINE': '枫丹', 'NATLAN': '纳塔', 'SNEZHNAYA': '至冬', 'KHAENRIAH': '坎瑞亚',
+    'SNEZHNAYA_STAR': '至冬',      # 至冬宫/苍星王廷（6.x 新地区标记）
 }
 ELEMENTS = ['火', '水', '风', '雷', '草', '冰', '岩', '多']
+# 列表接口还没收录的角色，按单条接口补齐
+EXTRA_IDS = [10000147, 10000149]
 TYPES = ['单手剑', '双手剑', '长柄武器', '弓', '法器']
 
 
@@ -44,6 +47,25 @@ def main():
                      ELEM_ZH.get(v.get('element'), ''),
                      TYPE_ZH.get(v.get('weaponType'), ''),
                      v.get('icon', ''), REGION_ZH.get(v.get('region'), '')]
+
+    # 列表接口有滞后：新角色（达妮卡 10000147、安娜丝塔夏 10000149）只在单条接口里，
+    # 用 EXTRA 兜底，抓不到就跳过，不影响构建
+    import urllib.request
+    for iid in EXTRA_IDS:
+        if iid in rows:
+            continue
+        try:
+            req = urllib.request.Request('https://gi.yatta.moe/api/v2/chs/avatar/%d' % iid,
+                                         headers={'User-Agent': 'Mozilla/5.0'})
+            v = json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8'))['data']
+            if not v.get('name'):
+                continue
+            rows[iid] = [iid, v.get('name', ''), v.get('rank', 0),
+                         ELEM_ZH.get(v.get('element'), ''),
+                         TYPE_ZH.get(v.get('weaponType'), ''),
+                         v.get('icon', ''), REGION_ZH.get(v.get('region'), '')]
+        except Exception as e:
+            print('  跳过', iid, e)
 
     out = sorted(rows.values(), key=lambda r: (-r[2], r[0]))
     data = {'elements': ELEMENTS, 'types': TYPES, 'rows': out}
