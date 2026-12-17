@@ -1,7 +1,8 @@
 <script setup>
-import { ref, computed, defineAsyncComponent } from 'vue'
+import { ref, computed, defineAsyncComponent, watch } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import CharPanel from './CharPanel.vue'
+import { pendingItem } from '../composables/useNav'
 
 const ItemPanel = defineAsyncComponent(() => import('./ItemPanel.vue'))
 const RelicPanel = defineAsyncComponent(() => import('./RelicPanel.vue'))
@@ -19,6 +20,8 @@ function pick(id) {
   sub.value = id
   localStorage.setItem('lc-get-sub', id)
 }
+watch(pendingItem, v => { if (v) pick('item') })
+
 const cur = computed(() => (sub.value === 'item' ? ItemPanel : sub.value === 'relic' ? RelicPanel : CharPanel))
 </script>
 

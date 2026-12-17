@@ -1,13 +1,21 @@
 """从 Dimbreath/turnbasedgamedata 生成物品描述与遗器套装效果数据。
 TextMap 的 key = xxh64(内部字符串 key)，RelicSetSkillConfig.SkillDesc 就是这种字符串 key。
 """
-import json, re, urllib.parse, urllib.request
+import json, os, re, urllib.parse, urllib.request
 from xxhash import xxh64
+
+CACHE = os.environ.get("TMD_CACHE", "/tmp")
 
 BASE = "https://gitlab.com/api/v4/projects/Dimbreath%2Fturnbasedgamedata/repository/files"
 def fetch(path):
+    """优先读本地缓存（离线可重复跑），缓存缺失时才拉 GitLab。"""
+    local = os.path.join(CACHE, os.path.basename(path))
+    if os.path.exists(local):
+        return json.load(open(local, encoding="utf-8"))
     url = f"{BASE}/{urllib.parse.quote(path, safe='')}/raw?ref=main"
-    return json.load(urllib.request.urlopen(url, timeout=120))
+    data = json.load(urllib.request.urlopen(url, timeout=120))
+    json.dump(data, open(local, "w", encoding="utf-8"), ensure_ascii=False)
+    return data
 
 tm = fetch("TextMap/TextMapCHS.json")
 H = {}
@@ -60,7 +68,7 @@ print("relicsets", len(out), "size", len(open("src/data/relicsets.json", encodin
 
 # ---------- 物品描述 ----------
 desc = {}
-for f in ["ItemConfig.json", "ItemConfigBook.json", "ItemConfigEquipment.json"]:
+for f in ["ItemConfig.json", "ItemConfigBook.json", "ItemConfigEquipment.json", "ItemConfigAvatarRank.json", "ItemConfigAvatarRankLD.json"]:
     for it in fetch(f"ExcelOutput/{f}"):
         d = it.get("ItemDesc")
         if not d: continue
@@ -68,3 +76,15 @@ for f in ["ItemConfig.json", "ItemConfigBook.json", "ItemConfigEquipment.json"]:
         if t: desc[str(it["ID"])] = t
 json.dump(desc, open("src/data/itemdesc.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("itemdesc", len(desc), "size", len(open("src/data/itemdesc.json", encoding="utf-8").read()))
+
+
+# ---------- 角色相关物品（星魂 / 奇缘星魂） ----------
+out = {}
+for f in ["ItemConfigAvatarRank.json", "ItemConfigAvatarRankLD.json"]:
+    for it in fetch(f"ExcelOutput/{f}"):
+        out.setdefault(str(it["ID"] - 10000), {})["r"] = it["ID"]
+for it in fetch("ExcelOutput/ItemConfig.json"):
+    if it.get("ItemSubType") == "AvatarExRankMaterial":
+        out.setdefault(str(it["ID"] - 130000), {})["x"] = it["ID"]
+json.dump(out, open("src/data/charrx.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("charrx", len(out), sum(1 for v in out.values() if "x" in v), "with exrank")
