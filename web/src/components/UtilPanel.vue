@@ -4,6 +4,7 @@ import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
 import charsData from '../data/chars.json'
+import SelectBox from './SelectBox.vue'
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -28,6 +29,12 @@ const UNLOCK = [
   ['path', '主角命途']
 ]
 const unlockSel = ref('all')
+const wlOptions = computed(() => ['0', '1', '2', '3', '4', '5', '6'].map(v => ({ value: v, label: v })))
+const buildOptions = computed(() => [
+  { value: 'all', label: t('全部角色') },
+  ...charsData.chars.map(c => ({ value: String(c.id), label: `${tm(c.hash, c.name)} · ${c.id}` }))
+])
+
 const unlockCmd = computed(() => (unlockSel.value ? `/unlockall ${unlockSel.value}` : ''))
 
 /* /build 装备配置：读取 / save / load */
@@ -92,10 +99,9 @@ function tap(cmd) {
       <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-2 text-[13px]">
           <span class="font-mono">/worldlevel</span>
-          <select v-model="wl" class="rounded-md px-1.5 py-1 text-[13px]"
-                  :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }">
-            <option v-for="v in ['0','1','2','3','4','5','6']" :key="v" :value="v">{{ v }}</option>
-          </select>
+          <span class="inline-block w-16">
+            <SelectBox v-model="wl" :options="wlOptions" />
+          </span>
         </label>
         <button class="chip !h-8" :class="{ on: done === 'wl' }" @click="copy('/worldlevel ' + wl, 'wl')">
           {{ done === 'wl' ? t('已复制') : t('复制') }}
@@ -160,13 +166,9 @@ function tap(cmd) {
         <label class="flex items-center gap-1 rounded-[10px] border px-2 py-1"
                :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
           <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('目标') }}</span>
-          <select v-model="buildTarget" class="max-w-[190px] border-0 bg-transparent text-[13px] outline-none"
-                  :style="{ color: 'var(--txt)' }">
-            <option value="all">{{ t('全部角色') }}</option>
-            <option v-for="c in charsData.chars" :key="c.id" :value="String(c.id)">
-              {{ tm(c.hash, c.name) }} · {{ c.id }}
-            </option>
-          </select>
+          <span class="inline-block w-44">
+            <SelectBox v-model="buildTarget" :options="buildOptions" />
+          </span>
         </label>
       </div>
       <div class="mt-2 rounded-[10px] border px-3 py-2.5 font-mono text-[13px] break-all"

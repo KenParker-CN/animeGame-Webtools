@@ -6,6 +6,7 @@ import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
 import { relicIcons } from '../composables/useIcon'
+import SelectBox from './SelectBox.vue'
 import GameIcon from './GameIcon.vue'
 
 const { t } = useI18n()
@@ -70,6 +71,14 @@ const idHint = computed(() => {
 
 const isFixed = computed(() => picked.value && (picked.value[5] === '头' || picked.value[5] === '手'))
 const mains = computed(() => (picked.value ? data.main[String(picked.value[6])] || [] : []))
+const subOptions = computed(() => [
+  { value: 0, label: `— ${t('空')} —` },
+  ...subPool.value.map(o => ({
+    value: o[0],
+    label: `${o[0]} · ${t(o[1])}${o[3] ? ` (${fmt(o[3], o[2])})` : ''}`
+  }))
+])
+
 const subPool = computed(() =>
   picked.value ? data.sub[String(picked.value[7])] || data.sub['5'] || [] : []
 )
@@ -312,14 +321,7 @@ function bump(i, d) {
                 <span>{{ t('副词条') }} {{ i + 1 }}</span>
                 <span class="hidden sm:inline">{{ t('词条:条数:档位') }}</span>
               </div>
-              <select v-model.number="s.id"
-                      class="w-full rounded-md px-1.5 py-1 text-[12px]"
-                      :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }">
-                <option :value="0">— {{ t('空') }} —</option>
-                <option v-for="o in subPool" :key="o[0]" :value="o[0]">
-                  {{ o[0] }} · {{ t(o[1]) }}{{ o[3] ? ` (${fmt(o[3], o[2])})` : '' }}
-                </option>
-              </select>
+              <SelectBox v-model="s.id" :options="subOptions" :empty-text="t('没有匹配')" />
               <div class="mt-1 flex items-center gap-1.5">
                 <button class="chip !h-6 !px-2" @click="bump(i, -1)">−</button>
                 <input :value="s.cnt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
