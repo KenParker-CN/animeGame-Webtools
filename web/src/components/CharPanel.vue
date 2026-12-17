@@ -83,15 +83,14 @@ function pathName(c) { return t(data.paths[c.path]) }
 
 <template>
   <div class="flex flex-col gap-2.5 md:h-full md:min-h-0">
-    <!-- 筛选器：横跨整宽，排在搜索框和二级 tab 下面 -->
-    <div class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-2.5 md:gap-y-1.5 [&>div_.chip]:!h-6 [&>div_.chip]:!px-2 [&>div_.chip]:!text-[11px]">
+    <!-- 筛选器：星级 / 属性 / 命途 各占一行 -->
+    <div class="flex shrink-0 flex-col gap-1 md:gap-1.5 [&_button.chip]:!h-6 [&_button.chip]:!px-2 [&_button.chip]:!text-[11px]">
       <div class="flex flex-wrap gap-1.5">
         <button class="chip" :class="{ on: rarity === 0 }" @click="rarity = 0">{{ t('全部') }}</button>
         <button v-for="r in [5, 4]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
           {{ r }}★
         </button>
       </div>
-      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
       <div class="flex flex-wrap gap-1">
         <button class="chip" :class="{ on: elem === '' }" @click="elem = ''">{{ t('全部') }}</button>
         <button v-for="e in data.elems" :key="e" class="chip !px-1.5" :class="{ on: elem === e }"
@@ -99,7 +98,6 @@ function pathName(c) { return t(data.paths[c.path]) }
           <img :src="elemIcon(e)" alt="" class="h-4 w-4" />
         </button>
       </div>
-      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
       <div class="flex flex-wrap gap-1.5">
         <button class="chip" :class="{ on: path === '' }" @click="path = ''">{{ t('全部') }}</button>
         <button v-for="p in data.paths" :key="p" class="chip !gap-1" :class="{ on: path === p }" @click="path = p">

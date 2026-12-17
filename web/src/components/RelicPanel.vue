@@ -211,14 +211,13 @@ function bump(i, d) {
 
 <template>
   <div class="flex flex-col gap-2.5 md:h-full md:min-h-0">
-    <!-- 筛选器：横跨整宽 -->
-    <div class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-2.5 md:gap-y-1.5 [&>div_.chip]:!h-6 [&>div_.chip]:!px-2 [&>div_.chip]:!text-[11px]">
+    <!-- 筛选器：星级 / 部位 各占一行 -->
+    <div class="flex shrink-0 flex-col gap-1 md:gap-1.5 [&_button.chip]:!h-6 [&_button.chip]:!px-2 [&_button.chip]:!text-[11px]">
       <div class="flex flex-wrap gap-1.5">
         <button v-for="r in [0, 5, 4, 3, 2]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
           {{ r ? r + '★' : t('全部') }}
         </button>
       </div>
-      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
       <div class="flex flex-wrap gap-1.5">
         <button v-for="s in SLOTS" :key="s" class="chip" :class="{ on: slot === s }" @click="slot = s">
           {{ t(s) }}
