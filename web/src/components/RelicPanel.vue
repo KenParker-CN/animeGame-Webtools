@@ -297,16 +297,18 @@ function bump(i, d) {
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pickSet(st)">
-          <GameIcon :cands="relicIcons(st.sid, (Object.keys(st.slots)[0] || '头'))" :size="36">
-            <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('套') }}</span>
-          </GameIcon>
+          <span class="flex w-12 flex-none flex-col items-center gap-0.5">
+            <GameIcon :cands="relicIcons(st.sid, (Object.keys(st.slots)[0] || '头'))" :size="36">
+              <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('套') }}</span>
+            </GameIcon>
+            <span class="whitespace-nowrap text-[9px] leading-none tracking-tight" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(st.rarity) }}</span>
+          </span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(String(st.hash), st.name) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
               {{ Object.keys(st.slots).length }}{{ t('件') }} · {{ st.sid }}
             </em>
           </span>
-          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(st.rarity) }}</span>
         </button>
 
         <div v-if="!list.length" class="py-5 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
@@ -335,11 +337,13 @@ function bump(i, d) {
 
         <template v-else>
           <div class="mb-2.5 flex items-center gap-2.5">
-            <GameIcon :cands="relicIcons(picked[2], picked[5])" :size="60"></GameIcon>
+            <span class="flex flex-none flex-col items-center gap-0.5">
+              <GameIcon :cands="relicIcons(picked[2], picked[5])" :size="60"></GameIcon>
+              <span class="whitespace-nowrap text-[10px] leading-none tracking-tight" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked[4]) }}</span>
+            </span>
             <div class="flex min-w-0 flex-wrap items-center gap-2">
             <b class="text-[15px]">{{ tm(picked[8], picked[1]) }}</b>
             <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(picked[5]) }}</span>
-            <span class="text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(picked[4]) }}</span>
             <span class="text-[11px]" :style="{ color: 'var(--acc2)' }">{{ picked[0] }}</span>
             <span v-if="picked[3]" class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ tm(picked[9], picked[3]) }}</span>
             </div>
