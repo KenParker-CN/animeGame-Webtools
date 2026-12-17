@@ -2,6 +2,7 @@
 import { ref, computed, inject, onMounted, watch } from 'vue'
 import data from '../data/items.json'
 import itemdesc from '../data/itemdesc.json'
+import { aliasHit, aliasShort, aliasText } from '../composables/useAlias'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
 import { tm } from '../composables/useTextMap'
@@ -40,7 +41,7 @@ const rows = computed(() => {
   const out = data.items.filter(it =>
     (type.value === '全部' || data.itypes[it[2]] === type.value) &&
     (rarity.value === 0 || it[3] === rarity.value) &&
-    (!key || tm(it[4], it[1]).toLowerCase().includes(key) || it[1].toLowerCase().includes(key) || String(it[0]).includes(key))
+    (!key || tm(it[4], it[1]).toLowerCase().includes(key) || it[1].toLowerCase().includes(key) || String(it[0]).includes(key) || (it[2] === 0 && aliasHit('lc', it[0], key)))
   )
   out.sort((a, b) => a[0] - b[0])
   return out
@@ -152,6 +153,9 @@ const cmd = computed(() => {
                 <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[item[2]]) }}</span>
                 <span :style="{ color: 'var(--dim)' }">ID</span>
                 <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ item[0] }}</span>
+              </div>
+              <div v-if="isLC && aliasText('lc', item[0])" class="mt-1 text-[11px]" :style="{ color: 'var(--dim)' }">
+                {{ t('又名') }}：<span :title="aliasText('lc', item[0])">{{ aliasShort('lc', item[0]) }}</span>
               </div>
 
               <div v-if="itemdesc[String(item[0])]" class="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"
