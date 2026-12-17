@@ -12,7 +12,9 @@ export default defineConfig(() => {
     base: './',
     plugins: [vue(), tailwindcss(), ...(single ? [viteSingleFile()] : [])],
     define: {
-      __SINGLE__: JSON.stringify(single)
+      __SINGLE__: JSON.stringify(single),
+      // 构建时间戳：页脚显示，方便确认浏览器加载的是不是最新版本
+      __BUILD__: JSON.stringify(new Date(Date.now() + 8 * 3600e3).toISOString().slice(5, 16).replace('T', ' '))
     },
     build: {
       target: 'es2019',
