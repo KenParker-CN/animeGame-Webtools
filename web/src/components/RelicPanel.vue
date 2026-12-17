@@ -28,6 +28,7 @@ const subCount = ref(4)
 const DEFAULT_SUBS = [8, 9, 5, 7]
 /* 档位快捷值：游戏默认最高档 2、18、44、int32 顶 */
 const STEP_PRESETS = [
+  { label: '0', v: 0 },
   { label: '1', v: 1 },
   { label: '2', v: 2 },
   { label: '18', v: 18 },
@@ -98,7 +99,7 @@ function onStep(s, e) {
   let raw = String(el.value).split(/[.,，。]/)[0].replace(/[^\d]/g, '').slice(0, 10)
   if (raw !== '' && Number(raw) > 2147483647) raw = '2147483647'
   if (el.value !== raw) el.value = raw
-  s.step = raw === '' ? 0 : Number(raw)
+  s.step = raw === '' ? null : Number(raw)
 }
 function stepText(s, v) {
   const meta = subPool.value.find(o => o[0] === s.id)
@@ -112,7 +113,7 @@ function stepLabel(s) {
   if (!meta) return ''
   if (lvLocked.value) return t('等级≥3 不可设')
   const k = s.step
-  if (!k) return t('服务端默认')
+  if (k == null) return t('服务端默认')
   const v = stepVal(s.id, k)
   if (v == null) return ''
   return fmt(v, meta[2]) + (k > subPack().n ? '*' : '')
@@ -122,7 +123,7 @@ function stepLabel(s) {
 function subSum(s) {
   const meta = subPool.value.find(o => o[0] === s.id)
   if (!meta) return null
-  const step = s.step || subPack().n || 1
+  const step = s.step ?? subPack().n ?? 1
   const unit = stepVal(s.id, step)
   if (unit == null) return null
   const cnt = clampCnt(s.cnt)
@@ -157,7 +158,7 @@ function useId() {
 }
 
 /* 服务端限制：lv ≥ 3 时不能带档位，此时档位整体置灰、指令只出两段式 */
-const hasStep = computed(() => subs.value.slice(0, subCount.value).some(s => s.id && Number(s.step) > 0))
+const hasStep = computed(() => subs.value.slice(0, subCount.value).some(s => s.id && s.step != null))
 const lvLocked = computed(() => Number(lv.value) >= 3)
 
 const cmd = computed(() => {
@@ -168,7 +169,7 @@ const cmd = computed(() => {
   subs.value.forEach(s => {
     if (!s.id) return
     const cnt = clampCnt(s.cnt)
-    parts.push(s.step && !lvLocked.value ? `${s.id}:${cnt}:${s.step}` : `${s.id}:${cnt}`)
+    parts.push(s.step != null && !lvLocked.value ? `${s.id}:${cnt}:${s.step}` : `${s.id}:${cnt}`)
   })
   parts.push('lv' + lv.value)
   return parts.join(' ')
@@ -333,7 +334,7 @@ function bump(i, d) {
               </div>
               <div class="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5">
                 <span class="whitespace-nowrap text-[10px]" :style="{ color: 'var(--dim)' }">{{ t('档位') }}</span>
-                  <input :value="s.step" type="text" inputmode="numeric" pattern="[0-9]*"
+                  <input :value="s.step ?? ''" type="text" inputmode="numeric" pattern="[0-9]*"
                          class="rounded-md px-1 py-0.5 text-center font-mono text-[11px] outline-none"
                          style="min-width: 1.9rem; field-sizing: content;"
                          :disabled="lvLocked"
@@ -398,7 +399,8 @@ function bump(i, d) {
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('5★ 满级 4 条副词条的条数合计通常为 9（4 初始 + 5 次强化）') }}</div>
           <div>· {{ t('服务器硬上限：单条最多 6，一件遗器合计最多 24（4 条 × 6）') }}</div>
-          <div>· <b>{{ t('档位上限 2147483647（int32 顶）') }}</b>{{ t('：再 +1 就溢出成负数，实测 2147483648 只搓出 31.1%，等于白填；输入超过会自动回写成上限') }}</div>
+          <div>· <b>{{ t('档位上限 2147483647（int32 顶）') }}</b>{{ t('：再 +1 溢出成负数，该词条的档位会被服务端写成 0，只剩基础值（实测 2147483648 的暴伤 6 条 = 5.184% × 6 = 31.1%）；输入超过会自动回写成上限') }}</div>
+          <div>· {{ t('档位 0 = 只有基础值、一次没强化，也是游戏里最低的那格；重登后被重置的词条同样是 0 档') }}</div>
           <div>· {{ t('重登后档位能保留到 2147483647：44、255、256、65535、65536 实测都保留，2^32 与 2^32−1 会被重置成 1 档 × 6 次') }}</div>
           <div>· {{ t('预估值 = 该档位数值 × 条数，按每次强化都落在同一档推算；游戏内强化是随机的，实际可能略有出入') }}</div>
         </div>
