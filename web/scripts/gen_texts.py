@@ -88,3 +88,18 @@ for it in fetch("ExcelOutput/ItemConfig.json"):
         out.setdefault(str(it["ID"] - 130000), {})["x"] = it["ID"]
 json.dump(out, open("src/data/charrx.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("charrx", len(out), sum(1 for v in out.values() if "x" in v), "with exrank")
+
+
+# ---------- 遗器故事（按 套装ID_部位 存，一件套装的同部位字号共用一段故事） ----------
+rdi = fetch("ExcelOutput/RelicDataInfo.json")
+out = {}
+for x in rdi:
+    name = by_key(x.get("RelicName") or "") or ""
+    bg = clean(by_key(x.get("ItemBGDesc") or "") or "")
+    title = clean(by_key(x.get("BGStoryTitle") or "") or "")
+    story = by_key(x.get("BGStoryContent") or "") or ""
+    story = re.sub(r"<[^>]+>", "", story).replace("\\n", "\n").strip()
+    if not (name or story): continue
+    out[f"{x['SetID']}_{x['Type']}"] = [clean(name), bg, title, story]
+json.dump(out, open("src/data/relicstory.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("relicstory", len(out), "size", len(open("src/data/relicstory.json", encoding="utf-8").read()))

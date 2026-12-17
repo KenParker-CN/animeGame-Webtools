@@ -2,6 +2,7 @@
 import { ref, computed, watch , inject} from 'vue'
 import data from '../data/relics.json'
 import relicsets from '../data/relicsets.json'
+import relicstory from '../data/relicstory.json'
 import subaffix from '../data/subaffix.json'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../composables/useCopy'
@@ -26,6 +27,16 @@ const mainId = ref(0)
 const subs = ref([])
 /* 套装 2 / 4 件效果，来自 RelicSetSkillConfig + TextMap */
 const setBonus = computed(() => (picked.value && relicsets[String(picked.value[2])]?.b) || [])
+
+/* 遗器故事：RelicDataInfo 的 BGStoryTitle / BGStoryContent，按 套装ID_部位 索引 */
+const SLOT_EN = { 头: 'HEAD', 手: 'HAND', 躯干: 'BODY', 脚: 'FOOT', 位面球: 'NECK', 连结绳: 'OBJECT' }
+const story = computed(() => {
+  const p = picked.value
+  if (!p) return null
+  return relicstory[p[2] + '_' + (SLOT_EN[p[5]] || '')] || null
+})
+const storyOpen = ref(false)
+watch(picked, () => { storyOpen.value = false })
 /* 遗器可以只有 1–4 条副词条，默认 4 条 */
 const subCount = ref(4)
 const DEFAULT_SUBS = [8, 9, 5, 7]
@@ -285,6 +296,20 @@ function bump(i, d) {
               <span class="shrink-0 font-medium" :style="{ color: 'var(--acc)' }">{{ b[0] }}{{ t('件') }}</span>
               <span>{{ b[1] }}</span>
             </div>
+          </div>
+
+          <div v-if="story" class="mb-2.5 rounded-[10px] border px-2.5 py-2 text-[12px] leading-relaxed"
+               :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+            <div class="mb-1 flex items-center justify-between gap-2">
+              <div class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">
+                {{ t('遗器故事') }}<template v-if="story[0]"> · {{ story[0] }}</template>
+              </div>
+              <button class="text-[11px] hover:underline" :style="{ color: 'var(--acc)' }" @click="storyOpen = !storyOpen">
+                {{ storyOpen ? t('收起') : t('展开') }}
+              </button>
+            </div>
+            <div v-if="story[1]" class="mb-1.5 text-[11.5px] italic" :style="{ color: 'var(--dim)' }">{{ story[1] }}</div>
+            <div :class="storyOpen ? '' : 'line-clamp-3'" style="white-space: pre-line">{{ story[3] }}</div>
           </div>
 
           <div class="mb-1.5 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('等级') }}</div>
