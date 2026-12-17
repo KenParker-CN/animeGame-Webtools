@@ -124,19 +124,23 @@ function pathName(c) { return t(data.paths[c.path]) }
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
                   : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(c)">
-          <GameIcon :cands="charIcons(c.id)" round :size="30">
-            <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">
-              {{ t(data.elems[c.elem]).slice(0, 1) }}
-            </span>
-          </GameIcon>
+          <span class="flex w-10 flex-none flex-col items-center gap-0.5">
+            <GameIcon :cands="charIcons(c.id)" round :size="30">
+              <span class="text-[11px] font-medium" :style="{ color: 'var(--dim)' }">
+                {{ t(data.elems[c.elem]).slice(0, 1) }}
+              </span>
+            </GameIcon>
+            <span class="whitespace-nowrap text-[8px] leading-none tracking-tighter" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(c.rarity) }}</span>
+          </span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ cName(c) }}</b>
             <em class="flex items-center gap-1 text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
+              <img v-if="elemIcon(data.elems[c.elem])" :src="elemIcon(data.elems[c.elem])" alt="" class="h-3 w-3 flex-none" />
               <i class="inline-block h-3 w-3 flex-none" :style="[maskStyle(pathIcon(data.paths[c.path])), { color: 'var(--dim)' }]"></i>
-              <span class="truncate">{{ pathName(c) }} · {{ c.id }}</span>
+              <span class="truncate">{{ pathName(c) }}</span>
             </em>
           </span>
-          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc)' }">{{ '★'.repeat(c.rarity) }}</span>
+          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc2)' }">{{ c.id }}</span>
         </button>
         <div v-if="!list.length" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
           {{ t('没有匹配的角色') }}
