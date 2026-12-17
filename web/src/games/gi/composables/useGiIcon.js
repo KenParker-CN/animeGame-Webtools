@@ -37,3 +37,8 @@ export function regionIcon(zh) {
   const r = REGION_EN[zh]
   return r ? ['https://gi.yatta.moe/assets/UI/chapter/UI_ChapterIcon_' + r + '.png'] : []
 }
+
+/* 圣遗物套装图标：yatta 的 assets/UI 里没有 UI_RelicIcon_*，用 enka */
+export function relicIcon(icon) {
+  return icon ? ['https://enka.network/ui/' + icon + '.png'] : []
+}
