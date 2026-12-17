@@ -40,6 +40,8 @@ const partIndex = computed(() => Math.max(0, data.parts.indexOf(part.value)))
 const props = computed(() => data.mainProps[part.value] || [])
 /* 套装各星级可选：数据里每套带 {星级: [花,羽,沙,杯,冠]} */
 const LV_CAP = { 5: 20, 4: 16, 3: 12, 2: 8, 1: 4 }
+const STAR_COLOR = { 5: '#e0a13c', 4: '#a876d8', 3: '#5a90d0', 2: '#57a877', 1: '#8a8f99' }
+function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
 const starMap = computed(() => (picked.value ? picked.value[11] || {} : {}))
 const rankOpts = computed(() => Object.keys(starMap.value).map(Number).sort((a, b) => b - a))
 const maxRank = computed(() => rankOpts.value[0] || 5)
@@ -138,21 +140,24 @@ watch(rank, r => { lv.value = LV_CAP[r] || 20 })
 
       <div class="-mr-1 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1">
         <button v-for="r in rows" :key="r[0]"
-                class="flex items-center gap-2.5 rounded-[12px] border px-2 py-1.5 text-left"
+                class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
                 :style="picked && picked[0] === r[0]
                   ? { borderColor: 'var(--acc)', background: 'var(--sel)' }
-                  : { borderColor: 'var(--line)', background: 'var(--panel2)' }"
+                  : { borderColor: 'transparent', background: 'var(--panel2)' }"
                 @click="pick(r)">
-          <GameIcon :cands="relicIcon(r[3])" :size="34" round>
-            <span class="text-[11px]" :style="{ color: 'var(--dim)' }">{{ r[1].slice(0, 1) }}</span>
-          </GameIcon>
+          <span class="flex w-11 flex-none flex-col items-center gap-0.5">
+            <GameIcon :cands="relicIcon(r[3])" :size="34" round>
+              <span class="text-[11px]" :style="{ color: 'var(--dim)' }">{{ r[1].slice(0, 1) }}</span>
+            </GameIcon>
+            <span class="text-[9px] leading-none" :style="{ color: starColor(r[2]) }">{{ '★'.repeat(r[2]) }}</span>
+          </span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ r[1] }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
-              <span :style="{ color: star >= 5 ? '#e0a13c' : '#a876d8' }">{{ '★'.repeat(r[2]) }}</span>
-              · {{ r[0] }}
+              {{ r[4] ? '2 件套 · ' + r[4].split('\n')[0] : '—' }}
             </em>
           </span>
+          <span class="flex-none text-[11px]" :style="{ color: 'var(--acc2)' }">{{ r[0] }}</span>
         </button>
         <div v-if="!rows.length" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
           没有匹配的套装
