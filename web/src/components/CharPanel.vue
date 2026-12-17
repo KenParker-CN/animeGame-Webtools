@@ -86,12 +86,6 @@ function pathName(c) { return t(data.paths[c.path]) }
     <!-- 筛选器：横跨整宽，排在搜索框和二级 tab 下面 -->
     <div class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-2.5 md:gap-y-1.5 [&>div_.chip]:!h-6 [&>div_.chip]:!px-2 [&>div_.chip]:!text-[11px]">
       <div class="flex flex-wrap gap-1.5">
-        <button class="chip" :class="{ on: sort === 'id' }" @click="sort = 'id'">{{ t('按ID') }}</button>
-        <button class="chip" :class="{ on: sort === 'rarity' }" @click="sort = 'rarity'">{{ t('按星级') }}</button>
-        <button class="chip" :class="{ on: sort === 'new' }" @click="sort = 'new'">{{ t('按最新') }}</button>
-      </div>
-      <span class="h-4 w-px shrink-0" :style="{ background: 'var(--line)' }"></span>
-      <div class="flex flex-wrap gap-1.5">
         <button class="chip" :class="{ on: rarity === 0 }" @click="rarity = 0">{{ t('全部') }}</button>
         <button v-for="r in [5, 4]" :key="r" class="chip" :class="{ on: rarity === r }" @click="rarity = r">
           {{ r }}★
@@ -120,6 +114,11 @@ function pathName(c) { return t(data.paths[c.path]) }
     <!-- 左：选择 -->
     <section class="card flex flex-col md:min-h-0">
       <h2 class="card-h">{{ t('1 · 选择角色') }}</h2>
+      <div class="mb-2 flex flex-wrap gap-1.5">
+        <button class="chip" :class="{ on: sort === 'id' }" @click="sort = 'id'">{{ t('按ID') }}</button>
+        <button class="chip" :class="{ on: sort === 'rarity' }" @click="sort = 'rarity'">{{ t('按星级') }}</button>
+        <button class="chip" :class="{ on: sort === 'new' }" @click="sort = 'new'">{{ t('按最新') }}</button>
+      </div>
       <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
         <button v-for="c in list" :key="c.id"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
