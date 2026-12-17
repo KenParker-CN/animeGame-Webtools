@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+"""生成原神圣遗物数据
+源（缓存在 $GI_CACHE）：
+  relic_api.json                     https://gi.yatta.moe/api/v2/chs/reliquary  套装名/星级/2件4件效果/图标
+  gi_ReliquaryExcelConfigData.json   单件（id/部位/图标/星级/mainPropDepotId）
+  gi_ReliquaryMainPropExcelConfigData.json  主词条池
+  gi_ReliquarySetExcelConfigData.json       套装（用于筛掉未上线套装）
+产物：src/games/gi/data/relics.json
+格式：{"parts":[...], "mainProps":{"花":[[id,名称],...]}, "rows":[[setId,名称,星级,图标,2件,4件,花id,羽id,沙id,杯id,冠id]]}
+用法：GI_CACHE=/tmp python3 scripts/gi/gen_relics.py
+"""
+import json
+import os
+import re
+
+CACHE = os.environ.get('GI_CACHE', '/tmp')
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'games', 'gi', 'data', 'relics.json')
+
+# 图标后缀 → 部位（_1 空之杯 … _5 时之沙）
+SUFFIX_PART = {'4': '生之花', '2': '死之羽', '5': '时之沙', '1': '空之杯', '3': '理之冠'}
+PARTS = ['生之花', '死之羽', '时之沙', '空之杯', '理之冠']
+
+PROP_ZH = {
+    'FIGHT_PROP_HP': '生命值',
+    'FIGHT_PROP_HP_PERCENT': '生命值%',
+    'FIGHT_PROP_ATTACK': '攻击力',
+    'FIGHT_PROP_ATTACK_PERCENT': '攻击力%',
+    'FIGHT_PROP_DEFENSE': '防御力',
+    'FIGHT_PROP_DEFENSE_PERCENT': '防御力%',
+    'FIGHT_PROP_CHARGE_EFFICIENCY': '元素充能效率',
+    'FIGHT_PROP_ELEMENT_MASTERY': '元素精通',
+    'FIGHT_PROP_CRITICAL': '暴击率',
+    'FIGHT_PROP_CRITICAL_HURT': '暴击伤害',
+    'FIGHT_PROP_HEAL_ADD': '治疗加成',
+    'FIGHT_PROP_PHYSICAL_ADD_HURT': '物理伤害加成',
+    'FIGHT_PROP_FIRE_ADD_HURT': '火元素伤害加成',
+    'FIGHT_PROP_WATER_ADD_HURT': '水元素伤害加成',
+    'FIGHT_PROP_WIND_ADD_HURT': '风元素伤害加成',
+    'FIGHT_PROP_ELEC_ADD_HURT': '雷元素伤害加成',
+    'FIGHT_PROP_ICE_ADD_HURT': '冰元素伤害加成',
+    'FIGHT_PROP_ROCK_ADD_HURT': '岩元素伤害加成',
+    'FIGHT_PROP_GRASS_ADD_HURT': '草元素伤害加成',
+}
+# 各部位实际能出的主词条（固定值只出在花/羽；沙/杯/冠的固定值条目与“受治疗加成”是废数据）
+PART_MAIN_IDS = {
+    '生之花': [14001],
+    '死之羽': [12001],
+    '时之沙': [10002, 10004, 10006, 10007, 10008],
+    '空之杯': [15002, 15004, 15006, 15007, 15008, 15009, 15010, 15011, 15012, 15013, 15014, 15015],
+    '理之冠': [13002, 13004, 13006, 13007, 13008, 13009, 13010],
+}
+
+ICON_RE = re.compile(r'UI_RelicIcon_(\d+)_(\d)')
+
+
+def main():
+    sets = json.load(open(os.path.join(CACHE, 'relic_api.json'), encoding='utf-8'))['data']['items']
+    items = json.load(open(os.path.join(CACHE, 'gi_ReliquaryExcelConfigData.json'), encoding='utf-8'))
+    mains = json.load(open(os.path.join(CACHE, 'gi_ReliquaryMainPropExcelConfigData.json'), encoding='utf-8'))
+    # 以游戏数据里真实存在的套装为准：yatta 有些未上线套装（15047-15050 等）没有单件 id，无法生成指令
+    set_ids = {x['setId'] for x in json.load(open(os.path.join(CACHE, 'gi_ReliquarySetExcelConfigData.json'), encoding='utf-8'))}
+
+    # 部位 → 主词条
+    mid2prop = {x['id']: x['propType'] for x in mains}
+    main_props = {}
+    for part, ids in PART_MAIN_IDS.items():
+        main_props[part] = [[i, PROP_ZH.get(mid2prop.get(i), str(i))] for i in ids]
+
+    # 单件：按 (setId, 部位) 取星级最高的一件
+    best = {}
+    for x in items:
+        m = ICON_RE.search(x.get('icon') or '')
+        if not m:
+            continue
+        sid, suf = int(m.group(1)), m.group(2)
+        part = SUFFIX_PART.get(suf)
+        if not part:
+            continue
+        rk = x.get('rankLevel') or 0
+        key = (sid, part)
+        if key not in best or rk > best[key][0] or (rk == best[key][0] and x['id'] < best[key][1]):
+            best[key] = (rk, x['id'])
+
+    rows, skipped, not_in_game = [], [], []
+    for sid_s, v in sets.items():
+        sid = int(sid_s)
+        if sid not in set_ids:
+            not_in_game.append((sid, v.get('name')))
+            continue
+        ids = [best.get((sid, p)) for p in PARTS]
+        if not all(ids):
+            skipped.append((sid, v.get('name')))
+            continue
+        star = max(r[0] for r in ids)
+        affix = v.get('affixList') or {}
+        # affixList 的 key 是 2100010/2100011 这类，按 key 排序固定为 2 件 / 4 件
+        texts = [affix[k] for k in sorted(affix)]
+        rows.append([sid, v.get('name', ''), star, v.get('icon', ''),
+                     texts[0] if len(texts) > 0 else '',
+                     texts[1] if len(texts) > 1 else '',
+                     *[r[1] for r in ids]])
+
+    rows.sort(key=lambda r: (-r[2], r[0]))
+    data = {'parts': PARTS, 'mainProps': main_props, 'rows': rows}
+    with open(OUT, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+    print('套装', len(rows), 'bytes', os.path.getsize(OUT))
+    if skipped:
+        print('缺单件跳过：', skipped)
+    if not_in_game:
+        print('游戏数据暂未收录：', not_in_game)
+    for s in (5, 4, 3):
+        print('  ', s, '星', sum(1 for r in rows if r[2] == s))
+
+
+if __name__ == '__main__':
+    main()
