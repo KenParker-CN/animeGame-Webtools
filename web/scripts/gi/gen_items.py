@@ -51,11 +51,20 @@ TYPE_ZH = {
 }
 
 # 展示顺序（大的在前）
-ORDER = ['虚拟物品', '衣装', '武器外观', '风之翼', '圣遗物强化',
+ORDER = ['虚拟物品', '树脂', '衣装', '武器外观', '风之翼', '圣遗物强化',
          '角色培养', '经验书', '命之座', '游迹', '天赋记忆', '食物', '消耗品', '地区特产',
-         '贵重物品', '能量球', '钓鱼相关', '小道具', '武器强化', '木材', '种子', '名片',
+         '贵重物品', '神瞳', '能量球', '钓鱼相关', '小道具', '武器强化', '木材', '种子', '名片',
          '家具图纸', '七圣召唤', '尘歌壶唱片', '拍照姿势', '任务物品', '宝箱', '其他',
          '角色相关']   # 废弃角色 id，放最后
+
+# 常用物品置顶优先级（组内 & 「全部」视图最前面）
+PRIORITY = [202, 201, 203, 204, 221, 222, 106, 101, 102, 105, 107]
+
+# 神瞳 / 地区供奉收集物（原归「元素结晶→贵重物品」，单独成组更常用）
+SHENTONG_IDS = {101644, 107001, 107003, 107010, 107011, 107014, 107015, 107016, 107017,
+                107023, 107026, 107028, 107030}
+# 树脂（刷本核心资源，从虚拟物品/消耗品里单列）
+RESIN_IDS = {106, 107009, 107012, 220007}
 
 # 映射成 itemType 层（Grasscutter 的 /give 不看子类，这里只用于 UI 分组）
 VIRTUAL_ZH = '虚拟物品'
@@ -75,6 +84,7 @@ def main():
         if not iid or not name:
             continue
         desc = tm.get(str(it.get('descTextMapHash')), '') or ''
+        desc = desc.replace('\\r', '').replace('\\n', '\n')
         sub = TYPE_ZH.get(it.get('materialType'), '其他')
         # 命星归「命之座」，天赋记忆单独成组（两者同在 MATERIAL_TALENT 表里）
         if sub == '命之座' and name.endswith('的记忆'):
@@ -86,6 +96,10 @@ def main():
             sub = '能量球'
         if it.get('itemType') == 'ITEM_VIRTUAL':
             sub = VIRTUAL_ZH
+        if iid in SHENTONG_IDS:
+            sub = '神瞳'
+        elif iid in RESIN_IDS:
+            sub = '树脂'
         counts[sub] = counts.get(sub, 0) + 1
         items.append([iid, name, sub, it.get('rankLevel') or 0, it.get('icon') or '', desc,
                       it.get('stackLimit') or 0])
