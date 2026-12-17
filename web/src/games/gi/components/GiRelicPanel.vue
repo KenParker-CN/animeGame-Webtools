@@ -16,7 +16,15 @@ const mainProp = ref(null)
 const lv = ref(20)
 const effOpen = ref(false)
 const emptySub = () => ({ key: '', tier: 4, rolls: 1 })
-const sub = ref([emptySub(), emptySub(), emptySub(), emptySub()])
+/* 默认双暴 + 攻击力% + 充能，4 档各 1 段 */
+const DEFAULT_SUB = ['CRITICAL', 'CRITICAL_HURT', 'ATTACK_PERCENT', 'CHARGE_EFFICIENCY']
+function defaultSub() {
+  const keys = DEFAULT_SUB.filter(k => data.subProps.some(g => g.key === k))
+  const slots = keys.map(k => ({ key: k, tier: 4, rolls: 1 }))
+  while (slots.length < 4) slots.push(emptySub())
+  return slots.slice(0, 4)
+}
+const sub = ref(defaultSub())
 
 const rows = computed(() => {
   const key = q.value.trim().toLowerCase()
@@ -72,7 +80,8 @@ function stepRolls(i, d) {
   const v = sub.value[i]
   v.rolls = Math.min(6, Math.max(1, v.rolls + d))
 }
-function resetSub() { sub.value = [emptySub(), emptySub(), emptySub(), emptySub()] }
+function resetSub() { sub.value = defaultSub() }
+function clearSub() { sub.value = [emptySub(), emptySub(), emptySub(), emptySub()] }
 const subTotal = computed(() => sub.value.filter(v => v.key).reduce((n, v) => n + v.rolls, 0))
 
 const cmd = computed(() => {
@@ -200,7 +209,7 @@ watch(picked, () => { resetSub(); effOpen.value = false })
 
           <div class="mt-3 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
             <span>副词条（最多 4 条，共 {{ subTotal }} 段，5★+20 一般 8–9 段）</span>
-            <button class="chip !py-0.5 !text-[11px]" @click="resetSub">清空</button>
+            <button class="chip !py-0.5 !text-[11px]" @click="clearSub">清空</button>
           </div>
           <div class="mt-1 flex flex-col gap-1.5">
             <div v-for="(v, i) in sub" :key="i" class="flex items-center gap-1">
