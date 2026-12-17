@@ -45,13 +45,23 @@ function tierOf(v) {
 }
 function tierId(v) { const t = tierOf(v); return t ? t[0] : 0 }
 function maxTier(v) { const g = groupOf(v.key); return g ? g.tiers.length : 4 }
+/* 预估值：该词条单档数值 × 段数 */
+function est(v) {
+  const t = tierOf(v)
+  if (!t) return ''
+  const raw = t[1]
+  const pct = raw.endsWith('%')
+  const sum = parseFloat(raw) * v.rolls
+  if (!isFinite(sum)) return ''
+  return (pct || raw.includes('.') ? sum.toFixed(1) : String(Math.round(sum))) + (pct ? '%' : '')
+}
 function slotOptions(i) {
   const me = sub.value[i]
   const t = tierOf(me)
   const used = sub.value.filter((x, j) => j !== i && x.key).map(x => x.key)
   return subGroups.value.filter(g => !used.includes(g.key)).map(g => ({
     value: g.key,
-    label: g.name + ' ' + g.tiers[Math.min(g.tiers.length, Math.max(1, me.key === g.key ? me.tier : g.tiers.length)) - 1][1]
+    label: g.name
   }))
 }
 function stepTier(i, d) {
@@ -194,18 +204,20 @@ watch(picked, () => { resetSub(); effOpen.value = false })
           </div>
           <div class="mt-1 flex flex-col gap-1.5">
             <div v-for="(v, i) in sub" :key="i" class="flex items-center gap-1">
-              <div class="stepper" :class="{ off: !v.key }">
+              <div class="stepper" :class="{ off: !v.key }" title="档位">
                 <button type="button" :disabled="!v.key || v.tier <= 1" @click="stepTier(i, -1)">−</button>
-                <span class="w-[26px] text-center">{{ v.tier }}档</span>
+                <span class="w-[14px] text-center font-mono">{{ v.tier }}</span>
                 <button type="button" :disabled="!v.key || v.tier >= maxTier(v)" @click="stepTier(i, 1)">+</button>
               </div>
               <SelectBox v-model="v.key" :options="slotOptions(i)" :placeholder="'副词条 ' + (i + 1)"
                          class="min-w-0 flex-1" :min-height="'1.7rem'" wide />
-              <div class="stepper" :class="{ off: !v.key }">
+              <div class="stepper" :class="{ off: !v.key }" title="强化段数">
                 <button type="button" :disabled="!v.key || v.rolls <= 1" @click="stepRolls(i, -1)">−</button>
-                <span class="w-[26px] text-center" title="强化段数">{{ v.rolls }}段</span>
+                <span class="w-[14px] text-center font-mono">{{ v.rolls }}</span>
                 <button type="button" :disabled="!v.key || v.rolls >= 6" @click="stepRolls(i, 1)">+</button>
               </div>
+              <span class="w-[46px] flex-none text-right font-mono text-[10.5px]"
+                    :style="{ color: v.key ? 'var(--acc2)' : 'var(--dim)' }">{{ v.key ? '≈' + est(v) : '' }}</span>
             </div>
           </div>
 
