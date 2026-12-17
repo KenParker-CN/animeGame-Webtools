@@ -29,6 +29,13 @@ const refNum = computed(() => Math.min(5, Math.max(1, parseInt(ref5.value, 10) |
 
 const cmd = computed(() => picked.value ? `/give ${picked.value[0]} lv${lvNum.value} r${refNum.value}` : '')
 
+/* 副属性值：小于 1 的按百分比显示（0.096 → 9.6%），元素精通这类绝对值原样显示 */
+const subVal = computed(() => {
+  const v = picked.value ? picked.value[6] : 0
+  if (!v) return ''
+  return v < 1 ? (Math.round(v * 1000) / 10) + '%' : String(v)
+})
+
 function pick(w) { picked.value = w }
 
 const STAR_COLOR = { 5: '#e0a13c', 4: '#a876d8', 3: '#5a90d0', 2: '#57a877', 1: '#8a8f99' }
@@ -120,7 +127,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
                 <span><span :style="{ color: 'var(--dim)' }">1 级基础攻击 </span><b>{{ picked[5] }}</b></span>
                 <span v-if="picked[4]">
                   <span :style="{ color: 'var(--dim)' }">副属性 </span><b>{{ picked[4] }}</b>
-                  <span class="ml-1 text-[11px]" :style="{ color: 'var(--dim)' }">{{ picked[6] }}</span>
+                  <span class="ml-1 text-[11px]" :style="{ color: 'var(--dim)' }">{{ subVal }}</span>
                 </span>
               </div>
 
