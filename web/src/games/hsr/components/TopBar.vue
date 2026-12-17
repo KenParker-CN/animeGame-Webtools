@@ -1,8 +1,9 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../composables/useI18n'
-import { useTheme } from '../composables/useTheme'
+import { useTheme } from '../../../core/useTheme'
 import { useCopy } from '../composables/useCopy'
+import { SINGLE, OTHER } from '../../../core/useBuild'
 import AboutModal from './AboutModal.vue'
 import { TM, TMETA, tmCount, tmProgress, fetchTextMap, clearTextMap, TM_PACKS } from '../composables/useTextMap'
 
@@ -137,6 +138,12 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
                   @click="pick(l.code)">{{ l.label }}</button>
         </div>
       </div>
+
+      <a v-if="!SINGLE" class="btn-soft inline-flex flex-none items-center gap-1 no-underline"
+         :href="OTHER.gi" :title="t('切换到原神版')">
+        <span class="text-[12px]">🌏</span>
+        <span class="hidden text-[11px] sm:inline">{{ t('原神') }}</span>
+      </a>
 
       <button class="btn-soft flex-none" :title="t(dark ? '夜间' : '白夜')" @click="toggle">
         <span class="text-[12px]">{{ dark ? '🌙' : '☀' }}</span>
