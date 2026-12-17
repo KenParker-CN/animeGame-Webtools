@@ -25,7 +25,7 @@ TYPE_ZH = {
     'MATERIAL_TALENT': '命之座',        # 该表里 117 条是「XX的命星」，7 条是「XX的记忆」，下面按名字再分
     'MATERIAL_AVATAR_TRACE': '游迹',     # 角色走动拖尾
     'MATERIAL_AVATAR': '角色相关',
-    'MATERIAL_EXCHANGE': '兑换材料',
+    'MATERIAL_EXCHANGE': '地区特产',
     'MATERIAL_NAMECARD': '名片',
     'MATERIAL_FURNITURE_FORMULA': '家具图纸',
     'MATERIAL_FURNITURE_SUITE_FORMULA': '家具图纸',
@@ -40,20 +40,20 @@ TYPE_ZH = {
     'MATERIAL_WEAPON_EXP_STONE': '武器强化',
     'MATERIAL_WEAPON_SKIN': '武器外观',
     'MATERIAL_RELIQUARY_MATERIAL': '圣遗物强化',
-    'MATERIAL_ELEM_CRYSTAL': '元素结晶',
-    'MATERIAL_FISH_BAIT': '鱼饵',
-    'MATERIAL_FISH_ROD': '鱼竿',
+    'MATERIAL_ELEM_CRYSTAL': '贵重物品',
+    'MATERIAL_FISH_BAIT': '钓鱼相关',
+    'MATERIAL_FISH_ROD': '钓鱼相关',
     'MATERIAL_WIDGET': '小道具',
     'MATERIAL_CHEST': '宝箱',
     'MATERIAL_COSTUME': '衣装',
     'MATERIAL_FLYCLOAK': '风之翼',
-    'MATERIAL_NOTICE_ADD_HP': '恢复道具',
+    'MATERIAL_NOTICE_ADD_HP': '食物',   # 采集类回血食物（苹果、日落果等）
 }
 
 # 展示顺序（大的在前）
-ORDER = ['角色培养', '命之座', '游迹', '天赋记忆', '食物', '消耗品', '兑换材料', '小道具',
-         '元素结晶', '武器强化', '圣遗物强化', '木材', '种子', '其他',
-         '名片', '家具图纸', '七圣召唤', '尘歌壶唱片', '拍照姿势', '任务物品']
+ORDER = ['角色培养', '经验书', '命之座', '游迹', '天赋记忆', '食物', '消耗品', '地区特产',
+         '贵重物品', '能量球', '钓鱼相关', '小道具', '武器强化', '圣遗物强化', '木材', '种子',
+         '其他', '名片', '家具图纸', '七圣召唤', '尘歌壶唱片', '拍照姿势', '任务物品']
 
 # 映射成 itemType 层（Grasscutter 的 /give 不看子类，这里只用于 UI 分组）
 VIRTUAL_ZH = '虚拟物品'
@@ -77,6 +77,11 @@ def main():
         # 命星归「命之座」，天赋记忆单独成组（两者同在 MATERIAL_TALENT 表里）
         if sub == '命之座' and name.endswith('的记忆'):
             sub = '天赋记忆'
+        # id 段规则：经验书 / 能量球
+        if 104001 <= iid <= 104003:
+            sub = '经验书'
+        elif 2001 <= iid <= 2034:
+            sub = '能量球'
         if it.get('itemType') == 'ITEM_VIRTUAL':
             sub = VIRTUAL_ZH
         counts[sub] = counts.get(sub, 0) + 1
