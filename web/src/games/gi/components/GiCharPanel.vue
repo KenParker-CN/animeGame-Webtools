@@ -25,6 +25,9 @@ const rows = computed(() => {
   )
 })
 
+/* “多”是旅行者双子的混合元素，不作为筛选项 */
+const elems = computed(() => data.elements.filter(e => e !== '多'))
+
 const lvNum = computed(() => Math.min(90, Math.max(1, parseInt(lv.value, 10) || 90)))
 const cNum = computed(() => Math.min(6, Math.max(0, parseInt(cons.value, 10) || 0)))
 const cmd = computed(() => picked.value ? `/give ${picked.value[0]} lv${lvNum.value} c${cNum.value}` : '')
@@ -49,7 +52,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
 
       <div class="flex flex-wrap gap-1.5">
         <button class="chip !flex-none whitespace-nowrap" :class="{ on: elem === '全部' }" @click="elem = '全部'">全部元素</button>
-        <button v-for="e in data.elements" :key="e"
+        <button v-for="e in elems" :key="e"
                 class="chip !flex-none items-center gap-1 whitespace-nowrap" :class="{ on: elem === e }"
                 :style="elem === e ? { borderColor: elemColor(e), color: elemColor(e) } : {}"
                 @click="elem = e">
