@@ -17,10 +17,23 @@ export const TM_PACKS = {
 
 export const tmProgress = ref({ got: 0, total: 0, busy: false, err: '' })
 
+/** 游戏富文本标签（<unbreak>987</unbreak>、<color=…>、\n 等）统一剥掉 */
+const CLEAN = new Map()
+export function stripTags(s) {
+  if (!s || s.indexOf('<') < 0) return s
+  let v = CLEAN.get(s)
+  if (v == null) {
+    if (CLEAN.size > 8000) CLEAN.clear()
+    v = s.replace(/<[^>]*>/g, '')
+    CLEAN.set(s, v)
+  }
+  return v
+}
+
 /** 名称统一入口：TextMap 命中优先，回退内置中文 */
 export function tm(hash, zh) {
-  if (!hash) return zh || ''
-  return TM.value[String(hash)] || zh || ''
+  if (!hash) return stripTags(zh || '')
+  return stripTags(TM.value[String(hash)] || zh || '')
 }
 
 export const tmCount = computed(() => Object.keys(TM.value).length)
