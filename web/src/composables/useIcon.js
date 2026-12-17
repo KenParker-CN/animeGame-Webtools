@@ -1,17 +1,30 @@
+import ICO from '../data/itemicons.json'
+
 /* 游戏图标地址（Yatta 优先，StarRailRes 兜底；失败则由组件回退到占位块） */
 const Y = 'https://sr.yatta.moe/hsr/assets/UI/'
 const S = 'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/'
+/* StarRailRes 的 item 图标按「图标名」命名（≠ 道具 id），故走 itemicons.json 映射；
+   fastly / cdn 两个 jsDelivr 节点在前，raw 兜底 */
+const SRR = [
+  'https://fastly.jsdelivr.net/gh/Mar-7th/StarRailRes@master/',
+  'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/',
+  'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/'
+]
 
 export function charIcons(id) {
   if (!id) return []
   return [Y + 'avatar/' + id + '.png', S + 'avatar/' + id + '.png']
 }
 
-/* isLC：0=光锥，其余为普通道具 */
+/* isLC：0=光锥，其余为普通道具（Yatta 的 item/ 路径已 404，改为 StarRailRes 映射优先） */
 export function itemIcons(id, typeIdx) {
   if (!id) return []
-  if (typeIdx === 0) return [Y + 'equipment/medium/' + id + '.png', S + 'light_cone/' + id + '.png']
-  return [Y + 'item/' + id + '.png', S + 'item/' + id + '.png']
+  const out = []
+  const rel = ICO[String(id)]
+  if (rel) for (const b of SRR) out.push(b + rel)
+  if (typeIdx === 0) out.push(Y + 'equipment/medium/' + id + '.png')
+  else out.push(Y + 'item/' + id + '.png')
+  return out
 }
 
 const RELIC_P = { 头: 1, 手: 2, 躯干: 3, 脚: 4, 位面球: 5, 连结绳: 6 }
