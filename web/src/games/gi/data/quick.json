@@ -177,6 +177,17 @@
         "n": "缩写 /ue；也可写 /unlimitedenergy 1"
       },
       {
+        "t": "无限夜魂",
+        "c": "/un {0}",
+        "v": [
+          "1"
+        ],
+        "vt": [
+          "1 开 / 0 关"
+        ],
+        "n": "纳塔夜魂机制，等价 /unlimitednightsoul"
+      },
+      {
         "t": "回满血",
         "c": "/heal"
       },
@@ -229,6 +240,22 @@
       {
         "t": "在线玩家列表",
         "c": "/list uid"
+      },
+      {
+        "t": "切换天气",
+        "c": "/weather {0}",
+        "v": [
+          "sunny"
+        ],
+        "vt": [
+          "天气"
+        ],
+        "n": "可选 sunny / cloudy / rain / thunderstorm / snow / mist / desert，也可填天气 id；加第二个参数可对区域生效"
+      },
+      {
+        "t": "当前是什么天气",
+        "c": "/weather",
+        "n": "不带参数时服务端会回复当前天气"
       }
     ]
   },
