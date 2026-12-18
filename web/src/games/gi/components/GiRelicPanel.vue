@@ -73,6 +73,12 @@ function artIdFor(pi) {
 const artId = computed(() => artIdFor(partIndex.value))
 
 const lvNum = computed(() => Math.min(lvMax.value, Math.max(0, parseInt(lv.value, 10) || 0)))
+/* 当前部位的单件名 + 描述 */
+const pieceText = computed(() => {
+  if (!picked.value) return ['', '']
+  const arr = picked.value[12] || []
+  return arr[partIndex.value] || ['', '']
+})
 /* 副词条：先选词条类型，再拨档位（1–4 档），数值随档位变 */
 /* 副词条池随星级变：1★2档 2★3档 3★/4★/5★4档 */
 const subGroups = computed(() => data.subProps[String(rank.value)] || data.subProps['5'] || [])
@@ -215,7 +221,12 @@ watch(rank, r => { lv.value = LV_CAP[r] || 20; resetSub() })
             </div>
           </div>
 
-          <div class="mt-2.5 rounded-[10px] border px-2.5 py-2" :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+          <div v-if="pieceText[0]" class="mt-2 text-[11px] leading-relaxed">
+            <b class="text-[11.5px]">{{ pieceText[0] }}</b>
+            <span :style="{ color: 'var(--dim)' }"> · {{ pieceText[1] }}</span>
+          </div>
+
+          <div class="mt-2 rounded-[10px] border px-2.5 py-2" :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
             <div class="relative">
             <div class="space-y-1 overflow-hidden text-[11.5px] leading-relaxed"
                  :style="{ maxHeight: effOpen ? 'none' : '4.6em' }">

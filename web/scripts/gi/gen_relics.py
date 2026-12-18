@@ -88,6 +88,13 @@ def main():
     items = json.load(open(os.path.join(CACHE, 'gi_ReliquaryExcelConfigData.json'), encoding='utf-8'))
     mains = json.load(open(os.path.join(CACHE, 'gi_ReliquaryMainPropExcelConfigData.json'), encoding='utf-8'))
     affix_tbl = json.load(open(os.path.join(CACHE, 'gi_ReliquaryAffixExcelConfigData.json'), encoding='utf-8'))
+    tm = json.load(open(os.path.join(CACHE, 'gi_tm_medium.json'), encoding='utf-8'))
+    rec_by_id = {x['id']: x for x in items}
+
+    def text_of(it):
+        if not it:
+            return ['', '']
+        return [tm.get(str(it.get('nameTextMapHash')), ''), tm.get(str(it.get('descTextMapHash')), '')]
     # 以游戏数据里真实存在的套装为准：yatta 有些未上线套装（15047-15050 等）没有单件 id，无法生成指令
     set_ids = {x['setId'] for x in json.load(open(os.path.join(CACHE, 'gi_ReliquarySetExcelConfigData.json'), encoding='utf-8'))}
 
@@ -186,11 +193,22 @@ def main():
         affix = v.get('affixList') or {}
         # affixList 的 key 是 2100010/2100011 这类，按 key 排序固定为 2 件 / 4 件
         texts = [affix[k].replace('\\n', '\n') for k in sorted(affix)]
+        # 每件的单件名 + 描述（套装效果卡片上方显示）
+        if sid in EXTRA_SETS:
+            try:
+                suit = fetch_suit(sid).get('suit') or {}
+                ptexts = [[(suit.get(k) or {}).get('name', ''), (suit.get(k) or {}).get('description', '')]
+                          for k in ['EQUIP_BRACER', 'EQUIP_NECKLACE', 'EQUIP_SHOES', 'EQUIP_RING', 'EQUIP_DRESS']]
+            except Exception:
+                ptexts = [['', '']] * 5
+        else:
+            ptexts = [text_of(rec_by_id.get((best.get((sid, p)) or (0, 0))[1])) for p in PARTS]
         rows.append([sid, v.get('name', ''), star, v.get('icon', ''),
                      texts[0] if len(texts) > 0 else '',
                      texts[1] if len(texts) > 1 else '',
                      *[r[1] for r in ids],
-                     {str(k): v for k, v in sorted(smap.items(), reverse=True)}])
+                     {str(k): v for k, v in sorted(smap.items(), reverse=True)},
+                     ptexts])
 
     rows.sort(key=lambda r: -r[0])   # 新套装在前
     data = {'parts': PARTS, 'mainProps': main_props, 'subProps': sub_props, 'rows': rows}
