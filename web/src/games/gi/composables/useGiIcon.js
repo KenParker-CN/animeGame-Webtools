@@ -42,3 +42,8 @@ export function regionIcon(zh) {
 export function relicIcon(icon) {
   return icon ? ['https://enka.network/ui/' + icon + '.png'] : []
 }
+
+/* 怪物图标：yatta assets/UI/monster/UI_MonsterIcon_* */
+export function monsterIcon(icon) {
+  return icon ? ['https://gi.yatta.moe/assets/UI/monster/' + icon + '.png'] : []
+}

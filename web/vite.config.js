@@ -8,6 +8,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 //   SINGLE=1 npm run build -> dist/index.html 单文件（豆包 app / 离线双击），只含崩铁
 export default defineConfig(() => {
   const single = !!process.env.SINGLE
+  const giSingle = single && process.env.ENTRY === 'gi'   // SINGLE=1 ENTRY=gi -> 单文件 gi.html
   return {
     base: './',
     plugins: [vue(), tailwindcss(), ...(single ? [viteSingleFile()] : [])],
@@ -21,7 +22,7 @@ export default defineConfig(() => {
       cssCodeSplit: !single,
       assetsInlineLimit: single ? 100000000 : 4096,
       rollupOptions: {
-        input: single ? { main: 'index.html' } : { main: 'index.html', gi: 'gi.html' }
+        input: single ? (giSingle ? { gi: 'gi.html' } : { main: 'index.html' }) : { main: 'index.html', gi: 'gi.html' }
       }
     }
   }
