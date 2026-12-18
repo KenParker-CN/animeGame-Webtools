@@ -19,7 +19,8 @@ const TABS = [
   { id: 'util', zh: '功能' },
   { id: 'mon', zh: '生成' },
   { id: 'mission', zh: '任务' },
-  { id: 'war', zh: '货币战争' }
+  { id: 'war', zh: '货币战争' },
+  { id: 'tp', zh: '传送' }
 ]
 
 const menu = ref(false)
