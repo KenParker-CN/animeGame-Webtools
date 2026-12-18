@@ -8,6 +8,7 @@ import GiQuickPanel from './components/GiQuickPanel.vue'
 import GiWeaponPanel from './components/GiWeaponPanel.vue'
 import GiCharPanel from './components/GiCharPanel.vue'
 import GiRelicPanel from './components/GiRelicPanel.vue'
+import GiMonsterPanel from './components/GiMonsterPanel.vue'
 
 const { dark, toggle } = useTheme()
 
@@ -63,6 +64,7 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
       <GiWeaponPanel v-else-if="tab === 'weapon'" class="min-h-0 md:flex-1" />
       <GiCharPanel v-else-if="tab === 'char'" class="min-h-0 md:flex-1" />
       <GiRelicPanel v-else-if="tab === 'relic'" class="min-h-0 md:flex-1" />
+      <GiMonsterPanel v-else-if="tab === 'monster'" class="min-h-0 md:flex-1" />
 
       <section v-else class="card">
         <h2 class="card-h">{{ placeholder }}</h2>
