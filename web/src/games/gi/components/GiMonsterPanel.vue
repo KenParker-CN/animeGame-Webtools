@@ -39,7 +39,7 @@ const cmd = computed(() => {
   if (!picked.value || !varId.value) return ''
   const a = Math.max(1, parseInt(amount.value, 10) || 1)
   const lv = Math.min(200, Math.max(1, parseInt(level.value, 10) || 1))
-  const out = [`/spawn ${varId.value}`, `x${a}`, `l${lv}`]
+  const out = [`/spawn ${varId.value}`, `x${a}`, `lv${lv}`]
   const h = String(hp.value).trim()
   if (h !== '' && /^\d+$/.test(h)) out.push(`hp${h}`)
   return out.join(' ')
@@ -167,10 +167,10 @@ function scrollToDetail() {
         <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
           <p>/spawn &lt;ID&gt; — 在脚下刷 1 只（1 级）</p>
           <p>/spawn &lt;ID&gt; x5 — 刷 5 只</p>
-          <p>/spawn &lt;ID&gt; x1 l90 — 90 级</p>
-          <p>/spawn &lt;ID&gt; x1 l90 hp200000 — 指定血量（hp0 无限）</p>
-          <p>/spawn &lt;ID&gt; x1 l90 &lt;x&gt; &lt;y&gt; &lt;z&gt; — 指定坐标</p>
-          <p class="font-sans">参数带前缀：x 数量、l/lv 等级、hp 血量、maxhp、atk、def、ai、grp/cfg/blk（场景组）。/drop 是别名，ID 也能填 gadget 或物品 ID。</p>
+          <p>/spawn &lt;ID&gt; x1 lv90 — 90 级</p>
+          <p>/spawn &lt;ID&gt; x1 lv90 hp200000 — 指定血量（hp0 无限）</p>
+          <p>/spawn &lt;ID&gt; x1 lv90 &lt;x&gt; &lt;y&gt; &lt;z&gt; — 指定坐标</p>
+          <p class="font-sans">参数带前缀：x 数量、lv 等级、hp 血量、maxhp、atk、def、ai、grp/cfg/blk（场景组）。/drop 是别名，ID 也能填 gadget 或物品 ID。</p>
         </div>
       </section>
     </div>
