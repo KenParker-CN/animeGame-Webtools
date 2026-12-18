@@ -145,7 +145,8 @@ watch(rank, r => { lv.value = LV_CAP[r] || 20; resetSub() })
         共 {{ data.rows.length }} 套{{ rows.length !== data.rows.length ? '，筛出 ' + rows.length + ' 套' : '' }}
       </div>
 
-      <div class="-mr-1 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1">
+      <div class="mt-1 max-h-[42vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
+        <div class="flex flex-col gap-1.5">
         <button v-for="r in rows" :key="r[0]"
                 class="mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left"
                 :style="picked && picked[0] === r[0]
@@ -166,6 +167,7 @@ watch(rank, r => { lv.value = LV_CAP[r] || 20; resetSub() })
           </span>
           <span class="flex-none text-[11px]" :style="{ color: 'var(--acc2)' }">{{ r[0] }}</span>
         </button>
+        </div>
         <div v-if="!rows.length" class="py-6 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
           没有匹配的套装
         </div>
