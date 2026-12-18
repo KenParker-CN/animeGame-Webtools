@@ -456,7 +456,16 @@
     "指定楼层": "指定樓層",
     "是 /scene 的简写": "是 /scene 的簡寫",
     "按坐标传送（整数）": "按座標傳送（整數）",
-    "场景 ID 取自 MazePlane 表；同名的活动副本会以 ID 区分。": "場景 ID 取自 MazePlane 表；同名的活動副本會以 ID 區分。"
+    "场景 ID 取自 MazePlane 表；同名的活动副本会以 ID 区分。": "場景 ID 取自 MazePlane 表；同名的活動副本會以 ID 區分。",
+    "入口点 entry": "入口點 entry",
+    "用场景 ID": "用場景 ID",
+    "随手指令": "隨手指令",
+    "/scene cur 回当前场景信息；/scene near N 列出附近实体个数（N 为半径）。": "/scene cur 回目前場景資訊；/scene near N 列出附近實體數量（N 為半徑）。",
+    "按入口点落点（精确到锚点）": "按入口點落點（精確到錨點）",
+    "查看当前场景": "查看目前場景",
+    "附近 N 个实体": "附近 N 個實體",
+    "按入口点落点，位置由该入口的锚点决定（比场景 ID 更准）。": "按入口點落點，位置由該入口的錨點決定（比場景 ID 更準）。",
+    "/scene cur 回当前场景信息；/scene near N 列出附近最近的 N 个实体。": "/scene cur 回目前場景資訊；/scene near N 列出附近最近的 N 個實體。"
   },
   "EN": {
     "角色": "Characters",
@@ -1010,6 +1019,15 @@
     "指定楼层": "pick a floor",
     "是 /scene 的简写": "is short for /scene",
     "按坐标传送（整数）": "teleport by coordinates (ints)",
-    "场景 ID 取自 MazePlane 表；同名的活动副本会以 ID 区分。": "Scene IDs come from MazePlane; event dungeons with the same name are told apart by ID."
+    "场景 ID 取自 MazePlane 表；同名的活动副本会以 ID 区分。": "Scene IDs come from MazePlane; event dungeons with the same name are told apart by ID.",
+    "入口点 entry": "Entry point",
+    "用场景 ID": "Use scene ID",
+    "随手指令": "Handy commands",
+    "/scene cur 回当前场景信息；/scene near N 列出附近实体个数（N 为半径）。": "/scene cur reports the current scene; /scene near N lists nearby entities within N.",
+    "按入口点落点（精确到锚点）": "spawn exactly at an entry anchor",
+    "查看当前场景": "show current scene",
+    "附近 N 个实体": "N nearby entities",
+    "按入口点落点，位置由该入口的锚点决定（比场景 ID 更准）。": "Spawns at the entry anchor, which is more precise than a scene ID.",
+    "/scene cur 回当前场景信息；/scene near N 列出附近最近的 N 个实体。": "/scene cur reports the current scene; /scene near N lists the closest N entities."
   }
 }
