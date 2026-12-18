@@ -79,6 +79,33 @@ const pieceText = computed(() => {
   const arr = picked.value[12] || []
   return arr[partIndex.value] || ['', '']
 })
+
+/* 星级配色（与数据侧一致） */
+const STAR_HEX = { 5: '#e0a13c', 4: '#a876d8', 3: '#5a90d0', 2: '#57a877', 1: '#8a8f99' }
+const setStarColor = computed(() => STAR_HEX[rank.value] || 'var(--dim)')
+function hexA(h, a) {
+  const n = parseInt(h.slice(1), 16)
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
+}
+const heroStyle = computed(() => {
+  const c = STAR_HEX[rank.value] || '#8a8f99'
+  const top = rank.value >= 5 ? 0.24 : 0.20
+  return {
+    background: `linear-gradient(135deg, ${hexA(c, top)} 0%, ${hexA(c, 0.05)} 55%, var(--panel2) 100%)`,
+    borderColor: hexA(c, 0.45),
+  }
+})
+/* 当前部位的单件图标 UI_RelicIcon_<setId>_<part>（花4 羽2 沙5 杯1 冠3） */
+const PART_ICON_SUFFIX = [4, 2, 5, 1, 3]
+const pieceIcon = computed(() => {
+  if (!picked.value) return []
+  const suf = PART_ICON_SUFFIX[partIndex.value]
+  if (!suf) return relicIcon(picked.value[3])
+  return [
+    'https://enka.network/ui/UI_RelicIcon_' + picked.value[0] + '_' + suf + '.png',
+    ...relicIcon(picked.value[3]),
+  ]
+})
 /* 副词条：先选词条类型，再拨档位（1–4 档），数值随档位变 */
 /* 副词条池随星级变：1★2档 2★3档 3★/4★/5★4档 */
 const subGroups = computed(() => data.subProps[String(rank.value)] || data.subProps['5'] || [])
@@ -208,25 +235,28 @@ watch(rank, r => { lv.value = LV_CAP[r] || 20; resetSub() })
         </div>
 
         <template v-else>
-          <div class="flex items-center gap-2.5">
-            <GameIcon :cands="relicIcon(picked[3])" :size="44" round>
-              <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ picked[1].slice(0, 1) }}</span>
-            </GameIcon>
-            <div class="min-w-0">
-              <b class="block text-[14px]">{{ picked[1] }}</b>
-              <span class="text-[11px]" :style="{ color: 'var(--dim)' }">
-                <span :style="{ color: picked[2] >= 5 ? '#e0a13c' : '#a876d8' }">{{ '★'.repeat(picked[2]) }}</span>
-                · ID {{ picked[0] }}
-              </span>
+          <div class="flex items-center justify-between gap-2">
+            <b class="min-w-0 truncate text-[15.5px] leading-tight">{{ picked[1] }}</b>
+            <span class="flex-none font-mono text-[10.5px]" :style="{ color: 'var(--dim)' }">ID {{ picked[0] }}</span>
+          </div>
+
+          <!-- 单件大卡：星级底色 + 部位 + 件名/描述 + 单件图标 -->
+          <div class="mt-2 overflow-hidden rounded-[14px] border px-3 py-2.5" :style="heroStyle">
+            <div class="flex items-start gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10.5px] tracking-wider" :style="{ color: 'var(--dim)' }">{{ part }}</div>
+                <div class="mt-0.5 text-[13px] font-semibold leading-snug">{{ pieceText[0] || picked[1] }}</div>
+                <div v-if="pieceText[1]" class="mt-0.5 line-clamp-3 text-[11px] leading-relaxed"
+                     :style="{ color: 'var(--dim)' }">{{ pieceText[1] }}</div>
+                <div class="mt-1.5 text-[13px] leading-none tracking-[1.5px]" :style="{ color: setStarColor }">{{ '★'.repeat(rank) }}</div>
+              </div>
+              <GameIcon :cands="pieceIcon" :size="78" round>
+                <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ picked[1].slice(0, 1) }}</span>
+              </GameIcon>
             </div>
           </div>
 
-          <div v-if="pieceText[0]" class="mt-2 text-[11px] leading-relaxed">
-            <b class="text-[11.5px]">{{ pieceText[0] }}</b>
-            <span :style="{ color: 'var(--dim)' }"> · {{ pieceText[1] }}</span>
-          </div>
-
-          <div class="mt-2 rounded-[10px] border px-2.5 py-2" :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+          <div class="mt-2.5 rounded-[10px] border border-l-[2px] px-3 py-2" :style="{ borderColor: 'var(--line)', borderLeftColor: setStarColor, background: 'var(--panel2)' }">
             <div class="relative">
             <div class="space-y-1 overflow-hidden text-[11.5px] leading-relaxed"
                  :style="{ maxHeight: effOpen ? 'none' : '4.6em' }">
