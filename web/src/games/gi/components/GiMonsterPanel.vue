@@ -17,7 +17,11 @@ const hp = ref('')
 const rightCol = ref(null)
 
 const TYPE_ZH = data.typeZh
-const TYPE_COLOR = { MONSTER_BOSS: '#e0a13c', MONSTER_ORDINARY: '#5a90d0' }
+const TYPE_COLOR = {
+  BOSS: '#e0a13c', HILICHURL: '#8fa65a', ABYSS: '#7b5ec9', FATUI: '#4b7fd4',
+  AUTOMATRON: '#6b8fa8', BEAST: '#c97a4a', ELEMENTAL: '#3fb6a8', HUMAN: '#9a8f7a',
+  AVIARY: '#6bb0e0', ANIMAL: '#a78b5a', FISH: '#4a9bc9', CRITTER: '#8a8a8a',
+}
 
 const counts = computed(() => {
   const c = {}
@@ -120,7 +124,7 @@ function scrollToDetail() {
               <b class="block text-[14px]">{{ picked[1] }}</b>
               <span class="text-[11px]" :style="{ color: TYPE_COLOR[picked[3]] || 'var(--dim)' }">
                 {{ TYPE_ZH[picked[3]] }}
-                <span :style="{ color: 'var(--dim)' }"> · 种类 ID {{ picked[0] }}</span>
+                <span :style="{ color: 'var(--dim)' }"> · ID {{ picked[0] }}</span>
               </span>
             </div>
           </div>
