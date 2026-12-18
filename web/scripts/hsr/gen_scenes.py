@@ -15,11 +15,13 @@ ent = json.load(open(os.path.join(CACHE, 'srx_MapEntrance.json'), encoding='utf-
 tm = json.load(open(TM, encoding='utf-8'))
 
 ORDER = ['Town', 'Train', 'Raid', 'Maze', 'Rogue']
+# 上游 TextMap 是拼接占位符的场景，按游戏内实际名称修正
+NAME_FIX = {10341: '晖长石号'}
 rows = []
 for p in mp:
     h = (p.get('PlaneName') or {}).get('Hash')
-    name = tm.get(str(h)) if h else None
-    if not name:
+    name = NAME_FIX.get(p['PlaneID']) or (tm.get(str(h)) if h else None)
+    if not name or '{' in name:
         continue
     t = p.get('PlaneType')
     if t not in ORDER:
