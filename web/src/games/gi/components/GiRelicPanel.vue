@@ -80,6 +80,22 @@ const pieceText = computed(() => {
   return arr[partIndex.value] || ['', '']
 })
 
+/* 圣遗物故事：独立 json，选中套装后再按需加载（311KB，不进首屏） */
+const storyMap = ref(null)
+const storyOpen = ref(false)
+watch(() => picked.value?.[0], (id) => {
+  if (!id || storyMap.value) return
+  import('../data/relic_stories.json')
+    .then((m) => { storyMap.value = m.default || m })
+    .catch(() => { storyMap.value = {} })
+}, { immediate: true })
+const story = computed(() => {
+  const id = picked.value?.[0]
+  if (!id || !storyMap.value) return ''
+  return (storyMap.value[String(id)] || [])[partIndex.value] || ''
+})
+watch(() => part.value, () => { storyOpen.value = false })
+
 /* 星级配色（与数据侧一致） */
 const STAR_HEX = { 5: '#e0a13c', 4: '#a876d8', 3: '#5a90d0', 2: '#57a877', 1: '#8a8f99' }
 const setStarColor = computed(() => STAR_HEX[rank.value] || 'var(--dim)')
@@ -336,6 +352,22 @@ watch(rank, r => { lv.value = LV_CAP[r] || 20; resetSub() })
 
         </template>
 
+      </section>
+
+      <section v-if="story" class="card">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="card-h !mb-0">圣遗物故事</h2>
+          <span class="text-[11px]" :style="{ color: 'var(--dim)' }">{{ part }} · {{ pieceText[0] }}</span>
+        </div>
+        <div class="relative mt-1.5">
+          <div class="whitespace-pre-line text-[11.5px] leading-[1.9]"
+               :style="{ maxHeight: storyOpen ? 'none' : '7.6em', overflow: 'hidden' }">{{ story }}</div>
+          <div v-if="!storyOpen" class="pointer-events-none absolute inset-x-0 bottom-0 h-7"
+               :style="{ background: 'linear-gradient(to bottom, transparent, var(--panel))' }"></div>
+        </div>
+        <button class="mt-1 text-[11px]" :style="{ color: 'var(--acc)' }" @click="storyOpen = !storyOpen">
+          {{ storyOpen ? '收起' : '展开全文' }}
+        </button>
       </section>
 
       <section class="card">
