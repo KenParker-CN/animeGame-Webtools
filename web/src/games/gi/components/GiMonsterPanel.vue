@@ -13,6 +13,7 @@ const picked = ref(null)
 const varId = ref(0)
 const amount = ref(1)
 const level = ref(90)
+const hp = ref('')
 const rightCol = ref(null)
 
 const TYPE_ZH = data.typeZh
@@ -38,7 +39,10 @@ const cmd = computed(() => {
   if (!picked.value || !varId.value) return ''
   const a = Math.max(1, parseInt(amount.value, 10) || 1)
   const lv = Math.min(200, Math.max(1, parseInt(level.value, 10) || 1))
-  return `/spawn ${varId.value} ${a} ${lv}`
+  const out = [`/spawn ${varId.value}`, `x${a}`, `l${lv}`]
+  const h = String(hp.value).trim()
+  if (h !== '' && /^\d+$/.test(h)) out.push(`hp${h}`)
+  return out.join(' ')
 })
 
 function pick(r) {
@@ -135,11 +139,17 @@ function scrollToDetail() {
             <input v-model="amount" inputmode="numeric"
                    class="w-[56px] rounded-[10px] border px-2 py-1 text-center font-mono text-[12px] outline-none"
                    :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
-            <span class="ml-2">等级</span>
+            <span class="ml-1">等级</span>
             <input v-model="level" inputmode="numeric"
                    class="w-[56px] rounded-[10px] border px-2 py-1 text-center font-mono text-[12px] outline-none"
                    :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
-            <span class="text-[11px]">1–200</span>
+            <span class="ml-1">血量</span>
+            <input v-model="hp" inputmode="numeric" placeholder="不限"
+                   class="w-[74px] rounded-[10px] border px-2 py-1 text-center font-mono text-[12px] outline-none placeholder:opacity-50"
+                   :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
+          </div>
+          <div class="mt-1 text-[10.5px]" :style="{ color: 'var(--dim)' }">
+            血量填 0 = 无限血；留空则不写 hp 参数
           </div>
 
           <div class="mt-3 rounded-[10px] border px-3 py-2 font-mono text-[13px] break-all"
@@ -156,10 +166,11 @@ function scrollToDetail() {
         <h2 class="card-h">格式说明</h2>
         <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
           <p>/spawn &lt;ID&gt; — 在脚下刷 1 只（1 级）</p>
-          <p>/spawn &lt;ID&gt; &lt;数量&gt; — 刷 N 只</p>
-          <p>/spawn &lt;ID&gt; &lt;数量&gt; &lt;等级&gt; — 指定等级</p>
-          <p>/spawn &lt;ID&gt; 1 90 &lt;x&gt; &lt;y&gt; &lt;z&gt; — 指定坐标</p>
-          <p class="font-sans">/drop 是别名。ID 也可以填 gadget 或物品 ID（掉落物会变成实体），指定坐标时数量与等级必须写全。</p>
+          <p>/spawn &lt;ID&gt; x5 — 刷 5 只</p>
+          <p>/spawn &lt;ID&gt; x1 l90 — 90 级</p>
+          <p>/spawn &lt;ID&gt; x1 l90 hp200000 — 指定血量（hp0 无限）</p>
+          <p>/spawn &lt;ID&gt; x1 l90 &lt;x&gt; &lt;y&gt; &lt;z&gt; — 指定坐标</p>
+          <p class="font-sans">参数带前缀：x 数量、l/lv 等级、hp 血量、maxhp、atk、def、ai、grp/cfg/blk（场景组）。/drop 是别名，ID 也能填 gadget 或物品 ID。</p>
         </div>
       </section>
     </div>
