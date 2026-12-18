@@ -1,11 +1,28 @@
 <script setup>
-import { ref, computed, inject } from 'vue'
+import { ref, nextTick, computed, inject } from 'vue'
 import data from '../data/items.json'
 import GameIcon from '../../../core/components/GameIcon.vue'
 import { itemIcon } from '../composables/useGiIcon'
 import { useCopy } from '../../../core/useCopy'
 
 const { copy, done } = useCopy()
+
+const rightCol = ref(null)
+/* 手机单列：选完实体把视线带到右侧详情（与崩铁侧一致） */
+function scrollToDetail() {
+  if (window.innerWidth >= 768) return
+  nextTick(() => requestAnimationFrame(() => {
+    const el = rightCol.value
+    if (!el) return
+    const target = el.getBoundingClientRect().top + window.scrollY - 120
+    if (target <= 8) return
+    window.scrollTo({ top: target, behavior: 'smooth' })
+    // 详情内容撑开后布局会变，稍后再校正一次
+    setTimeout(() => {
+      if (Math.abs(window.scrollY - target) > 60) window.scrollTo({ top: target })
+    }, 420)
+  }))
+}
 
 const q = inject('giSearch', null) || ref('')
 const type = ref('全部')
@@ -38,6 +55,7 @@ const cmd = computed(() => {
 function pick(it) {
   picked.value = it
   custom.value = ''
+  scrollToDetail()
 }
 
 /* 原神星级配色：5 金 / 4 紫 / 3 蓝 / 2 绿 / 1 灰 */
@@ -95,7 +113,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
     </section>
 
     <!-- 右：数量与指令 -->
-    <div class="flex flex-col gap-3.5 md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-0.5">
+    <div ref="rightCol" class="flex scroll-mt-[120px] flex-col gap-3.5 md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-0.5">
       <section class="card">
         <h2 class="card-h">2 · 数量与指令</h2>
 
