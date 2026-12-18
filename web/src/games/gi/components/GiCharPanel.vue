@@ -48,8 +48,10 @@ const sigWeapon = computed(() => {
 })
 const cur = computed(() => (mode.value === 'avatar' ? extra.value : cmd.value))
 const extra = computed(() => picked.value
-  ? `/avatar ${picked.value[0]} lv${lvNum.value} c${cNum.value} t${tNum.value} f${fNum.value} sp`
+  ? `/avatar ${picked.value[0]} lv${lvNum.value} c${cNum.value} t${tNum.value} f${fNum.value}`
   : '')
+// sp 只能单独发送，和一键拉满的参数混在一起会失效
+const spCmd = computed(() => (picked.value ? `/avatar ${picked.value[0]} sp` : ''))
 
 function pick(c) { picked.value = c }
 
@@ -211,6 +213,15 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
             {{ done === 'gi' ? '已复制 ✓' : '复制指令' }}
           </button>
 
+          <div v-if="mode === 'avatar'" class="mt-2 flex items-center gap-2 rounded-[10px] border px-2.5 py-1.5"
+               :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
+            <span class="flex-none text-[11px]" :style="{ color: 'var(--dim)' }">特殊天赋</span>
+            <span class="min-w-0 flex-1 truncate font-mono text-[11px]" :style="{ color: 'var(--acc)' }">{{ spCmd }}</span>
+            <button class="btn-soft flex-none !px-2 !py-0.5 text-[11px]" @click="copy(spCmd, 'gi2')">
+              {{ done === 'gi2' ? '✓' : '复制' }}
+            </button>
+          </div>
+
           <div v-if="sigWeapon" class="mt-2 flex items-center gap-2 rounded-[10px] border px-2.5 py-1.5"
                :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
             <span class="flex-none text-[11px]" :style="{ color: 'var(--dim)' }">专武</span>
@@ -224,7 +235,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
           <div class="mt-1.5 text-[11px]" :style="{ color: 'var(--dim)' }">
             {{ mode === 'give'
               ? '/give 给角色或发一个新角色，只带等级与命座。'
-              : '/avatar 只对已拥有的角色生效，可一次拉满等级/命座/技能/好感并解锁特殊天赋；不传 sp 则不加特殊天赋。' }}
+              : '/avatar 只对已拥有的角色生效，一次拉满等级/命座/技能/好感；sp（特殊天赋）只能单独发送，先发上面的指令再发这条。' }}
           </div>
         </template>
       </section>
@@ -233,7 +244,8 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
         <h2 class="card-h">格式说明</h2>
         <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
           <p>/give &lt;角色ID&gt; lv90 c6 — 等级 + 命座</p>
-          <p>/avatar &lt;ID&gt; lv90 c6 t10 f10 sp — 一键拉满</p>
+          <p>/avatar &lt;ID&gt; lv90 c6 t10 f10 — 一键拉满</p>
+          <p>/avatar &lt;ID&gt; sp — 只开特殊天赋，必须单独发一条</p>
           <p>/avatar cur|all|team lv90 c6 t10 f10 — 当前/全部/队伍</p>
           <p>/setFetterLevel 10 — 单独设好感</p>
           <p class="font-sans">旅行者分男女两个 ID（10000005 / 10000007），元素随主角切换。</p>
