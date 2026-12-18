@@ -2,24 +2,25 @@
 """原神怪物（/spawn）列表 -> src/games/gi/data/monsters.json
 
 数据源（三合一）：
-  1. MonsterExcelConfigData        —— Grasscutter 认的 monsterId（spawn 唯一有效 id）
-  2. MonsterDescribeExcelConfigData + TextMap_MediumCHS —— 老怪中文名（含「地方传奇」「历经百战」，覆盖到 6.0）
-  3. yatta 图鉴 /api/v2/chs/monster —— 6.x 新怪 + 环境生物的名字、图标、族群分类
+  1. MonsterExcelConfigData        —— Grasscutter 认的 monsterId（spawn 唯一有效 id），Dimbreath/animegamedata2 7.3.0
+  2. MonsterDescribeExcelConfigData + TextMapCHS —— 官方中文名（含「地方传奇」「历经百战」、7.x 新 boss）
+  3. yatta 图鉴 /api/v2/chs/monster —— 变体细分名 + 环境生物 + 族群分类
 
-名字解析顺序（按 monsterId）：yatta[id] → desc 名(describeId) → yatta[describeId] → desc 名(id) → yatta[describeId//100]
+名字解析顺序（按 monsterId）：
+  带「地方传奇/历经百战」前缀的 desc 名 → yatta[id/did] → desc 名 → yatta[describeId//100]
 用法：GI_CACHE=/tmp python3 scripts/gi/gen_monsters.py
-缓存文件：gmon.json / gdesc.json / gi_tm_medium.json / gi_yatta_mon.json
+缓存文件：gmon73.json / gdesc73.json / gi_tm_chs73.json / gi_yatta_mon.json
 """
 import json, os, urllib.request
 
 CACHE = os.environ.get('GI_CACHE', '/tmp')
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'games', 'gi', 'data', 'monsters.json')
 
-GL = 'https://gitlab.com/api/v4/projects/53216109/repository/files/'
+GL = 'https://gitlab.com/api/v4/projects/83871005/repository/files/'   # Dimbreath/animegamedata2, main = 7.3.0
 FILES = {
-    'gmon.json': GL + 'ExcelBinOutput%2FMonsterExcelConfigData.json/raw?ref=master',
-    'gdesc.json': GL + 'ExcelBinOutput%2FMonsterDescribeExcelConfigData.json/raw?ref=master',
-    'gi_tm_medium.json': GL + 'TextMap%2FTextMap_MediumCHS.json/raw?ref=master',
+    'gmon73.json': GL + 'ExcelBinOutput%2FMonsterExcelConfigData.json/raw?ref=main',
+    'gdesc73.json': GL + 'ExcelBinOutput%2FMonsterDescribeExcelConfigData.json/raw?ref=main',
+    'gi_tm_chs73.json': GL + 'TextMap%2FTextMapCHS.json/raw?ref=main',
     'gi_yatta_mon.json': 'https://gi.yatta.moe/api/v2/chs/monster',
 }
 
@@ -34,9 +35,9 @@ def load(name):
     return data
 
 
-mon = load('gmon.json')
-desc = load('gdesc.json')
-tm = load('gi_tm_medium.json')
+mon = load('gmon73.json')
+desc = load('gdesc73.json')
+tm = load('gi_tm_chs73.json')
 yatta = load('gi_yatta_mon.json')
 
 DESC = {d['id']: d for d in desc}
