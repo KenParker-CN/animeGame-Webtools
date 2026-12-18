@@ -1,67 +1,50 @@
 #!/usr/bin/env python3
 """原神怪物（/spawn）列表 -> src/games/gi/data/monsters.json
-数据：Dimbreath AnimeGameData  MonsterExcelConfigData / MonsterDescribeExcelConfigData + TextMap_MediumCHS
+数据源：yatta 图鉴 https://gi.yatta.moe/api/v2/chs/monster
+（旧方案 MonsterDescribeExcelConfigData + TextMap 只覆盖到 6.0，6.x 新怪与环境生物全部缺失，已弃用）
 用法：GI_CACHE=/tmp python3 scripts/gi/gen_monsters.py
 """
-import json, os
+import json, os, urllib.request
 
 CACHE = os.environ.get('GI_CACHE', '/tmp')
+URL = 'https://gi.yatta.moe/api/v2/chs/monster'
+SRC = os.path.join(CACHE, 'gi_yatta_mon.json')
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'games', 'gi', 'data', 'monsters.json')
 
-mon = json.load(open(os.path.join(CACHE, 'gmon.json'), encoding='utf-8'))
-desc = json.load(open(os.path.join(CACHE, 'gdesc.json'), encoding='utf-8'))
-tm = json.load(open(os.path.join(CACHE, 'gi_tm_medium.json'), encoding='utf-8'))
 
-DESC = {d['id']: d for d in desc}
-TYPE_ZH = {
-    'MONSTER_BOSS': '首领',
-    'MONSTER_ORDINARY': '普通',
-}
-TYPE_ORDER = ['MONSTER_BOSS', 'MONSTER_ORDINARY']
+def load():
+    if os.path.exists(SRC) and os.path.getsize(SRC) > 1000:
+        return json.load(open(SRC, encoding='utf-8'))
+    req = urllib.request.Request(URL, headers={'User-Agent': 'Mozilla/5.0'})
+    data = json.load(urllib.request.urlopen(req, timeout=60))
+    json.dump(data, open(SRC, 'w', encoding='utf-8'), ensure_ascii=False)
+    return data
 
-def resolve(did):
-    """describeId 两种写法：直接是 desc.id（101/10101），或 6 位以上编码的 //100 结果"""
-    if not did:
-        return None
-    if did in DESC:
-        return did
-    if did // 100 in DESC:
-        return did // 100
-    return None
 
+d = load()['data']
+items = d['items']
+TYPE_ZH = d['types']
+
+ORDER = ['BOSS', 'HILICHURL', 'ABYSS', 'FATUI', 'AUTOMATRON', 'BEAST',
+         'ELEMENTAL', 'HUMAN', 'AVIARY', 'ANIMAL', 'FISH', 'CRITTER']
+ORDER = [t for t in ORDER if t in TYPE_ZH] + [t for t in TYPE_ZH if t not in ORDER]
+
+# 同名同族群的多个 id 合成一组（多地区/多形态），组名用最短 id
 groups = {}
-for m in mon:
-    rid = resolve(m.get('describeId'))
-    d = DESC.get(rid) if rid else None
-    if not d:
-        continue
-    name = tm.get(str(d.get('nameTextMapHash')))
-    if not name:
-        continue
-    g = groups.setdefault(d['id'], {
-        'did': d['id'], 'name': name, 'icon': d.get('icon') or '',
-        'types': set(), 'ids': []
-    })
-    t = m.get('type')
-    if t in TYPE_ZH:
-        g['types'].add(t)
-    g['ids'].append(m['id'])
+for k, v in items.items():
+    g = groups.setdefault((v['name'], v['type']), {'name': v['name'], 'type': v['type'], 'icon': v['icon'], 'ids': []})
+    g['ids'].append(int(k))
 
 rows = []
 for g in groups.values():
-    ts = [t for t in TYPE_ORDER if t in g['types']] or ['MONSTER_ORDINARY']
-    if len(g['ids']) == 0:
-        continue
-    rows.append([g['did'], g['name'], g['icon'], ts[0], sorted(g['ids'])])
+    ids = sorted(g['ids'])
+    rows.append([ids[0], g['name'], g['icon'], g['type'], ids])
 
-rows.sort(key=lambda r: (TYPE_ORDER.index(r[3]), r[0]))
-out = {
-    'types': TYPE_ORDER,
-    'typeZh': TYPE_ZH,
-    'rows': rows,
-}
+rows.sort(key=lambda r: (ORDER.index(r[3]), r[1], r[0]))
+out = {'types': ORDER, 'typeZh': TYPE_ZH, 'rows': rows}
 json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
 from collections import Counter
 print('种类', len(rows), '变体', sum(len(r[4]) for r in rows), 'bytes', os.path.getsize(OUT))
-print(Counter(r[3] for r in rows))
-print(rows[:3])
+print({TYPE_ZH[k]: v for k, v in Counter(r[3] for r in rows).items()})
+print([r[:2] for r in rows[:3]], [r[:2] for r in rows[-3:]])
