@@ -10,6 +10,7 @@ const UtilPanel = defineAsyncComponent(() => import('./components/UtilPanel.vue'
 const MonsterPanel = defineAsyncComponent(() => import('./components/MonsterPanel.vue'))
 const MissionPanel = defineAsyncComponent(() => import('./components/MissionPanel.vue'))
 const WarsPanel = defineAsyncComponent(() => import('./components/WarsPanel.vue'))
+const TeleportPanel = defineAsyncComponent(() => import('./components/TeleportPanel.vue'))
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -28,6 +29,7 @@ const tab = ref('get')
       <MonsterPanel v-else-if="tab === 'mon'" />
       <MissionPanel v-else-if="tab === 'mission'" />
       <WarsPanel v-else-if="tab === 'war'" />
+      <TeleportPanel v-else-if="tab === 'tp'" />
     </div>
 
     <footer class="mt-3 flex shrink-0 flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed"
