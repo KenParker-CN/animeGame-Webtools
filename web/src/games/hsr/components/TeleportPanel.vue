@@ -34,15 +34,29 @@ const rows = computed(() => {
 })
 
 const floors = computed(() => (picked.value ? picked.value[4] || [] : []))
+const entryList = computed(() => (picked.value ? (data.entries[String(picked.value[0])] || []) : []))
+const mode = ref('plane')        // plane | entry
+const entryId = ref(0)
+const nearN = ref(5)
+
 const cmd = computed(() => {
   if (!picked.value) return ''
+  if (mode.value === 'entry' && entryId.value) return `/scene entry ${entryId.value}`
   const useFloor = floors.value.length > 1 && floor.value && floor.value !== picked.value[3]
   return `/scene ${picked.value[0]}` + (useFloor ? ' ' + floor.value : '')
 })
+const curCmd = '/scene cur'
+const nearCmd = computed(() => `/scene near ${Math.max(1, parseInt(nearN.value, 10) || 1)}`)
+
+function pickEntry(id) { mode.value = 'entry'; entryId.value = id }
+function pickFloor(f) { mode.value = 'plane'; floor.value = f }
 
 function pick(r) {
   picked.value = r
   floor.value = r[3] || (r[4] && r[4][0]) || 0
+  mode.value = 'plane'
+  const es = data.entries[String(r[0])] || []
+  entryId.value = es[0] || 0
   scrollToDetail()
 }
 
@@ -115,12 +129,22 @@ function scrollToDetail() {
             </div>
           </div>
 
+          <div v-if="entryList.length" class="mt-3 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
+            <span>{{ t('入口点 entry') }}（{{ entryList.length }} 个）</span>
+            <button class="text-[11px]" :style="{ color: mode === 'plane' ? 'var(--acc)' : 'var(--dim)' }"
+                    @click="mode = 'plane'">{{ t('用场景 ID') }}</button>
+          </div>
+          <div v-if="entryList.length" class="mt-1 flex max-h-[9.5rem] flex-wrap gap-1.5 overflow-y-auto pr-0.5">
+            <button v-for="e in entryList" :key="e" class="chip !py-0.5 font-mono !text-[11px]"
+                    :class="{ on: mode === 'entry' && entryId === e }" @click="pickEntry(e)">{{ e }}</button>
+          </div>
+
           <div v-if="floors.length > 1" class="mt-3 text-[11px]" :style="{ color: 'var(--dim)' }">
             {{ t('楼层') }}（{{ floors.length }} 层，默认 {{ picked[3] }}）
           </div>
           <div v-if="floors.length > 1" class="mt-1 flex flex-wrap gap-1.5">
             <button v-for="f in floors" :key="f" class="chip !py-0.5 font-mono !text-[11px]"
-                    :class="{ on: floor === f }" @click="floor = f">{{ f }}<span v-if="f === picked[3]" class="ml-0.5 text-[9px]">{{ t('起点') }}</span></button>
+                    :class="{ on: mode === 'plane' && floor === f }" @click="pickFloor(f)">{{ f }}<span v-if="f === picked[3]" class="ml-0.5 text-[9px]">{{ t('起点') }}</span></button>
           </div>
 
           <div class="mt-3 rounded-[10px] border px-3 py-2 font-mono text-[13px] break-all"
@@ -132,9 +156,39 @@ function scrollToDetail() {
           </button>
 
           <p class="mt-2 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-            {{ t('传送后会落在场景的起点锚点；想精确落点用坐标传送。') }}
+            {{ mode === 'entry'
+              ? t('按入口点落点，位置由该入口的锚点决定（比场景 ID 更准）。')
+              : t('传送后会落在场景的起点锚点；想精确落点用坐标传送。') }}
           </p>
         </template>
+      </section>
+
+      <section class="card">
+        <h2 class="card-h">{{ t('随手指令') }}</h2>
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center gap-2">
+            <code class="min-w-0 flex-1 rounded-[9px] border px-2.5 py-1.5 font-mono text-[12.5px]"
+                  :style="{ borderColor: 'var(--line)', background: 'var(--input)' }">{{ curCmd }}</code>
+            <button class="btn-soft !px-2.5 !py-1.5 text-[12px]"
+                    :style="done === 'cur' ? { borderColor: 'var(--ok)', color: 'var(--ok)' } : {}"
+                    @click="copy(curCmd, 'cur')">{{ done === 'cur' ? t('已复制 ✓') : t('复制') }}</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex flex-1 items-center gap-1.5 rounded-[9px] border px-2.5 py-1.5"
+                 :style="{ borderColor: 'var(--line)', background: 'var(--input)' }">
+              <span class="font-mono text-[12.5px]">/scene near</span>
+              <input v-model="nearN" inputmode="numeric"
+                     class="w-[46px] bg-transparent text-center font-mono text-[12.5px] outline-none"
+                     :style="{ color: 'var(--txt)' }" />
+            </div>
+            <button class="btn-soft !px-2.5 !py-1.5 text-[12px]"
+                    :style="done === 'near' ? { borderColor: 'var(--ok)', color: 'var(--ok)' } : {}"
+                    @click="copy(nearCmd, 'near')">{{ done === 'near' ? t('已复制 ✓') : t('复制') }}</button>
+          </div>
+        </div>
+        <p class="mt-2 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
+          {{ t('/scene cur 回当前场景信息；/scene near N 列出附近最近的 N 个实体。') }}
+        </p>
       </section>
 
       <section class="card">
@@ -142,6 +196,9 @@ function scrollToDetail() {
         <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
           <p>/scene &lt;PlaneID&gt; — {{ t('传送到该场景起点') }}</p>
           <p>/scene &lt;PlaneID&gt; &lt;FloorID&gt; — {{ t('指定楼层') }}</p>
+          <p>/scene entry &lt;EntryID&gt; — {{ t('按入口点落点（精确到锚点）') }}</p>
+          <p>/scene cur — {{ t('查看当前场景') }}</p>
+          <p>/scene near &lt;N&gt; — {{ t('附近 N 个实体') }}</p>
           <p>/sc {{ t('是 /scene 的简写') }}</p>
           <p>/tp &lt;x&gt; &lt;y&gt; &lt;z&gt; — {{ t('按坐标传送（整数）') }}</p>
           <p class="font-sans">{{ t('场景 ID 取自 MazePlane 表；同名的活动副本会以 ID 区分。') }}</p>

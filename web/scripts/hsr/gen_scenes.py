@@ -11,6 +11,7 @@ TM = os.path.join(CACHE, 'sr_tm.json')
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'games', 'hsr', 'data', 'scenes.json')
 
 mp = json.load(open(PLANE, encoding='utf-8'))
+ent = json.load(open(os.path.join(CACHE, 'srx_MapEntrance.json'), encoding='utf-8'))
 tm = json.load(open(TM, encoding='utf-8'))
 
 ORDER = ['Town', 'Train', 'Raid', 'Maze', 'Rogue']
@@ -27,7 +28,15 @@ for p in mp:
     rows.append([p['PlaneID'], name, t, p.get('StartFloorID'), floors])
 
 rows.sort(key=lambda r: (ORDER.index(r[2]), r[0]))
-out = {'types': ORDER, 'rows': rows}
+
+# 入口点：MapEntrance -> planeId: [entryId...]（/scene entry <id> 精确落锚点）
+entries = {}
+for e in ent:
+    entries.setdefault(str(e['PlaneID']), []).append(e['ID'])
+for k in entries:
+    entries[k].sort()
+
+out = {'types': ORDER, 'rows': rows, 'entries': entries}
 json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('场景', len(rows), 'bytes', os.path.getsize(OUT))
 from collections import Counter
