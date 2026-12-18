@@ -129,7 +129,7 @@ for g in groups.values():
     ids = sorted(g['ids'])
     rows.append([ids[0], g['name'], g['icon'], g['tk'], ids])
 
-rows.sort(key=lambda r: (ORDER.index(r[3]), r[1], r[0]))
+rows.sort(key=lambda r: (ORDER.index(r[3]), r[0]))
 out = {'types': ORDER, 'typeZh': YTYPE_ZH, 'rows': rows}
 json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
