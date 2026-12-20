@@ -70,12 +70,11 @@ watch(picked, () => { storyOpen.value = false })
 /* 遗器可以只有 1–4 条副词条，默认 4 条 */
 const subCount = ref(4)
 const DEFAULT_SUBS = [8, 9, 5, 7]
-/* 档位快捷值：游戏默认最高档 2、3 为 5★ 遗器上限外的常见满档、18、44、int32 顶 */
+/* 档位快捷值：游戏默认最高档 2、18、44、int32 顶 */
 const STEP_PRESETS = [
   { label: '0', v: 0 },
   { label: '1', v: 1 },
   { label: '2', v: 2 },
-  { label: '3', v: 3 },
   { label: '18', v: 18 },
   { label: '44', v: 44 },
   { label: '离谱', v: 2147483647 }
