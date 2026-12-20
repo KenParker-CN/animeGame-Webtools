@@ -69,6 +69,8 @@ const storyOpen = ref(false)
 watch(picked, () => { storyOpen.value = false })
 /* 遗器可以只有 1–4 条副词条，默认 4 条 */
 const subCount = ref(4)
+/* lv15 遗器可加 -maxsteps：服务端把每条副词条档位推到当前星级上限 */
+const maxSteps = ref(true)
 const DEFAULT_SUBS = [8, 9, 5, 7]
 /* 档位快捷值：游戏默认最高档 2、18、44、int32 顶 */
 const STEP_PRESETS = [
@@ -256,6 +258,7 @@ const cmd = computed(() => {
     parts.push(s.step != null && !lvLocked.value ? `${s.id}:${cnt}:${s.step}` : `${s.id}:${cnt}`)
   })
   parts.push('lv' + lv.value)
+  if (Number(lv.value) >= 15 && maxSteps.value) parts.push('-maxsteps')
   return parts.join(' ')
 })
 
@@ -405,6 +408,12 @@ function bump(i, d) {
           <div v-if="lvLocked" class="mt-1 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
             {{ t('等级 ≥ 3 时不能带档位（服务端会报错），下面档位已置灰，指令只出两段式 词条:条数') }}
           </div>
+          <label v-if="Number(lv) >= 15" class="mt-1.5 flex cursor-pointer items-start gap-1.5 text-[11.5px] leading-snug">
+            <input v-model="maxSteps" type="checkbox" class="mt-0.5" />
+            <span>
+              <b class="font-mono">-maxsteps</b> {{ t('：副词条按满档塞满，指令变成 lv15 -maxsteps') }}
+            </span>
+          </label>
 
           <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('主词条（s 参数）') }}</div>
           <div v-if="isFixed" class="rounded-[10px] px-3 py-2 text-[13px]" :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
@@ -513,6 +522,7 @@ function bump(i, d) {
           <div>· {{ t('不写档位就是 id:条数 两段式，档位交给服务端随机；要写档位时 lv 必须小于 3') }}</div>
           <div>· {{ t('副词条 ID：1生命 2攻击 3防御 4生命% 5攻击% 6防御% 7速度 8暴击率 9暴击伤害 10效果命中 11效果抵抗 12击破特攻') }}</div>
           <div>· {{ t('头和手主词条固定（生命值 / 攻击力），不写 s；单条最多 6，一件合计最多 24') }}</div>
+          <div>· <code class="font-mono">/give 61231 8:1 9:6 5:1 7:1 lv15 -maxsteps</code> — {{ t('lv15 时追加 -maxsteps，服务端按满档塞副词条') }}</div>
           <div>· {{ t('旁边的数值是 lv15 满级值；带 * 表示超出正常 1–2 档的外推值') }}</div>
           <div>· <b>{{ t('档位上限 2147483647') }}</b>{{ t('：再多就溢出成负数，服务端会把档位写成 0，只剩基础值（暴伤 5.184% × 6 = 31.1%）') }}</div>
           <div>· {{ t('0 档 = 只有基础值，也是游戏里最低那格；重登被重置后同样是 0 档（44、255、65536 都能保留）') }}</div>
