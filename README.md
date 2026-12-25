@@ -11,6 +11,8 @@
 | `index.html` | 崩坏：星穹铁道 | LunarCore（Yuuki） |
 | `gi.html` | 原神 | Grasscutter · development（Yuuki） |
 
+线上站点：[hoyokit.vercel.app](https://hoyokit.vercel.app)（崩铁在 `/`，原神在 `/gi`）。
+
 两侧共用一套组件与视觉规范，数据表、图标、文案都在本地打包，按需分块加载，首屏不拖大文件。构建产物是纯静态资源，可以丢到 Vercel、GitHub Pages 或任意静态托管，也能打成单文件 HTML 离线双击打开。
 
 ## 技术栈

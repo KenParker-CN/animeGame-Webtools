@@ -50,6 +50,13 @@ const LINK = 'underline decoration-dotted'
       </div>
 
       <div class="mt-1.5 flex items-center gap-2 rounded-[10px] px-2.5 py-2 text-[12px]" :style="{ background: 'var(--panel2)' }">
+        <span :style="{ color: 'var(--dim)' }">{{ t('在线站点') }}</span>
+        <a class="ml-auto truncate text-[12px]" :class="LINK"
+           href="https://hoyokit.vercel.app" target="_blank" rel="noopener"
+           :style="{ color: 'var(--acc2)' }">hoyokit.vercel.app</a>
+      </div>
+
+      <div class="mt-1.5 flex items-center gap-2 rounded-[10px] px-2.5 py-2 text-[12px]" :style="{ background: 'var(--panel2)' }">
         <span :style="{ color: 'var(--dim)' }">{{ t('本项目仓库') }}</span>
         <a class="ml-auto truncate text-[12px]" :class="LINK"
            href="https://github.com/KenParker-CN/animeGame-Webtools" target="_blank" rel="noopener"
