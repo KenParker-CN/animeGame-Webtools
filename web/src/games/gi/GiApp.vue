@@ -33,7 +33,7 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
          :style="{ background: 'var(--header)', borderColor: 'var(--line)' }">
       <header class="mx-auto flex max-w-[1240px] items-center gap-2 px-3 pt-2.5 pb-2 sm:px-5">
         <h1 class="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[.5px] sm:text-[17px]">
-          Grasscutter <span :style="{ color: 'var(--acc)' }">GM 指令生成器</span>
+          HoYo <span :style="{ color: 'var(--acc)' }">Kit</span>
         </h1>
         <button class="btn-soft flex-none" :title="dark ? '夜间' : '白夜'" @click="toggle">
           <span class="text-[12px]">{{ dark ? '🌙' : '☀' }}</span>

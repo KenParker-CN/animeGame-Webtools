@@ -79,7 +79,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
     <header class="flex items-center gap-2 px-3 pt-2.5 pb-2 sm:gap-2.5 sm:px-4 sm:pt-3 sm:pb-2">
       <div class="min-w-0 flex-1">
         <h1 class="m-0 truncate text-[14px] font-semibold tracking-[.5px] sm:text-[17px]">
-          LunarCore <span :style="{ color: 'var(--acc)' }">{{ t('GM 指令生成器') }}</span>
+          HoYo <span :style="{ color: 'var(--acc)' }">Kit</span>
         </h1>
       </div>
 
