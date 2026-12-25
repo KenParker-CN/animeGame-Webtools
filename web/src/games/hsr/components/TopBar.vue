@@ -4,6 +4,8 @@ import { useI18n } from '../composables/useI18n'
 import { useTheme } from '../../../core/useTheme'
 import { SINGLE, OTHER } from '../../../core/useBuild'
 import AboutModal from './AboutModal.vue'
+import Icon from '../../../core/components/Icon.vue'
+import genshinApp from '../../../assets/genshin-app.jpg'
 import { tmCount, fetchTextMap } from '../composables/useTextMap'
 
 const { t, lang, LANGS, current, setLang } = useI18n()
@@ -56,14 +58,14 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
       </div>
 
       <button class="btn-soft inline-flex flex-none items-center gap-1.5" @click="about = true">
-        <span class="text-[12px]">ⓘ</span>
+        <Icon name="info" :size="15" />
         <span class="hidden text-[12px] sm:inline">{{ t('关于') }}</span>
       </button>
 
       <!-- 语言 -->
       <div ref="root" class="relative flex-none">
         <button class="btn-soft inline-flex items-center gap-1.5 font-semibold" @click.stop="menu = !menu">
-          <span class="text-[12px]">🌐</span><span class="text-[11px] sm:text-[13px]">{{ current.short }}</span>
+          <Icon name="globe" :size="15" /><span class="text-[11px] sm:text-[13px]">{{ current.short }}</span>
         </button>
         <div v-if="menu"
              class="absolute right-0 top-[calc(100%+8px)] z-50 flex min-w-[150px] flex-col gap-0.5 rounded-[14px] border p-1.5 shadow-xl"
@@ -79,12 +81,12 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
 
       <a v-if="!SINGLE" class="btn-soft inline-flex flex-none items-center gap-1 no-underline"
          :href="OTHER.gi" :title="t('切换到原神版')">
-        <span class="text-[12px]">🌏</span>
+        <img :src="genshinApp" alt="原神" class="h-[17px] w-[17px] rounded-[5px] object-cover" />
         <span class="hidden text-[11px] sm:inline">{{ t('原神') }}</span>
       </a>
 
       <button class="btn-soft flex-none" :title="t(dark ? '夜间' : '白夜')" @click="toggle">
-        <span class="text-[12px]">{{ dark ? '🌙' : '☀' }}</span>
+        <Icon :name="dark ? 'moon' : 'sun'" :size="15" />
         <span class="ml-1 hidden sm:inline">{{ t(dark ? '夜间' : '白夜') }}</span>
       </button>
     </header>
