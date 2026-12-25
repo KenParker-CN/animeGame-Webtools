@@ -2,6 +2,7 @@
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../../../core/useCopy'
+import Icon from '../../../core/components/Icon.vue'
 import { TMETA, tmCount, tmProgress, fetchTextMap, clearTextMap, TM_PACKS } from '../composables/useTextMap'
 
 const emit = defineEmits(['close'])
@@ -38,7 +39,7 @@ const LINK = 'underline decoration-dotted'
       <div class="mb-2.5 flex items-center gap-2">
         <h3 class="m-0 text-[15px] font-semibold">{{ t('关于 / 联系方式') }}</h3>
         <button class="ml-auto rounded-md px-2 py-0.5 text-[13px]" :style="{ color: 'var(--dim)' }"
-                @click="emit('close')">✕</button>
+                @click="emit('close')"><Icon name="close" :size="14" class="mx-auto" /></button>
       </div>
 
       <div class="mb-2 rounded-[10px] px-2.5 py-2 text-[12px]" :style="{ background: 'var(--panel2)' }">
@@ -86,11 +87,13 @@ const LINK = 'underline decoration-dotted'
         </div>
 
         <div class="mt-1.5 flex items-center gap-1.5">
-          <button class="btn-soft !h-6 !px-2 text-[11px]" :style="busy ? { opacity: .7 } : {}" @click="startFetch">
-            📥 {{ busy ? pct + '%' : `${t('拉取')}${curLang}${t('名称表')}` }}
+          <button class="btn-soft inline-flex flex-none items-center gap-1 whitespace-nowrap !h-6 !px-2 text-[11px]"
+                  :style="busy ? { opacity: .7 } : {}" @click="startFetch">
+            <Icon name="download" :size="13" />
+            <span>{{ busy ? pct + '%' : `${t('拉取')}${curLang}${t('名称表')}` }}</span>
           </button>
           <button v-if="hasTM" class="chip !h-6 !px-2" @click="clearTextMap">{{ t('用内置中文名') }}</button>
-          <span class="ml-auto text-[10px]" :style="{ color: 'var(--dim)' }">
+          <span class="ml-auto whitespace-nowrap text-[10px]" :style="{ color: 'var(--dim)' }">
             {{ t('约') }} {{ packMB }} MB · {{ t('只缓存用到的名称') }}
           </span>
         </div>

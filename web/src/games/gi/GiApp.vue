@@ -9,6 +9,8 @@ import GiWeaponPanel from './components/GiWeaponPanel.vue'
 import GiCharPanel from './components/GiCharPanel.vue'
 import GiRelicPanel from './components/GiRelicPanel.vue'
 import GiMonsterPanel from './components/GiMonsterPanel.vue'
+import Icon from '../../core/components/Icon.vue'
+import starrailApp from '../../assets/starrail-app.jpg'
 
 const { dark, toggle } = useTheme()
 
@@ -36,10 +38,10 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
           HoYo <span :style="{ color: 'var(--acc)' }">Kit</span>
         </h1>
         <button class="btn-soft flex-none" :title="dark ? '夜间' : '白夜'" @click="toggle">
-          <span class="text-[12px]">{{ dark ? '🌙' : '☀' }}</span>
+          <Icon :name="dark ? 'moon' : 'sun'" :size="15" />
         </button>
         <a v-if="!SINGLE" class="btn-soft inline-flex flex-none items-center gap-1 no-underline" :href="OTHER.hsr">
-          <span class="text-[12px]">🚄</span>
+          <img :src="starrailApp" alt="崩铁" class="h-[17px] w-[17px] rounded-[5px] object-cover" />
           <span class="hidden text-[11px] sm:inline">崩铁版</span>
         </a>
       </header>
