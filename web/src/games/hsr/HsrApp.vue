@@ -41,7 +41,7 @@ const tab = ref('get')
           {{ done === 'foot' ? t('已复制') : t('复制群号') }}
         </button>
       </div>
-      <div>© 2026 <b>LunarCore GM {{ t('指令生成器') }}</b> · Made by <b>豆包</b> × <b>Ken</b></div>
+      <div>© 2026 <b>HoYo Kit</b> · Made by <b>豆包</b> × <b>Ken</b></div>
       <div class="max-w-[620px]">
         {{ t('指令集') }} <b>LunarCore</b> · <b>Yuuki</b> ·
         {{ t('数据') }} <b>Dimbreath</b> / <b>StarRailRes</b> ·

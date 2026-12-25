@@ -2,13 +2,26 @@
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../../../core/useCopy'
-import { TMETA, tmCount, clearTextMap } from '../composables/useTextMap'
+import { TMETA, tmCount, tmProgress, fetchTextMap, clearTextMap, TM_PACKS } from '../composables/useTextMap'
 
 const emit = defineEmits(['close'])
-const { t } = useI18n()
+const { t, lang, LANGS } = useI18n()
 const { copy, done } = useCopy()
 
 const hasTM = computed(() => tmCount.value > 0)
+const busy = computed(() => tmProgress.value.busy)
+const pct = computed(() => {
+  const p = tmProgress.value
+  if (!p.busy || !p.total) return 0
+  return Math.min(100, Math.round((p.got / p.total) * 100))
+})
+const curLang = computed(() => LANGS.find(l => l.code === lang.value)?.label || lang.value)
+const packMB = computed(() => Math.round((TM_PACKS[lang.value]?.size || 0) / 1048576))
+
+function startFetch() {
+  if (busy.value) return
+  fetchTextMap(lang.value)
+}
 
 function onKey(e) { if (e.key === 'Escape') emit('close') }
 onMounted(() => document.addEventListener('keydown', onKey))
@@ -63,13 +76,28 @@ const LINK = 'underline decoration-dotted'
            :style="{ color: 'var(--acc2)' }">KenParker-CN/animeGame-Webtools</a>
       </div>
 
-      <div class="mt-1.5 flex items-center gap-2 rounded-[10px] px-2.5 py-2 text-[12px]" :style="{ background: 'var(--panel2)' }">
-        <span :style="{ color: 'var(--dim)' }">{{ t('名称映射（TextMap）') }}</span>
-        <span class="ml-auto truncate text-[11px]"
-              :style="{ color: hasTM ? 'var(--ok)' : 'var(--dim)' }">
-          {{ hasTM ? `${TMETA.file || 'TextMap'} · ${tmCount} ${t('条')}` : t('未导入（用内置中文名）') }}
-        </span>
-        <button v-if="hasTM" class="chip !h-6 !px-2" @click="clearTextMap">{{ t('清除') }}</button>
+      <div class="mt-1.5 rounded-[10px] px-2.5 py-2 text-[12px]" :style="{ background: 'var(--panel2)' }">
+        <div class="flex items-center gap-2">
+          <span :style="{ color: 'var(--dim)' }">{{ t('名称映射（TextMap）') }}</span>
+          <span class="ml-auto truncate text-[11px]"
+                :style="{ color: hasTM ? 'var(--ok)' : 'var(--dim)' }">
+            {{ hasTM ? `${TMETA.file || 'TextMap'} · ${tmCount} ${t('条')}` : t('未导入（用内置中文名）') }}
+          </span>
+        </div>
+
+        <div class="mt-1.5 flex items-center gap-1.5">
+          <button class="btn-soft !h-6 !px-2 text-[11px]" :style="busy ? { opacity: .7 } : {}" @click="startFetch">
+            📥 {{ busy ? pct + '%' : `${t('拉取')}${curLang}${t('名称表')}` }}
+          </button>
+          <button v-if="hasTM" class="chip !h-6 !px-2" @click="clearTextMap">{{ t('用内置中文名') }}</button>
+          <span class="ml-auto text-[10px]" :style="{ color: 'var(--dim)' }">
+            {{ t('约') }} {{ packMB }} MB · {{ t('只缓存用到的名称') }}
+          </span>
+        </div>
+
+        <div v-if="busy" class="mt-1.5 h-0.5 w-full overflow-hidden rounded-full" :style="{ background: 'var(--badge)' }">
+          <div class="h-full transition-all" :style="{ width: pct + '%', background: 'var(--ok)' }"></div>
+        </div>
       </div>
 
       <div class="mt-3 rounded-[10px] px-2.5 py-2 text-[11.5px] leading-relaxed" :style="{ background: 'var(--panel2)', color: 'var(--dim)' }">
@@ -88,7 +116,7 @@ const LINK = 'underline decoration-dotted'
       </div>
 
       <p class="mt-3 text-center text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-        © 2026 <b>LunarCore GM {{ t('指令生成器') }}</b><br />
+        © 2026 <b>HoYo Kit</b><br />
         Made by <b>豆包</b> × <b>Ken</b>
       </p>
     </div>
