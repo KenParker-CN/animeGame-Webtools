@@ -148,7 +148,13 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
                           :tint="'#fff'" :bg="elemColor(c[3])" round />
                 <span v-else class="text-[9px]" :style="{ color: elemColor(c[3]) }">{{ c[3] || '—' }}</span>
               </span>
-              <span class="w-[4.5em] flex-none whitespace-nowrap">{{ c[4] || '—' }}</span>
+              <span class="inline-flex w-[18px] flex-none items-center justify-center" :title="c[4] || '无武器类型'">
+                <GameIcon v-if="weaponTypeIcon(c[4]).length" :cands="weaponTypeIcon(c[4])" :size="17"
+                          :contain="c[4] !== '特殊'" :round="c[4] !== '特殊'"
+                          :bg="c[4] === '特殊' ? 'transparent' : 'rgba(72,79,104,.92)'"
+                          :imgStyle="{ transform: c[4] === '特殊' ? 'none' : 'scale(.9)' }" />
+                <span v-else class="text-[9px]" :style="{ color: 'var(--dim)' }">{{ c[4] || '—' }}</span>
+              </span>
               <span class="inline-flex w-[18px] flex-none items-center justify-center">
                 <GameIcon v-if="c[6]" :cands="regionIcon(c[6])" :size="16" round
                           bg="rgba(58,63,85,.92)" imgClass="!object-contain" />
