@@ -73,3 +73,8 @@ body {
   }
   .btn-soft:hover { border-color: var(--acc); }
 }
+
+/* 效果文本里的数值强调（光锥叠影 / 武器精炼） */
+.num { color: var(--acc); font-weight: 600; }
+.effect-text { line-height: 1.65; }
+.effect-text .num { font-variant-numeric: tabular-nums; }

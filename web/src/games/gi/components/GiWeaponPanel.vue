@@ -3,9 +3,20 @@ import { ref, nextTick, computed, inject } from 'vue'
 import data from '../data/weapons.json'
 import GameIcon from '../../../core/components/GameIcon.vue'
 import { weaponIcon } from '../composables/useGiIcon'
+import { renderParamText } from '../../../core/useRichText'
 import { useCopy } from '../../../core/useCopy'
 
 const { copy, done } = useCopy()
+
+/* 武器被动（精炼 1-5）：按需加载 */
+const effs = ref({})
+import('../data/weapon_effects.json').then(m => { effs.value = m.default }).catch(() => {})
+const eff = computed(() => (picked.value ? effs.value[String(picked.value[0])] : null))
+const effHtml = computed(() => {
+  const e = eff.value
+  if (!e) return ''
+  return renderParamText((e.p && e.p[String(refNum.value)]) || '', [])
+})
 
 const rightCol = ref(null)
 /* 手机单列：选完实体把视线带到右侧详情（与崩铁侧一致） */
@@ -161,6 +172,15 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
                         @click="ref5 = n">R{{ n }}</button>
               </div>
             </div>
+          </div>
+
+          <div v-if="eff && effHtml" class="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12px]"
+               :style="{ background: 'var(--panel2)' }">
+            <div class="mb-1 flex items-center gap-2">
+              <b :style="{ color: 'var(--acc2)' }">{{ eff.n }}</b>
+              <span class="ml-auto text-[10px]" :style="{ color: 'var(--dim)' }">精炼 R{{ refNum }}</span>
+            </div>
+            <div class="effect-text" :style="{ color: 'var(--txt)' }" v-html="effHtml"></div>
           </div>
 
           <div v-if="picked[8]" class="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"

@@ -7,6 +7,7 @@ import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../../../core/useCopy'
 import { tm } from '../composables/useTextMap'
 import { itemIcons } from '../composables/useIcon'
+import { renderParamText } from '../../../core/useRichText'
 import { pendingItem } from '../composables/useNav'
 import ItemCard from './ItemCard.vue'
 import GameIcon from '../../../core/components/GameIcon.vue'
@@ -25,6 +26,19 @@ const rightCol = ref(null)
 const qty = ref(1)
 const lv = ref(80)
 const r = ref(1)
+/* 光锥技能：按需加载，选中光锥时按叠影档位渲染 */
+const lcEffects = ref({})
+onMounted(async () => {
+  if (LC !== 0) return
+  try { lcEffects.value = (await import('../data/lightcone_effects.json')).default } catch (e) { lcEffects.value = {} }
+})
+const lcEff = computed(() => (item.value && item.value[2] === 0 ? lcEffects.value[String(item.value[0])] : null))
+const lcEffHtml = computed(() => {
+  const e = lcEff.value
+  if (!e) return ''
+  const n = String(Math.min(5, Math.max(1, Number(r.value) || 1)))
+  return renderParamText(e.d, (e.p && (e.p[n] || e.p['1'])) || [])
+})
 
 const counts = computed(() => {
   const c = {}
@@ -156,6 +170,17 @@ const cmd = computed(() => {
               </div>
               <div v-if="isLC && aliasText('lc', item[0])" class="mt-1 text-[11px]" :style="{ color: 'var(--dim)' }">
                 {{ t('又名') }}：<span :title="aliasText('lc', item[0])">{{ aliasShort('lc', item[0]) }}</span>
+              </div>
+
+              <div v-if="lcEff && lcEffHtml" class="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12px]"
+                   :style="{ background: 'var(--panel2)' }">
+                <div class="mb-1 flex items-center gap-2">
+                  <b :style="{ color: 'var(--acc2)' }">{{ lcEff.n }}</b>
+                  <span class="ml-auto text-[10px]" :style="{ color: 'var(--dim)' }">
+                    {{ t('叠影') }} r{{ Math.min(5, Math.max(1, Number(r) || 1)) }}
+                  </span>
+                </div>
+                <div class="effect-text" :style="{ color: 'var(--txt)' }" v-html="lcEffHtml"></div>
               </div>
 
               <div v-if="itemdesc[String(item[0])]" class="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"
