@@ -2,6 +2,8 @@ import ICO from '../data/itemicons.json'
 
 /* 游戏图标地址（Yatta 优先，StarRailRes 兜底；失败则由组件回退到占位块） */
 const Y = 'https://sr.yatta.moe/hsr/assets/UI/'
+/* nanoka：Yatta 还没出 4.8 之后的角色 / 光锥图，用它兜底 */
+const NK = 'https://static.nanoka.cc/assets/hsr/'
 const S = 'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/'
 /* StarRailRes 的 item 图标按「图标名」命名（≠ 道具 id），故走 itemicons.json 映射；
    fastly / cdn 两个 jsDelivr 节点在前，raw 兜底 */
@@ -16,7 +18,7 @@ const SRR = [
 
 export function charIcons(id) {
   if (!id) return []
-  return [Y + 'avatar/' + id + '.png', S + 'avatar/' + id + '.png']
+  return [Y + 'avatar/' + id + '.png', S + 'avatar/' + id + '.png', NK + 'avatarshopicon/' + id + '.webp']
 }
 
 /* isLC：0=光锥，其余为普通道具（Yatta 的 item/ 路径已 404，改为 StarRailRes 映射优先） */
@@ -25,7 +27,10 @@ export function itemIcons(id, typeIdx) {
   const out = []
   const rel = ICO[String(id)]
   if (rel) for (const b of SRR) out.push(b + rel)
-  if (typeIdx === 0) out.push(Y + 'equipment/medium/' + id + '.png')
+  if (typeIdx === 0) {
+    out.push(Y + 'equipment/medium/' + id + '.png')
+    out.push(NK + 'lightconemediumicon/' + id + '.webp')
+  }
   else out.push(Y + 'item/' + id + '.png')
   return out
 }
@@ -59,7 +64,7 @@ const ELEM_FILE = {
 }
 const PATH_FILE = {
   毁灭: 'Destruction', 巡猎: 'Hunt', 智识: 'Erudition', 同谐: 'Harmony', 虚无: 'Nihility',
-  存护: 'Preservation', 丰饶: 'Abundance', 记忆: 'Remembrance', 欢愉: 'Elation'
+  存护: 'Preservation', 丰饶: 'Abundance', 记忆: 'Remembrance', 欢愉: 'Elation', 终焉: 'Finality'
 }
 
 /* 星级：游戏内的金色星芒贴图（StarRailRes / icon/deco/Star{n}.png），按颗数切换 */
