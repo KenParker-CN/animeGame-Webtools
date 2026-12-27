@@ -26,6 +26,7 @@ export function renderParamText(text, params) {
   s = s.replace(/<\/?unbreak>/g, '')
   s = s.replace(/<color=#[0-9a-fA-F]{6,8}>/g, '<b class="num">').replace(/<\/color>/g, '</b>')
   s = s.replace(/<icon [^>]*>/g, '')
+  s = s.replace(/\\n/g, '\n')
   s = s.replace(/\r/g, '')
   s = s.replace(/\n/g, '<br>')
   return s

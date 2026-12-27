@@ -53,7 +53,7 @@ watch(
 )
 
 const px = computed(() => (typeof props.size === 'number' ? props.size + 'px' : props.size))
-const src = computed(() => (visible.value ? props.cands[i.value] || '' : ''))
+const src = computed(() => (visible.value && !dead.value ? props.cands[i.value] || '' : ''))
 const noIcon = computed(() => !props.cands.length || dead.value)
 
 function onError() {

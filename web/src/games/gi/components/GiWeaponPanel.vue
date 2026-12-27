@@ -71,6 +71,8 @@ function pick(w) {
 
 const STAR_COLOR = { 5: '#e0a13c', 4: '#a876d8', 3: '#5a90d0', 2: '#57a877', 1: '#8a8f99' }
 function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
+/* 无图标时的首字：跳过 (test) 前缀 */
+function initial(n) { return String(n || '').replace(/^\(test\)/, '').trim().slice(0, 1) || '?' }
 </script>
 
 <template>
@@ -104,7 +106,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
                 @click="pick(w)">
           <span class="flex w-11 flex-none flex-col items-center gap-0.5">
             <GameIcon :cands="weaponIcon(w[7])" :size="34">
-              <span class="text-[11px]" :style="{ color: 'var(--dim)' }">{{ w[1].slice(0, 1) }}</span>
+              <span class="text-[11px]" :style="{ color: 'var(--dim)' }">{{ initial(w[1]) }}</span>
             </GameIcon>
             <span class="text-[9px] leading-none" :style="{ color: starColor(w[2]) }">
               {{ '★'.repeat(Math.max(1, Math.min(5, w[2]))) }}
@@ -138,7 +140,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
             <div class="flex w-[104px] flex-none flex-col items-center gap-1 rounded-[14px] p-2"
                  :style="{ background: 'var(--panel2)' }">
               <GameIcon :cands="weaponIcon(picked[7])" :size="72">
-                <span class="text-[18px]" :style="{ color: 'var(--dim)' }">{{ picked[1].slice(0, 1) }}</span>
+                <span class="text-[18px]" :style="{ color: 'var(--dim)' }">{{ initial(picked[1]) }}</span>
               </GameIcon>
               <span class="text-[10px]" :style="{ color: starColor(picked[2]) }">
                 {{ '★'.repeat(Math.max(1, Math.min(5, picked[2]))) }}
@@ -155,7 +157,8 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
                 <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ picked[0] }}</span>
               </div>
               <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
-                <span><span :style="{ color: 'var(--dim)' }">1 级基础攻击 </span><b>{{ picked[5] }}</b></span>
+                <span v-if="picked[5]"><span :style="{ color: 'var(--dim)' }">1 级基础攻击 </span><b>{{ picked[5] }}</b></span>
+                <span v-else :style="{ color: 'var(--dim)' }">幻形 / 活动武器 · 无独立面板</span>
                 <span v-if="picked[4]">
                   <span :style="{ color: 'var(--dim)' }">副属性 </span><b>{{ picked[4] }}</b>
                   <span class="ml-1 text-[11px]" :style="{ color: 'var(--dim)' }">{{ subVal }}</span>
