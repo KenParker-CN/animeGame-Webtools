@@ -94,11 +94,11 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
       <div class="flex flex-wrap gap-1.5">
         <button class="chip !flex-none whitespace-nowrap" :class="{ on: elem === '全部' }" @click="elem = '全部'">全部元素</button>
         <button v-for="e in elems" :key="e"
-                class="chip !flex-none items-center gap-1 whitespace-nowrap" :class="{ on: elem === e }"
-                :style="elem === e ? { borderColor: elemColor(e), color: elemColor(e) } : {}"
-                @click="elem = e">
-          <GameIcon v-if="elemIcon(e).length" :cands="elemIcon(e)" :size="16" :tint="'#fff'" :bg="elemColor(e)" round />
-          <span>{{ e }}</span>
+                class="chip !flex-none !px-1.5 items-center whitespace-nowrap" :class="{ on: elem === e }"
+                :style="elem === e ? { borderColor: elemColor(e) } : {}"
+                :title="e" @click="elem = e">
+          <GameIcon v-if="elemIcon(e).length" :cands="elemIcon(e)" :size="18" :tint="'#fff'" :bg="elemColor(e)" round />
+          <span v-else class="text-[11px]">{{ e }}</span>
         </button>
       </div>
 
