@@ -142,7 +142,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
                           :tint="'#fff'" :bg="elemColor(c[3])" round />
                 <span v-else class="text-[9px]" :style="{ color: elemColor(c[3]) }">{{ c[3] || '—' }}</span>
               </span>
-              <span class="w-[4.5em] flex-none whitespace-nowrap">{{ c[4] }}</span>
+              <span class="w-[4.5em] flex-none whitespace-nowrap">{{ c[4] || '—' }}</span>
               <span class="inline-flex w-[18px] flex-none items-center justify-center">
                 <GameIcon v-if="c[6]" :cands="regionIcon(c[6])" :size="16" round
                           bg="rgba(58,63,85,.92)" imgClass="!object-contain" />
