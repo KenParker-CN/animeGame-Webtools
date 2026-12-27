@@ -85,7 +85,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
         <span class="hidden text-[11px] sm:inline">{{ t('原神') }}</span>
       </a>
 
-      <button class="btn-soft flex-none" :title="t(dark ? '夜间' : '白夜')" @click="toggle">
+      <button class="btn-soft inline-flex flex-none items-center whitespace-nowrap" :title="t(dark ? '夜间' : '白夜')" @click="toggle">
         <Icon :name="dark ? 'moon' : 'sun'" :size="15" />
         <span class="ml-1 hidden sm:inline">{{ t(dark ? '夜间' : '白夜') }}</span>
       </button>

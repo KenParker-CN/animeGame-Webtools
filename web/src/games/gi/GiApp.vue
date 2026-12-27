@@ -37,13 +37,15 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
         <h1 class="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[.5px] sm:text-[17px]">
           HoYo <span :style="{ color: 'var(--acc)' }">Kit</span>
         </h1>
-        <button class="btn-soft flex-none" :title="dark ? '夜间' : '白夜'" @click="toggle">
-          <Icon :name="dark ? 'moon' : 'sun'" :size="15" />
-        </button>
-        <a v-if="!SINGLE" class="btn-soft inline-flex flex-none items-center gap-1 no-underline" :href="OTHER.hsr">
+        <a v-if="!SINGLE" class="btn-soft inline-flex flex-none items-center gap-1 no-underline" :href="OTHER.hsr"
+           title="切换到崩铁版">
           <img :src="starrailApp" alt="崩铁" class="h-[17px] w-[17px] rounded-[5px] object-cover" />
-          <span class="hidden text-[11px] sm:inline">崩铁版</span>
+          <span class="hidden text-[11px] sm:inline">崩铁</span>
         </a>
+        <button class="btn-soft inline-flex flex-none items-center whitespace-nowrap" :title="dark ? '夜间' : '白夜'" @click="toggle">
+          <Icon :name="dark ? 'moon' : 'sun'" :size="15" />
+          <span class="ml-1 hidden sm:inline">{{ dark ? '夜间' : '白夜' }}</span>
+        </button>
       </header>
 
       <nav class="mx-auto flex max-w-[1240px] gap-1.5 overflow-x-auto px-3 sm:px-5" style="scrollbar-width:none">
