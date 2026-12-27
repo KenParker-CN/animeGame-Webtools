@@ -1,10 +1,13 @@
-/* 原神图标：优先 gi.yatta.moe 的 UI 资源（enka 近期频繁 403），enka 兜底 */
+/* 原神图标：优先 gi.yatta.moe 的 UI 资源（enka 近期频繁 403），enka 兜底，nanoka 补新素材
+   nanoka 的资源名与游戏内 icon 字段一一对应，路径固定为 assets/gi/<icon>.webp */
 const YATTA = 'https://gi.yatta.moe/assets/UI/'
 const ENKA = 'https://enka.network/ui/'
+const NK = 'https://static.nanoka.cc/assets/gi/'
 
 export function cands(icon) {
-  if (!icon) return []
-  return [YATTA + icon + '.png', ENKA + icon + '.png']
+  // 非 UI_ 开头的是占位名（Sword_Template、带 {0} 的模板名），任何源都没有图，直接走首字回退
+  if (!icon || !/^UI_/.test(icon)) return []
+  return [YATTA + icon + '.png', ENKA + icon + '.png', NK + icon + '.webp']
 }
 
 export function itemIcon(icon) {
@@ -38,12 +41,14 @@ export function regionIcon(zh) {
   return r ? ['https://gi.yatta.moe/assets/UI/chapter/UI_ChapterIcon_' + r + '.png'] : []
 }
 
-/* 圣遗物套装图标：yatta 的 assets/UI 里没有 UI_RelicIcon_*，用 enka */
+/* 圣遗物套装图标：yatta 的 assets/UI 里没有 UI_RelicIcon_*，用 enka，nanoka 兜底 */
 export function relicIcon(icon) {
-  return icon ? ['https://enka.network/ui/' + icon + '.png'] : []
+  if (!icon || !/^UI_/.test(icon)) return []
+  return [ENKA + icon + '.png', NK + icon + '.webp']
 }
 
-/* 怪物图标：yatta assets/UI/monster/UI_MonsterIcon_* */
+/* 怪物图标：yatta assets/UI/monster/UI_MonsterIcon_*，nanoka 兜底 */
 export function monsterIcon(icon) {
-  return icon ? ['https://gi.yatta.moe/assets/UI/monster/' + icon + '.png'] : []
+  if (!icon || !/^UI_/.test(icon)) return []
+  return [YATTA + 'monster/' + icon + '.png', NK + icon + '.webp']
 }
