@@ -22,6 +22,20 @@ export function avatarIcon(icon) {
   return cands(icon)
 }
 
+/* 武器类型图标：取该类的入门/代表性武器 UI 图标；「特殊」用 TPS 步枪 */
+const WEAPON_TYPE_ICON = {
+  单手剑: 'UI_EquipIcon_Sword_Blunt',
+  双手剑: 'UI_EquipIcon_Claymore_Aniki',
+  长柄武器: 'UI_EquipIcon_Pole_Gewalt',
+  弓: 'UI_EquipIcon_Bow_Crowfeather',
+  法器: 'UI_EquipIcon_Catalyst_Apprentice',
+  特殊: 'UI_EquipIcon_AssaultRifle_Glacia'
+}
+export function weaponTypeIcon(zh) {
+  const i = WEAPON_TYPE_ICON[zh]
+  return i ? cands(i) : []
+}
+
 /* 元素图标：UI_Buff_Element_*（圆形元素符号） */
 const ELEM_EN = { 火: 'Fire', 水: 'Water', 风: 'Wind', 雷: 'Electric', 草: 'Grass', 冰: 'Ice', 岩: 'Rock' }
 export function elemIcon(zh) {

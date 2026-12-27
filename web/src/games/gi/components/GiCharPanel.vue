@@ -3,7 +3,7 @@ import { ref, nextTick, computed, inject } from 'vue'
 import data from '../data/avatars.json'
 import RangeField from '../../../core/components/RangeField.vue'
 import GameIcon from '../../../core/components/GameIcon.vue'
-import { avatarIcon, elemIcon, regionIcon } from '../composables/useGiIcon'
+import { avatarIcon, elemIcon, regionIcon, weaponTypeIcon } from '../composables/useGiIcon'
 import { useCopy } from '../../../core/useCopy'
 import weapons from '../data/weapons.json'
 import signature from '../data/signature.json'
@@ -104,8 +104,11 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
 
       <div class="flex flex-wrap gap-1.5">
         <button class="chip !flex-none whitespace-nowrap" :class="{ on: wtype === '全部' }" @click="wtype = '全部'">全部武器</button>
-        <button v-for="t in data.types" :key="t" class="chip !flex-none whitespace-nowrap" :class="{ on: wtype === t }"
-                @click="wtype = t">{{ t }}</button>
+        <button v-for="t in data.types" :key="t" class="chip !flex-none !px-2 items-center whitespace-nowrap" :class="{ on: wtype === t }"
+                :title="t" @click="wtype = t">
+          <GameIcon v-if="weaponTypeIcon(t).length" :cands="weaponTypeIcon(t)" :size="19" />
+          <span v-else>{{ t }}</span>
+        </button>
       </div>
 
       <div class="flex gap-1.5">

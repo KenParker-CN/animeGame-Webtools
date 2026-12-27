@@ -3,7 +3,7 @@ import { ref, nextTick, computed, inject, onMounted } from 'vue'
 import data from '../data/weapons.json'
 import RangeField from '../../../core/components/RangeField.vue'
 import GameIcon from '../../../core/components/GameIcon.vue'
-import { weaponIcon } from '../composables/useGiIcon'
+import { weaponIcon, weaponTypeIcon } from '../composables/useGiIcon'
 import { renderParamText } from '../../../core/useRichText'
 import { useCopy } from '../../../core/useCopy'
 
@@ -120,8 +120,11 @@ function initial(n) { return String(n || '').replace(/^\(test\)/, '').trim().sli
 
       <div class="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
         <button class="chip !flex-none whitespace-nowrap" :class="{ on: type === '全部' }" @click="type = '全部'">全部</button>
-        <button v-for="t in data.types" :key="t" class="chip !flex-none whitespace-nowrap" :class="{ on: type === t }"
-                @click="type = t">{{ t }}</button>
+        <button v-for="t in data.types" :key="t" class="chip !flex-none !px-2 items-center whitespace-nowrap" :class="{ on: type === t }"
+                :title="t" @click="type = t">
+          <GameIcon v-if="weaponTypeIcon(t).length" :cands="weaponTypeIcon(t)" :size="19" />
+          <span v-else>{{ t }}</span>
+        </button>
       </div>
 
       <div class="flex gap-1.5">
