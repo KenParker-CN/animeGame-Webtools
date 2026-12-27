@@ -370,16 +370,6 @@ watch(rank, r => { lv.value = LV_CAP[r] || 20; resetSub() })
         </button>
       </section>
 
-      <section class="card">
-        <h2 class="card-h">格式说明</h2>
-        <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
-          <p>/give &lt;单件ID&gt; lv20 &lt;主词条ID&gt; — 指定部位与主词条</p>
-          <p>/give &lt;单件ID&gt; lv20 14001 501201 501061 — 追加副词条 ID</p>
-          <p>同一个副词条想多强化一次，可写成 501201,2（逗号后是段数）</p>
-          <p>不写主词条 ID 时服务端随机；不带 lv 时默认 0 级。</p>
-          <p class="font-sans">星级上限：5★ 20 级、4★ 16、3★ 12、2★ 8、1★ 4；低星件的单件 ID 与 5★ 不同，切星级会自动换。</p>
-        </div>
-      </section>
     </div>
   </div>
 </template>

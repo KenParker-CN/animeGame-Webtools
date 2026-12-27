@@ -236,14 +236,6 @@ function initial(n) { return String(n || '').replace(/^\(test\)/, '').trim().sli
         </template>
       </section>
 
-      <section class="card">
-        <h2 class="card-h">格式说明</h2>
-        <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
-          <p>/give &lt;武器ID&gt; lv90 r5 — 等级 + 精炼</p>
-          <p>/give &lt;武器ID&gt; x2 — 只给多把</p>
-          <p class="font-sans">基础攻击与副属性随等级滑块变化（含突破阶加成）；没有成长数据的武器显示 1 级数值。</p>
-        </div>
-      </section>
     </div>
   </div>
 </template>

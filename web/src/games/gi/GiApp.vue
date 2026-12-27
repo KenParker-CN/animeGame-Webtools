@@ -10,6 +10,8 @@ import GiCharPanel from './components/GiCharPanel.vue'
 import GiRelicPanel from './components/GiRelicPanel.vue'
 import GiMonsterPanel from './components/GiMonsterPanel.vue'
 import Icon from '../../core/components/Icon.vue'
+import SiteFooter from '../../core/components/SiteFooter.vue'
+import GiAboutModal from './components/GiAboutModal.vue'
 import starrailApp from '../../assets/starrail-app.jpg'
 
 const { dark, toggle } = useTheme()
@@ -23,6 +25,7 @@ const TABS = [
   { id: 'monster', zh: '怪物' }
 ]
 const tab = ref('item')
+const about = ref(false)
 const q = ref('')
 provide('giSearch', q)
 
@@ -37,6 +40,11 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
         <h1 class="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[.5px] sm:text-[17px]">
           HoYo <span :style="{ color: 'var(--acc)' }">Kit</span>
         </h1>
+        <button class="btn-soft inline-flex flex-none items-center gap-1 whitespace-nowrap" title="关于 / 联系方式"
+                @click="about = true">
+          <Icon name="info" :size="15" />
+          <span class="hidden text-[11px] sm:inline">关于</span>
+        </button>
         <a v-if="!SINGLE" class="btn-soft inline-flex flex-none items-center gap-1 no-underline" :href="OTHER.hsr"
            title="切换到崩铁版">
           <img :src="starrailApp" alt="崩铁" class="h-[17px] w-[17px] rounded-[5px] object-cover" />
@@ -78,8 +86,7 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
       </section>
     </main>
 
-    <footer class="mx-auto w-full max-w-[1240px] shrink-0 px-3 pb-4 text-[11px] sm:px-5" :style="{ color: 'var(--dim)' }">
-      指令集 Grasscutter · 数据 Dimbreath/AnimeGameData + yatta.moe · 图标 yatta.moe / enka.network · 非官方工具，与原游戏权利方无关 · <span :style="{ color: 'var(--acc2)' }">build {{ build }}</span>
-    </footer>
+    <div class="mx-auto w-full max-w-[1240px] shrink-0 px-3 pb-4 sm:px-5"><SiteFooter /></div>
+    <GiAboutModal v-if="about" @close="about = false" />
   </div>
 </template>

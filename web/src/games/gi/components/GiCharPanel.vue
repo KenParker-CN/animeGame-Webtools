@@ -258,17 +258,6 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
         </template>
       </section>
 
-      <section class="card">
-        <h2 class="card-h">格式说明</h2>
-        <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
-          <p>/give &lt;角色ID&gt; lv90 c6 — 等级 + 命座</p>
-          <p>/avatar &lt;ID&gt; lv90 c6 t10 f10 — 一键拉满</p>
-          <p>/avatar &lt;ID&gt; sp — 只开特殊天赋，必须单独发一条</p>
-          <p>/avatar cur|all|team lv90 c6 t10 f10 — 当前/全部/队伍</p>
-          <p>/setFetterLevel 10 — 单独设好感</p>
-          <p class="font-sans">旅行者分男女两个 ID（10000005 / 10000007），元素随主角切换。</p>
-        </div>
-      </section>
     </div>
   </div>
 </template>

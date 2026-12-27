@@ -235,14 +235,6 @@ const cmd = computed(() => {
         </template>
       </section>
 
-      <section class="card">
-        <h2 class="card-h">{{ t('格式说明') }}</h2>
-        <div class="grid gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
-          <div>· <code class="font-mono">/give 235 x1</code> — {{ t('物品ID + x数量，数量可写 x100') }}</div>
-          <div>· {{ t('光锥可追加 lv80 r5（等级 / 叠影），如') }} <code class="font-mono">/give 23000 x1 lv80 r5</code></div>
-          <div>· {{ t('一次一条指令，换物品重新复制即可') }}</div>
-        </div>
-      </section>
     </div>
     </div>
   </div>

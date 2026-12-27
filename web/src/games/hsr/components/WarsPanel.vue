@@ -183,16 +183,6 @@ onMounted(() => { hist.value = loadHist() })
         </div>
       </section>
 
-      <section class="card">
-        <h2 class="card-h">{{ t('格式说明') }}</h2>
-        <div class="grid gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
-          <div>· <code class="font-mono">/wars coin 500</code> — {{ t('设置下局初始金币，gold 为同义别名') }}</div>
-          <div>· <code class="font-mono">/wars unlock stage</code> — {{ t('段位提到 20920 + 完成教程；填了 ID 则追加到末尾') }}</div>
-          <div>· <code class="font-mono">/wars level 10</code> — {{ t('设置货币战争晋升等级，需要重新登录生效') }}</div>
-          <div>· <code class="font-mono">/wars unlock advantage permanent</code> — {{ t('解锁优势天赋图鉴，参数三选一') }}：permanent / season / all</div>
-          <div>· {{ t('执行后退出并重新打开货币战争菜单才会刷新显示') }}</div>
-        </div>
-      </section>
     </div>
   </div>
 </template>

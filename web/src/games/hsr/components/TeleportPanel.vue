@@ -191,19 +191,6 @@ function scrollToDetail() {
         </p>
       </section>
 
-      <section class="card">
-        <h2 class="card-h">{{ t('格式说明') }}</h2>
-        <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
-          <p>/scene &lt;PlaneID&gt; — {{ t('传送到该场景起点') }}</p>
-          <p>/scene &lt;PlaneID&gt; &lt;FloorID&gt; — {{ t('指定楼层') }}</p>
-          <p>/scene entry &lt;EntryID&gt; — {{ t('按入口点落点（精确到锚点）') }}</p>
-          <p>/scene cur — {{ t('查看当前场景') }}</p>
-          <p>/scene near &lt;N&gt; — {{ t('附近 N 个实体') }}</p>
-          <p>/sc {{ t('是 /scene 的简写') }}</p>
-          <p>/tp &lt;x&gt; &lt;y&gt; &lt;z&gt; — {{ t('按坐标传送（整数）') }}</p>
-          <p class="font-sans">{{ t('场景 ID 取自 MazePlane 表；同名的活动副本会以 ID 区分。') }}</p>
-        </div>
-      </section>
     </div>
   </div>
 </template>

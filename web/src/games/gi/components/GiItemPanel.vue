@@ -173,16 +173,6 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
         </template>
       </section>
 
-      <section class="card">
-        <h2 class="card-h">格式说明</h2>
-        <ul class="flex flex-col gap-1 text-[12px]" :style="{ color: 'var(--dim)' }">
-          <li><code>/give &lt;物品ID&gt; x&lt;数量&gt;</code> — 物品、材料、食物</li>
-          <li><code>/give &lt;角色ID&gt; lv90 c6</code> — 直接把角色塞进队伍</li>
-          <li><code>/give &lt;武器ID&gt; lv90 r5</code> — 武器等级 / 精炼</li>
-          <li><code>/give &lt;圣遗物ID&gt; lv20 主词条 副词条,次数</code> — 自定义词条</li>
-          <li><code>/give all</code> / <code>weapons</code> / <code>mats</code> / <code>avatars</code> — 批量发放</li>
-        </ul>
-      </section>
     </div>
   </div>
 </template>
