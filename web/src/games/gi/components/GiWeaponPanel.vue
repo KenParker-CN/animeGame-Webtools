@@ -1,5 +1,5 @@
 <script setup>
-import { ref, nextTick, computed, inject } from 'vue'
+import { ref, nextTick, computed, inject, onMounted } from 'vue'
 import data from '../data/weapons.json'
 import RangeField from '../../../core/components/RangeField.vue'
 import GameIcon from '../../../core/components/GameIcon.vue'
@@ -69,6 +69,36 @@ const subVal = computed(() => {
   const v = picked.value ? picked.value[6] : 0
   if (!v) return ''
   return v < 1 ? (Math.round(v * 1000) / 10) + '%' : String(v)
+})
+
+/* 基础词条随等级：等级成长曲线 × 基础值 + 突破阶加成 */
+const growth = ref(null)
+onMounted(async () => {
+  try { growth.value = (await import('../data/weapon_growth.json')).default } catch (e) { growth.value = null }
+})
+const grow = computed(() => (picked.value && growth.value && growth.value.rows[String(picked.value[0])]) || null)
+function stageOf(n) {
+  return n <= 20 ? 0 : n <= 40 ? 1 : n <= 50 ? 2 : n <= 60 ? 3 : n <= 70 ? 4 : n <= 80 ? 5 : 6
+}
+function curveVal(name, n) {
+  const c = growth.value && growth.value.curves[name]
+  return (c && c[String(n)]) || null
+}
+const atkNow = computed(() => {
+  const g = grow.value
+  if (!g) return picked.value ? picked.value[5] : ''
+  const m = curveVal(g.a[1], lvNum.value)
+  if (!m) return picked.value[5]
+  return Math.floor(g.a[0] * m + ((g.asc && g.asc[stageOf(lvNum.value)]) || 0))
+})
+const subNow = computed(() => {
+  const g = grow.value
+  if (!g) return subVal.value
+  if (!g.s || !g.s[1]) return subVal.value
+  const m = curveVal(g.s[1], lvNum.value)
+  if (!m) return subVal.value
+  const v = g.s[0] * m
+  return v < 1 ? (Math.round(v * 1000) / 10) + '%' : String(Math.round(v * 10) / 10)
 })
 
 function pick(w) {
@@ -164,11 +194,14 @@ function initial(n) { return String(n || '').replace(/^\(test\)/, '').trim().sli
                 <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ picked[0] }}</span>
               </div>
               <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
-                <span v-if="picked[5]"><span :style="{ color: 'var(--dim)' }">1 级基础攻击 </span><b>{{ picked[5] }}</b></span>
+                <span v-if="picked[5]">
+                  <span :style="{ color: 'var(--dim)' }">{{ grow ? '基础攻击' : '1 级基础攻击' }} </span>
+                  <b>{{ atkNow }}</b>
+                </span>
                 <span v-else :style="{ color: 'var(--dim)' }">幻形 / 活动武器 · 无独立面板</span>
                 <span v-if="picked[4]">
                   <span :style="{ color: 'var(--dim)' }">副属性 </span><b>{{ picked[4] }}</b>
-                  <span class="ml-1 text-[11px]" :style="{ color: 'var(--dim)' }">{{ subVal }}</span>
+                  <span class="ml-1 text-[11px]" :style="{ color: 'var(--dim)' }">{{ subNow }}</span>
                 </span>
               </div>
 
@@ -208,7 +241,7 @@ function initial(n) { return String(n || '').replace(/^\(test\)/, '').trim().sli
         <div class="space-y-1.5 font-mono text-[12px]" :style="{ color: 'var(--dim)' }">
           <p>/give &lt;武器ID&gt; lv90 r5 — 等级 + 精炼</p>
           <p>/give &lt;武器ID&gt; x2 — 只给多把</p>
-          <p class="font-sans">基础攻击显示的是 1 级数值，实际随等级/突破成长；副属性值同为 1 级。</p>
+          <p class="font-sans">基础攻击与副属性随等级滑块变化（含突破阶加成）；没有成长数据的武器显示 1 级数值。</p>
         </div>
       </section>
     </div>
