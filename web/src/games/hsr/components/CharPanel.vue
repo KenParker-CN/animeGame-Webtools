@@ -75,7 +75,7 @@ function addTeam() {
   team.value.push(c)
 }
 function preset(kind) {
-  if (kind === 'max') attrs.value = { lv: 80, p: 6, e: 10, s: 10 }
+  if (kind === 'max') attrs.value = { lv: 80, p: 6, e: 6, s: 10 }
   else if (kind === 'e0') attrs.value = { lv: 80, p: 0, e: 0, s: 10 }
   else attrs.value = { lv: 1, p: 0, e: 0, s: 1 }
 }
@@ -185,18 +185,19 @@ function pathName(c) { return t(data.paths[c.path]) }
             <RangeField v-model="attrs.lv" :min="1" :max="80" label="lv" />
           </div>
           <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <label v-for="f in [['p','命座'],['e','技能'],['s','好感']]" :key="f[0]"
-                   class="flex flex-1 min-w-0 items-center justify-center gap-1 rounded-[10px] border px-2 py-1"
+            <label v-for="f in [['p','进阶','进阶（突破）等阶'],['e','星魂','星魂数量'],['s','天赋','天赋等级']]" :key="f[0]"
+                   class="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[10px] border px-1 py-1"
+                   :title="t(f[2])"
                    :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
-              <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ f[1] }}</span>
+              <span class="whitespace-nowrap text-[10px] leading-none" :style="{ color: 'var(--dim)' }">{{ f[1] }}</span>
               <input v-model.number="attrs[f[0]]" type="number" min="0"
-                     class="w-12 border-0 bg-transparent text-center font-mono text-[13px] outline-none"
+                     class="w-full max-w-[56px] border-0 bg-transparent text-center font-mono text-[13px] outline-none"
                      :style="{ color: 'var(--txt)' }" />
             </label>
           </div>
           <div class="mt-2 flex flex-wrap gap-1.5">
-            <button class="chip" @click="preset('max')">{{ t('满级满命') }}</button>
-            <button class="chip" @click="preset('e0')">{{ t('80 级 0 命') }}</button>
+            <button class="chip" @click="preset('max')">{{ t('满级满星魂') }}</button>
+            <button class="chip" @click="preset('e0')">{{ t('80 级 0 星魂') }}</button>
             <button class="chip" @click="preset('min')">{{ t('1 级初始') }}</button>
           </div>
             </div>
