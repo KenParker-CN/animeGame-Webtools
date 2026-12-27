@@ -9,6 +9,7 @@ import { gotoItem } from '../composables/useNav'
 import { aliasHit, aliasShort, aliasText } from '../composables/useAlias'
 import { charIcons, charPortrait, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
 import Stars from './Stars.vue'
+import RangeField from '../../../core/components/RangeField.vue'
 import ItemCard from './ItemCard.vue'
 import GameIcon from '../../../core/components/GameIcon.vue'
 
@@ -181,9 +182,12 @@ function pathName(c) { return t(data.paths[c.path]) }
             </div>
 
           <div class="mt-2.5 text-[12px]" :style="{ color: 'var(--dim)' }">{{ t('数值') }}</div>
+          <div class="mt-1.5">
+            <RangeField v-model="attrs.lv" :min="1" :max="80" label="lv" />
+          </div>
           <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <label v-for="f in [['lv','lv'],['p','p'],['e','e'],['s','s']]" :key="f[0]"
-                   class="flex items-center gap-1 rounded-[10px] border px-2 py-1"
+            <label v-for="f in [['p','命座'],['e','技能'],['s','好感']]" :key="f[0]"
+                   class="flex flex-1 min-w-0 items-center justify-center gap-1 rounded-[10px] border px-2 py-1"
                    :style="{ borderColor: 'var(--line)', background: 'var(--panel2)' }">
               <span class="text-[12px]" :style="{ color: 'var(--dim)' }">{{ f[1] }}</span>
               <input v-model.number="attrs[f[0]]" type="number" min="0"

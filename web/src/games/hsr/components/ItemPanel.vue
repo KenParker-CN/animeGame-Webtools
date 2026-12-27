@@ -12,6 +12,10 @@ import { pendingItem } from '../composables/useNav'
 import ItemCard from './ItemCard.vue'
 import GameIcon from '../../../core/components/GameIcon.vue'
 import Stars from './Stars.vue'
+import RangeField from '../../../core/components/RangeField.vue'
+
+const props = defineProps({ mode: { type: String, default: 'item' } })
+const isLcMode = computed(() => props.mode === 'lc')
 
 const { t } = useI18n()
 const { copy, done } = useCopy()
@@ -46,13 +50,15 @@ const counts = computed(() => {
   return c
 })
 
-const typeChips = computed(() =>
-  ['全部'].concat(data.itypes.filter((_, i) => counts.value[i]))
-)
+const typeChips = computed(() => {
+  if (isLcMode.value) return ['全部']
+  return ['全部'].concat(data.itypes.filter((_, i) => i !== LC && counts.value[i]))
+})
 
 const rows = computed(() => {
   const key = q.value.trim().toLowerCase()
   const out = data.items.filter(it =>
+    (isLcMode.value ? it[2] === LC : it[2] !== LC) &&
     (type.value === '全部' || data.itypes[it[2]] === type.value) &&
     (rarity.value === 0 || it[3] === rarity.value) &&
     (!key || tm(it[4], it[1]).toLowerCase().includes(key) || it[1].toLowerCase().includes(key) || String(it[0]).includes(key) || (it[2] === 0 && aliasHit('lc', it[0], key)))
@@ -68,6 +74,10 @@ const idHint = computed(() => {
 })
 
 const isLC = computed(() => item.value && item.value[2] === LC)
+watch(isLcMode, () => {
+  item.value = null
+  type.value = '全部'
+})
 
 function pick(it) {
   item.value = it
@@ -106,7 +116,7 @@ const cmd = computed(() => {
           {{ v ? v + '★' : t('全部') }}
         </button>
       </div>
-      <div class="flex flex-wrap gap-1.5">
+      <div v-if="typeChips.length > 1" class="flex flex-wrap gap-1.5">
         <button v-for="c in typeChips" :key="c" class="chip" :class="{ on: type === c }" @click="type = c">
           {{ c === '全部' ? t('全部') : t(c) }}
         </button>
@@ -115,7 +125,7 @@ const cmd = computed(() => {
 
     <div class="grid gap-3.5 md:min-h-0 md:flex-1 md:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
     <section class="card flex flex-col md:min-h-0">
-      <h2 class="card-h">{{ t('1 · 选择物品') }}</h2>
+      <h2 class="card-h">{{ isLcMode ? t('1 · 选择光锥') : t('1 · 选择物品') }}</h2>
       <div class="mt-2.5 max-h-[38vh] overflow-y-auto pr-0.5 md:min-h-0 md:max-h-none md:flex-1">
         <div v-if="rows.length > 300" class="pb-1.5 text-[12px]" :style="{ color: 'var(--dim)' }">
           {{ t('共') }} {{ rows.length }} {{ t('条，仅显示前 300 条 · 用搜索或筛选缩小范围') }}
@@ -142,7 +152,7 @@ const cmd = computed(() => {
         </button>
 
         <div v-if="!rows.length" class="py-5 text-center text-[13px]" :style="{ color: 'var(--dim)' }">
-          {{ t('没有匹配的物品') }}
+          {{ isLcMode ? t('没有匹配的光锥') : t('没有匹配的物品') }}
         </div>
         <button v-if="idHint" class="btn-soft mt-1 w-full" @click="useId">
           {{ t('直接使用 ID') }} {{ idHint }}
@@ -155,7 +165,7 @@ const cmd = computed(() => {
         <h2 class="card-h">{{ t('2 · 数量与指令') }}</h2>
 
         <div v-if="!item" class="py-2 text-[13px]" :style="{ color: 'var(--dim)' }">
-          {{ t('← 先在左侧选一件物品') }}
+          {{ isLcMode ? t('← 先在左侧选一个光锥') : t('← 先在左侧选一件物品') }}
         </div>
 
         <template v-else>
@@ -202,20 +212,9 @@ const cmd = computed(() => {
               </div>
 
               <template v-if="isLC">
-                <div class="mb-1.5 mt-3 text-[12px] font-medium" :style="{ color: 'var(--dim)' }">{{ t('光锥等级 / 叠影') }}</div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <label class="flex items-center gap-1.5 text-[12px]">
-                    <span>lv</span>
-                    <input v-model.number="lv" type="number" min="1" max="80"
-                           class="w-14 rounded-md px-1.5 py-1 text-center text-[12px]"
-                           :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
-                  </label>
-                  <label class="flex items-center gap-1.5 text-[12px]">
-                    <span>r</span>
-                    <input v-model.number="r" type="number" min="1" max="5"
-                           class="w-12 rounded-md px-1.5 py-1 text-center text-[12px]"
-                           :style="{ background: 'var(--input)', color: 'var(--fg)', border: '1px solid var(--line)' }" />
-                  </label>
+                <div class="mb-1 mt-3 flex flex-col gap-1.5">
+                  <RangeField v-model="lv" :min="1" :max="80" label="lv" />
+                  <RangeField v-model="r" :min="1" :max="5" label="叠影" />
                 </div>
               </template>
             </div>

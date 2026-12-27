@@ -1,6 +1,7 @@
 <script setup>
 import { ref, nextTick, computed, inject } from 'vue'
 import data from '../data/avatars.json'
+import RangeField from '../../../core/components/RangeField.vue'
 import GameIcon from '../../../core/components/GameIcon.vue'
 import { avatarIcon, elemIcon, regionIcon } from '../composables/useGiIcon'
 import { useCopy } from '../../../core/useCopy'
@@ -199,10 +200,7 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
               </div>
 
               <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px]" :style="{ color: 'var(--dim)' }">
-                <label class="inline-flex items-center gap-0.5">等级 lv
-                  <input v-model="lv" inputmode="numeric" class="w-[32px] rounded-[8px] border px-1 py-0.5 text-center font-mono text-[11px] outline-none"
-                         :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
-                </label>
+                <RangeField v-model="lv" :min="1" :max="90" label="等级 lv" compact class="w-full" />
                 <label class="inline-flex items-center gap-0.5">命座 c
                   <input v-model="cons" inputmode="numeric" class="w-[30px] rounded-[8px] border px-1 py-0.5 text-center font-mono text-[11px] outline-none"
                          :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />

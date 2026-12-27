@@ -78,3 +78,38 @@ body {
 .num { color: var(--acc); font-weight: 600; }
 .effect-text { line-height: 1.65; }
 .effect-text .num { font-variant-numeric: tabular-nums; }
+
+/* 拖动条：轨道按当前值填充，拇指用强调色 */
+input[type='range'].range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--acc) var(--p, 0%), var(--line) var(--p, 0%));
+  outline: none;
+  cursor: pointer;
+}
+input[type='range'].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--acc);
+  border: 2px solid var(--panel);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+input[type='range'].range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--acc);
+  border: 2px solid var(--panel);
+  cursor: pointer;
+}
+input[type='range'].range:focus-visible { outline: 2px solid var(--acc2); outline-offset: 4px; }
+
+/* 数字输入框隐藏浏览器自带的上下箭头，避免窄格里被挤压 */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='number'] { -moz-appearance: textfield; appearance: textfield; }

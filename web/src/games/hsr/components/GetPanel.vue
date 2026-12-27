@@ -12,6 +12,7 @@ const { t } = useI18n()
 const SUBS = [
   { id: 'char', zh: '角色' },
   { id: 'item', zh: '物品' },
+  { id: 'lc', zh: '光锥' },
   { id: 'relic', zh: '遗器' }
 ]
 
@@ -22,7 +23,8 @@ const q = ref('')
 provide('getSearch', q)
 const PLACEHOLDER = {
   char: '搜索角色名 / ID',
-  item: '搜索物品名 / 光锥名 / ID',
+  item: '搜索物品名 / ID',
+  lc: '搜索光锥名 / ID',
   relic: '搜索遗器名 / 套装名 / ID'
 }
 const ph = computed(() => PLACEHOLDER[sub.value] || PLACEHOLDER.char)
@@ -31,9 +33,14 @@ function pick(id) {
   sub.value = id
   localStorage.setItem('lc-get-sub', id)
 }
-watch(pendingItem, v => { if (v) pick('item') })
+/* 光锥 id 落在 2 万段，从角色页跳过来时直接进光锥页 */
+function goto(id) {
+  pick(id >= 20000 && id < 24000 ? 'lc' : 'item')
+}
+watch(pendingItem, v => { if (v) goto(v) })
 
-const cur = computed(() => (sub.value === 'item' ? ItemPanel : sub.value === 'relic' ? RelicPanel : CharPanel))
+const cur = computed(() => (sub.value === 'item' || sub.value === 'lc' ? ItemPanel : sub.value === 'relic' ? RelicPanel : CharPanel))
+const curProps = computed(() => (sub.value === 'item' || sub.value === 'lc' ? { mode: sub.value } : {}))
 </script>
 
 <template>
@@ -50,7 +57,7 @@ const cur = computed(() => (sub.value === 'item' ? ItemPanel : sub.value === 're
 
   <div class="md:min-h-0 md:flex-1">
     <KeepAlive>
-      <component :is="cur" />
+      <component :is="cur" :key="sub" v-bind="curProps" />
     </KeepAlive>
   </div>
   </div>

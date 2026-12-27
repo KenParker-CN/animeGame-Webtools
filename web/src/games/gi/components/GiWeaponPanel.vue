@@ -1,6 +1,7 @@
 <script setup>
 import { ref, nextTick, computed, inject } from 'vue'
 import data from '../data/weapons.json'
+import RangeField from '../../../core/components/RangeField.vue'
 import GameIcon from '../../../core/components/GameIcon.vue'
 import { weaponIcon } from '../composables/useGiIcon'
 import { renderParamText } from '../../../core/useRichText'
@@ -52,8 +53,14 @@ const rows = computed(() => {
 })
 const shown = computed(() => rows.value.slice(0, 300))
 
-const lvNum = computed(() => Math.min(90, Math.max(1, parseInt(lv.value, 10) || 90)))
-const refNum = computed(() => Math.min(5, Math.max(1, parseInt(ref5.value, 10) || 5)))
+const lvNum = computed({
+  get: () => Math.min(90, Math.max(1, parseInt(lv.value, 10) || 90)),
+  set: v => (lv.value = v)
+})
+const refNum = computed({
+  get: () => Math.min(5, Math.max(1, parseInt(ref5.value, 10) || 5)),
+  set: v => (ref5.value = v)
+})
 
 const cmd = computed(() => picked.value ? `/give ${picked.value[0]} lv${lvNum.value} r${refNum.value}` : '')
 
@@ -165,14 +172,9 @@ function initial(n) { return String(n || '').replace(/^\(test\)/, '').trim().sli
                 </span>
               </div>
 
-              <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[12px]" :style="{ color: 'var(--dim)' }">
-                <span>等级</span>
-                <input v-model="lv" inputmode="numeric"
-                       class="w-[64px] rounded-[10px] border px-2 py-1 text-center font-mono text-[12px] outline-none"
-                       :style="{ borderColor: 'var(--line)', background: 'var(--input)', color: 'var(--txt)' }" />
-                <span class="ml-1">精炼</span>
-                <button v-for="n in [1, 2, 3, 4, 5]" :key="n" class="chip" :class="{ on: refNum === n }"
-                        @click="ref5 = n">R{{ n }}</button>
+              <div class="mt-2.5 flex flex-col gap-1.5">
+                <RangeField v-model="lvNum" :min="1" :max="90" label="等级 lv" />
+                <RangeField v-model="refNum" :min="1" :max="5" label="精炼 R" />
               </div>
             </div>
           </div>
