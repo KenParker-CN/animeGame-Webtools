@@ -120,9 +120,12 @@ function initial(n) { return String(n || '').replace(/^\(test\)/, '').trim().sli
 
       <div class="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
         <button class="chip !flex-none whitespace-nowrap" :class="{ on: type === '全部' }" @click="type = '全部'">全部</button>
-        <button v-for="t in data.types" :key="t" class="chip !flex-none !px-2 items-center whitespace-nowrap" :class="{ on: type === t }"
+        <button v-for="t in data.types" :key="t" class="chip !flex-none !px-1.5 items-center whitespace-nowrap" :class="{ on: type === t }"
                 :title="t" @click="type = t">
-          <GameIcon v-if="weaponTypeIcon(t).length" :cands="weaponTypeIcon(t)" :size="19" />
+          <GameIcon v-if="weaponTypeIcon(t).length" :cands="weaponTypeIcon(t)" :size="20"
+                    :contain="t !== '特殊'" :round="t !== '特殊'"
+                    :bg="t === '特殊' ? 'transparent' : 'rgba(70,76,98,.9)'"
+                    :imgStyle="{ transform: t === '特殊' ? 'none' : 'scale(.8)' }" />
           <span v-else>{{ t }}</span>
         </button>
       </div>

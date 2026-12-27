@@ -22,18 +22,19 @@ export function avatarIcon(icon) {
   return cands(icon)
 }
 
-/* 武器类型图标：取该类的入门/代表性武器 UI 图标；「特殊」用 TPS 步枪 */
+/* 武器类型图标：nanoka 直接提供 WEAPON_* 枚举同名的分类图标（不是具体武器图）
+   「特殊」在游戏里没有正式类型（CROSSBOW 是 TPS 玩法残留，无类型图），用步枪武器图代替 */
 const WEAPON_TYPE_ICON = {
-  单手剑: 'UI_EquipIcon_Sword_Blunt',
-  双手剑: 'UI_EquipIcon_Claymore_Aniki',
-  长柄武器: 'UI_EquipIcon_Pole_Gewalt',
-  弓: 'UI_EquipIcon_Bow_Crowfeather',
-  法器: 'UI_EquipIcon_Catalyst_Apprentice',
-  特殊: 'UI_EquipIcon_AssaultRifle_Glacia'
+  单手剑: 'WEAPON_SWORD_ONE_HAND',
+  双手剑: 'WEAPON_CLAYMORE',
+  长柄武器: 'WEAPON_POLE',
+  弓: 'WEAPON_BOW',
+  法器: 'WEAPON_CATALYST'
 }
 export function weaponTypeIcon(zh) {
+  if (zh === '特殊') return cands('UI_EquipIcon_AssaultRifle_Glacia')
   const i = WEAPON_TYPE_ICON[zh]
-  return i ? cands(i) : []
+  return i ? [NK + i + '.webp'] : []
 }
 
 /* 元素图标：UI_Buff_Element_*（圆形元素符号） */

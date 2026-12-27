@@ -104,9 +104,12 @@ function starColor(n) { return STAR_COLOR[n] || STAR_COLOR[1] }
 
       <div class="flex flex-wrap gap-1.5">
         <button class="chip !flex-none whitespace-nowrap" :class="{ on: wtype === '全部' }" @click="wtype = '全部'">全部武器</button>
-        <button v-for="t in data.types" :key="t" class="chip !flex-none !px-2 items-center whitespace-nowrap" :class="{ on: wtype === t }"
+        <button v-for="t in data.types" :key="t" class="chip !flex-none !px-1.5 items-center whitespace-nowrap" :class="{ on: wtype === t }"
                 :title="t" @click="wtype = t">
-          <GameIcon v-if="weaponTypeIcon(t).length" :cands="weaponTypeIcon(t)" :size="19" />
+          <GameIcon v-if="weaponTypeIcon(t).length" :cands="weaponTypeIcon(t)" :size="20"
+                    :contain="t !== '特殊'" :round="t !== '特殊'"
+                    :bg="t === '特殊' ? 'transparent' : 'rgba(70,76,98,.9)'"
+                    :imgStyle="{ transform: t === '特殊' ? 'none' : 'scale(.8)' }" />
           <span v-else>{{ t }}</span>
         </button>
       </div>
