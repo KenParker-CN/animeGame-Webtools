@@ -1,6 +1,6 @@
 <script setup>
 const build = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev'
-import { ref, provide, computed } from 'vue'
+import { ref, provide, computed, watch } from 'vue'
 import { useTheme } from '../../core/useTheme'
 import { SINGLE, OTHER } from '../../core/useBuild'
 import GiItemPanel from './components/GiItemPanel.vue'
@@ -17,14 +17,15 @@ import starrailApp from '../../assets/starrail-app.jpg'
 const { dark, toggle } = useTheme()
 
 const TABS = [
-  { id: 'quick', zh: '快捷' },
-  { id: 'item', zh: '物品' },
-  { id: 'weapon', zh: '武器' },
   { id: 'char', zh: '角色' },
+  { id: 'weapon', zh: '武器' },
   { id: 'relic', zh: '圣遗物' },
-  { id: 'monster', zh: '怪物' }
+  { id: 'item', zh: '物品' },
+  { id: 'monster', zh: '怪物' },
+  { id: 'quick', zh: '快捷' }
 ]
-const tab = ref('item')
+const tab = ref(localStorage.getItem('gi-tab') || 'char')
+watch(tab, v => localStorage.setItem('gi-tab', v))
 const about = ref(false)
 const q = ref('')
 provide('giSearch', q)
