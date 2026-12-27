@@ -137,10 +137,9 @@ function pathName(c) { return t(data.paths[c.path]) }
           </span>
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ cName(c) }}</b>
-            <em class="flex items-center gap-1 text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
+            <em class="flex items-center gap-1 text-[11px] not-italic" :style="{ color: 'var(--dim)' }" :title="pathName(c)">
               <img v-if="elemIcon(data.elems[c.elem])" :src="elemIcon(data.elems[c.elem])" alt="" class="h-3 w-3 flex-none" />
               <i class="inline-block h-3 w-3 flex-none" :style="[maskStyle(pathIcon(data.paths[c.path])), { color: 'var(--dim)' }]"></i>
-              <span class="truncate">{{ pathName(c) }}</span>
             </em>
           </span>
           <span class="flex-none text-[11px]" :style="{ color: 'var(--acc2)' }">{{ c.id }}</span>
