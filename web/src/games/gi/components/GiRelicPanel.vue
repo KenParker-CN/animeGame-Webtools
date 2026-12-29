@@ -124,7 +124,11 @@ const pieceIcon = computed(() => {
 })
 /* 副词条：先选词条类型，再拨档位（1–4 档），数值随档位变 */
 /* 副词条池随星级变：1★2档 2★3档 3★/4★/5★4档 */
-const subGroups = computed(() => data.subProps[String(rank.value)] || data.subProps['5'] || [])
+/* 官方副词条 + GC 可下发的「特殊」词条（冷却缩减、护盾强效、元素伤害等，游戏内不产出） */
+const subGroups = computed(() => [
+  ...(data.subProps[String(rank.value)] || data.subProps['5'] || []),
+  ...(data.extraSubProps || [])
+])
 function groupOf(key) { return subGroups.value.find(g => g.key === key) || null }
 function tierOf(v) {
   const g = groupOf(v.key)
@@ -140,7 +144,7 @@ function est(v) {
   if (!t) return ''
   const raw = t[1]
   const pct = raw.endsWith('%')
-  const sum = parseFloat(raw) * v.rolls
+  const sum = parseFloat(String(raw).replace(/^\+/, '')) * v.rolls
   if (!isFinite(sum)) return ''
   return (pct || raw.includes('.') ? sum.toFixed(1) : String(Math.round(sum))) + (pct ? '%' : '')
 }
@@ -320,7 +324,7 @@ watch(rank, r => { lv.value = LV_CAP[r] || 20; resetSub() })
           </div>
 
           <div class="mt-3 flex items-center justify-between text-[11px]" :style="{ color: 'var(--dim)' }">
-            <span>副词条（最多 4 条，共 {{ subTotal }} 段，{{ rank }}★+{{ lvMax }} 一般 8–9 段）</span>
+            <span :title="'带（特殊）的词条是 GC 可直接下发、游戏内不会掉落的隐藏属性（冷却缩减、护盾强效、元素伤害加成等）'">副词条（最多 4 条，共 {{ subTotal }} 段，{{ rank }}★+{{ lvMax }} 一般 8–9 段）</span>
             <button class="chip !py-0.5 !text-[11px]" @click="clearSub">清空</button>
           </div>
           <div class="mt-1 flex flex-col gap-1.5">
