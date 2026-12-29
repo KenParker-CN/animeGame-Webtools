@@ -38,9 +38,13 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
     <div class="z-30 shrink-0 border-b backdrop-blur-[14px]"
          :style="{ background: 'var(--header)', borderColor: 'var(--line)' }">
       <header class="mx-auto flex max-w-[1240px] items-center gap-2 px-3 pt-2.5 pb-2 sm:px-5">
-        <h1 class="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[.5px] sm:text-[17px]">
+        <component :is="SINGLE ? 'h1' : 'a'"
+                   :href="SINGLE ? null : '/'"
+                   class="m-0 block min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[.5px] no-underline sm:text-[17px]"
+                   :style="{ color: 'var(--txt)' }"
+                   :title="SINGLE ? null : '返回主页'">
           HoYo <span :style="{ color: 'var(--acc)' }">Kit</span>
-        </h1>
+        </component>
         <button class="btn-soft inline-flex flex-none items-center gap-1 whitespace-nowrap" title="关于 / 联系方式"
                 @click="about = true">
           <Icon name="info" :size="15" />

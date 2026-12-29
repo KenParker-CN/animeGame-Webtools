@@ -52,9 +52,13 @@ onBeforeUnmount(() => document.removeEventListener('click', onDoc))
        :style="{ background: 'var(--header)', borderColor: 'var(--line)' }">
     <header class="flex items-center gap-2 px-3 pt-2.5 pb-2 sm:gap-2.5 sm:px-4 sm:pt-3 sm:pb-2">
       <div class="min-w-0 flex-1">
-        <h1 class="m-0 truncate text-[14px] font-semibold tracking-[.5px] sm:text-[17px]">
+        <component :is="SINGLE ? 'h1' : 'a'"
+                   :href="SINGLE ? null : '/'"
+                   class="m-0 block truncate text-[14px] font-semibold tracking-[.5px] no-underline sm:text-[17px]"
+                   :style="{ color: 'var(--txt)' }"
+                   :title="SINGLE ? null : t('返回主页')">
           HoYo <span :style="{ color: 'var(--acc)' }">Kit</span>
-        </h1>
+        </component>
       </div>
 
       <button class="btn-soft inline-flex flex-none items-center gap-1.5" @click="about = true">
