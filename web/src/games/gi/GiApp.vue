@@ -1,6 +1,6 @@
 <script setup>
 const build = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev'
-import { ref, provide, computed, watch } from 'vue'
+import { ref, provide, computed, watch, defineAsyncComponent } from 'vue'
 import { useTheme } from '../../core/useTheme'
 import { SINGLE, OTHER } from '../../core/useBuild'
 import GiItemPanel from './components/GiItemPanel.vue'
@@ -9,6 +9,8 @@ import GiWeaponPanel from './components/GiWeaponPanel.vue'
 import GiCharPanel from './components/GiCharPanel.vue'
 import GiRelicPanel from './components/GiRelicPanel.vue'
 import GiMonsterPanel from './components/GiMonsterPanel.vue'
+// 任务库近 4k 条 + 逐段步骤，单独分块，不压首屏
+const GiQuestPanel = defineAsyncComponent(() => import('./components/GiQuestPanel.vue'))
 import Icon from '../../core/components/Icon.vue'
 import SiteFooter from '../../core/components/SiteFooter.vue'
 import GiAboutModal from './components/GiAboutModal.vue'
@@ -22,6 +24,7 @@ const TABS = [
   { id: 'relic', zh: '圣遗物' },
   { id: 'item', zh: '物品' },
   { id: 'monster', zh: '怪物' },
+  { id: 'quest', zh: '任务' },
   { id: 'quick', zh: '快捷' }
 ]
 const tab = ref(localStorage.getItem('gi-tab') || 'char')
@@ -82,6 +85,7 @@ const placeholder = computed(() => TABS.find(t => t.id === tab.value)?.zh || '')
       <GiCharPanel v-else-if="tab === 'char'" class="min-h-0 md:flex-1" />
       <GiRelicPanel v-else-if="tab === 'relic'" class="min-h-0 md:flex-1" />
       <GiMonsterPanel v-else-if="tab === 'monster'" class="min-h-0 md:flex-1" />
+      <GiQuestPanel v-else-if="tab === 'quest'" class="min-h-0 md:flex-1" />
 
       <section v-else class="card">
         <h2 class="card-h">{{ placeholder }}</h2>
