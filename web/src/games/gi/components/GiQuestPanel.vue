@@ -8,8 +8,20 @@ const { copy, done } = useCopy()
 const q = inject('giSearch', null) || ref('')
 const type = ref('全部')
 const picked = ref(null)
-const act = ref('add')
-const subId = ref(0)
+/* Yuuki 端的 /quest 子命令：前五个针对任务（带 id），后四个是状态查询/清理（不带 id） */
+const ACTS = [
+  { id: 'accept', zh: '接取任务', need: true },
+  { id: 'finish', zh: '完成这一段', need: true },
+  { id: 'father', zh: '整条接取', need: true },
+  { id: 'fail', zh: '标记失败', need: true },
+  { id: 'failfather', zh: '整条失败', need: true },
+  { id: 'running', zh: '进行中', need: false },
+  { id: 'state', zh: '任务状态', need: false },
+  { id: 'cancel', zh: '取消', need: false },
+  { id: 'clear', zh: '清空', need: false }
+]
+const act = ref('accept')
+const subId = ref('')
 const rightCol = ref(null)
 
 const TYPES = data.types
@@ -32,16 +44,23 @@ const filtered = computed(() => {
 const rows = computed(() => filtered.value.slice(0, MAX_SHOW))
 
 const steps = computed(() => (picked.value ? data.steps[String(picked.value[0])] || [] : []))
-const cmd = computed(() => (picked.value && subId.value ? `/quest ${act.value} ${subId.value}` : ''))
+const actNeed = computed(() => ACTS.find(a => a.id === act.value).need)
+const cmd = computed(() => {
+  const a = ACTS.find(x => x.id === act.value)
+  if (!a) return ''
+  const id = String(subId.value).trim()
+  if (!a.need) return `/quest ${a.id}`
+  return id ? `/quest ${a.id} ${id}` : ''
+})
 
 function pick(r) {
   picked.value = r
-  subId.value = r[3] || 0
+  subId.value = r[3] ? String(r[3]) : ''
   scrollToDetail()
 }
 
 function pickStep(s) {
-  subId.value = s[0]
+  subId.value = String(s[0])
 }
 
 function scrollToDetail() {
@@ -127,7 +146,7 @@ function scrollToDetail() {
             <div class="mt-1.5 flex max-h-[34vh] flex-col gap-1 overflow-y-auto pr-0.5">
               <button v-for="(s, i) in steps" :key="s[0]"
                       class="flex w-full items-center gap-2 rounded-[9px] border px-2 py-1.5 text-left"
-                      :style="subId === s[0]
+                      :style="String(subId) === String(s[0])
                         ? { borderColor: 'var(--acc)', background: 'var(--panel2)' }
                         : { borderColor: 'transparent' }"
                       @click="pickStep(s)">
@@ -146,22 +165,29 @@ function scrollToDetail() {
         <h2 class="card-h">3 · 动作与指令</h2>
 
         <div class="flex flex-wrap gap-1.5">
-          <button class="chip" :class="{ on: act === 'add' }" @click="act = 'add'">接取任务</button>
-          <button class="chip" :class="{ on: act === 'finish' }" @click="act = 'finish'">完成这一段</button>
+          <button v-for="a in ACTS.filter(x => x.need)" :key="a.id" class="chip"
+                  :class="{ on: act === a.id }" @click="act = a.id">{{ a.zh }}</button>
         </div>
 
-        <div class="mt-2.5 flex items-center gap-2">
+        <div class="mt-2 flex items-center gap-2">
           <span class="text-[11.5px]" :style="{ color: 'var(--dim)' }">questId</span>
-          <input class="field !w-[130px] font-mono" :value="subId" readonly />
-          <span class="text-[11px]" :style="{ color: 'var(--dim)' }">/quest 只认子任务 ID</span>
+          <input v-model="subId" class="field !w-[140px] font-mono" inputmode="numeric"
+                 :disabled="!actNeed" placeholder="子任务 ID" />
+          <span v-if="!actNeed" class="text-[10.5px]" :style="{ color: 'var(--dim)' }">这条子命令不需要 ID</span>
+        </div>
+
+        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px]" :style="{ color: 'var(--dim)' }">查询 / 清理</span>
+          <button v-for="a in ACTS.filter(x => !x.need)" :key="a.id" class="chip !py-0.5 !text-[11.5px]"
+                  :class="{ on: act === a.id }" @click="act = a.id">{{ a.zh }}</button>
         </div>
 
         <pre class="cmd mt-2.5">{{ cmd }}</pre>
 
-        <button class="btn-primary mt-2 w-full" @click="copy(cmd)">{{ done ? '已复制' : '复制指令' }}</button>
+        <button class="btn-primary mt-2 w-full" :disabled="!cmd" @click="copy(cmd)">{{ done ? '已复制' : '复制指令' }}</button>
 
         <div class="mt-2 text-[11px] leading-relaxed" :style="{ color: 'var(--dim)' }">
-          /quest add 会把这一段挂到接取状态；整条任务要逐段接取。已接取的段可以用「完成这一段」直接结算。
+          accept / finish 用子任务 ID，father / failfather 走整条父任务；ID 框可手改。
         </div>
       </section>
     </div>
