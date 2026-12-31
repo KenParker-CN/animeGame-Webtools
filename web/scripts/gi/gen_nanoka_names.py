@@ -129,12 +129,38 @@ def main():
     for fn, d in files.items():
         save(fn, d)
 
+    # 武器被动名：列表 json 里没有，要走单条详情 zh/weapon/<id>.json 的 refinement.name
+    sync_effect_names(ver, log)
+
     print('nanoka 版本 %s；名表 avatar %d / weapon %d / relic %d / monster %d / item %d'
           % (ver, len(names['avatar']), len(names['weapon']), len(names['relic']),
              len(names['monster']), len(names['item'])))
     print('改名 %d 条：' % len(log))
     for row in log:
         print('  %-13s %-8s %s  ->  %s' % row)
+
+
+def sync_effect_names(ver, log):
+    """weapon_effects.json 的被动名同样以 nanoka 为准（占位名如「7.4长柄」也会被正式名替换）"""
+    path = os.path.join(DATA, 'weapon_effects.json')
+    eff = json.load(open(path, encoding='utf-8'))
+    base = 'https://static.nanoka.cc/gi/%s/zh/weapon/%%s.json' % ver
+    changed = 0
+    for wid in sorted(eff, key=lambda x: int(x) if x.isdigit() else 0):
+        try:
+            d = get(base % wid, 'nk_%s_eff_%s.json' % (ver, wid))
+        except Exception:
+            continue
+        ref = (d.get('refinement') or {})
+        new = ((ref.get('1') or {}).get('name') or '').strip()
+        cur = (eff[wid].get('n') or '').strip()
+        if new and new != cur:
+            eff[wid]['n'] = new
+            log.append(('weapon_effects', wid, cur, new))
+            changed += 1
+    if changed:
+        open(path, 'w', encoding='utf-8').write(
+            json.dumps(eff, ensure_ascii=False, separators=(',', ':')))
 
 
 if __name__ == '__main__':
