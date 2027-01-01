@@ -9,3 +9,6 @@ web/src/games/*/data/*.json   linguist-generated=true
 
 # 上游参考清单（jie65535 / GC 资源抄来的 txt）
 web/scripts/gi/ref/*          linguist-vendored=true
+
+# 依赖锁文件同样不算项目语言
+web/package-lock.json  linguist-generated=true
