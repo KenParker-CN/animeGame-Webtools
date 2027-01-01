@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { maskStyle, pathIcon, elemIcon } from '../composables/useIcon'
 import Stars from './Stars.vue'
 
@@ -10,10 +10,20 @@ const props = defineProps({
   elem: { type: String, default: '' },
   path: { type: String, default: '' },
   portrait: { type: String, default: '' },
+  portraits: { type: Array, default: () => [] },
   icon: { type: String, default: '' }
 })
 
 const isChar = computed(() => props.type === 'char')
+
+/* 立绘候选链：第一个失败自动换下一个 */
+const portraitList = computed(() => (props.portraits.length ? props.portraits : (props.portrait ? [props.portrait] : [])))
+const pi = ref(0)
+const curPortrait = computed(() => portraitList.value[pi.value] || '')
+watch(portraitList, () => { pi.value = 0 })
+function onPortraitError() {
+  if (pi.value < portraitList.value.length - 1) pi.value++
+}
 
 /* 稀有度配色，取自游戏卡面主色 */
 const PALETTE = {
@@ -43,10 +53,10 @@ const bg = computed(() => tone.value.bg)
   >
     <!-- 角色：立绘铺满整卡 -->
     <template v-if="isChar">
-      <img v-if="portrait" :src="portrait" alt=""
+      <img v-if="curPortrait" :src="curPortrait" alt=""
            class="absolute inset-0 h-full w-full object-cover object-top"
            style="transform:scale(1.32);transform-origin:top center"
-           referrerpolicy="no-referrer" />
+           referrerpolicy="no-referrer" @error="onPortraitError" />
       <!-- 顶部压暗，保证角标可读 -->
       <div class="pointer-events-none absolute inset-x-0 top-0 h-[20%]"
            style="background:linear-gradient(180deg,rgba(0,0,0,.42),transparent)"></div>

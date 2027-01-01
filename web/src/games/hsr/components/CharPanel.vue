@@ -7,7 +7,7 @@ import { tm } from '../composables/useTextMap'
 import charrx from '../data/charrx.json'
 import { gotoItem } from '../composables/useNav'
 import { aliasHit, aliasShort, aliasText } from '../composables/useAlias'
-import { charIcons, charPortrait, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
+import { charIcons, charPortraits, elemIcon, pathIcon, maskStyle } from '../composables/useIcon'
 import Stars from './Stars.vue'
 import RangeField from '../../../core/components/RangeField.vue'
 import ItemCard from './ItemCard.vue'
@@ -161,7 +161,7 @@ function pathName(c) { return t(data.paths[c.path]) }
           <div class="flex items-start gap-3">
             <ItemCard type="char" :name="cName(picked)" :rarity="picked.rarity"
                       :elem="data.elems[picked.elem]" :path="data.paths[picked.path]"
-                      :portrait="charPortrait(picked.id)"></ItemCard>
+                      :portraits="charPortraits(picked.id)"></ItemCard>
             <div class="flex min-w-0 flex-1 flex-col">
             <div class="flex items-center gap-1.5 text-[12px]">
               <span :style="{ color: 'var(--dim)' }">ID</span>

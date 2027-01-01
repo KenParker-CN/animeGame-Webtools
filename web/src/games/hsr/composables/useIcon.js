@@ -113,8 +113,11 @@ export function propIcon(zh) {
 
 export { maskStyle } from '../../../core/useMask'
 
-/* 角色半身立绘（Yatta 卡面同款形象图） */
+/* 角色半身立绘：nanoka 优先（4.8 之后的新角色也有图，webp 更轻），StarRailRes 兜底 */
 const SR = 'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_preview/'
+export function charPortraits(id) {
+  return id ? [NK + 'avatarshopicon/' + id + '.webp', SR + id + '.png'] : []
+}
 export function charPortrait(id) {
-  return id ? SR + id + '.png' : ''
+  return charPortraits(id)[0] || ''
 }
