@@ -1,0 +1,11 @@
+# GitHub 语言统计与 diff 展示用：不要把构建产物和上游参考表算成项目语言
+
+# 单文件构建产物（内联了全部 JS/CSS，几 MB）
+sr.html                       linguist-generated=true
+web/public/legacy.html        linguist-generated=true
+
+# 脚本生成的数据表（上游 Excel/TextMap 抽取物）
+web/src/games/*/data/*.json   linguist-generated=true
+
+# 上游参考清单（jie65535 / GC 资源抄来的 txt）
+web/scripts/gi/ref/*          linguist-vendored=true
