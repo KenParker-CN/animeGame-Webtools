@@ -64,7 +64,7 @@ const ELEM_FILE = {
 }
 const PATH_FILE = {
   毁灭: 'Destruction', 巡猎: 'Hunt', 智识: 'Erudition', 同谐: 'Harmony', 虚无: 'Nihility',
-  存护: 'Preservation', 丰饶: 'Abundance', 记忆: 'Remembrance', 欢愉: 'Elation', 终焉: 'Finality'
+  存护: 'Preservation', 丰饶: 'Abundance', 记忆: 'Remembrance', 欢愉: 'Elation', 终末: 'Finality', 终焉: 'Finality'
 }
 
 /* 星级：游戏内的金色星芒贴图（StarRailRes / icon/deco/Star{n}.png），按颗数切换 */
