@@ -6,7 +6,9 @@ import { aliasHit, aliasShort, aliasText } from '../composables/useAlias'
 import { useI18n } from '../composables/useI18n'
 import { useCopy } from '../../../core/useCopy'
 import { tm } from '../composables/useTextMap'
-import { itemIcons } from '../composables/useIcon'
+import { itemIcons, pathIcon, maskStyle } from '../composables/useIcon'
+import chars from '../data/chars.json'
+import lcPaths from '../data/lightcone_paths.json'
 import { renderParamText } from '../../../core/useRichText'
 import { pendingItem } from '../composables/useNav'
 import ItemCard from './ItemCard.vue'
@@ -25,6 +27,11 @@ const LC = 0 // data.itypes[0] === 光锥
 const q = inject('getSearch') // 搜索框在 GetPanel 里统一渲染
 const type = ref('全部')
 const rarity = ref(0)
+const lcPath = ref(-1) // 光锥模式：-1 = 全部命途，否则为 chars.paths 索引
+const lcPathOf = id => {
+  const p = lcPaths[String(id)]
+  return typeof p === 'number' ? p : -1
+}
 const item = ref(null)
 const rightCol = ref(null)
 const qty = ref(1)
@@ -50,6 +57,8 @@ const counts = computed(() => {
   return c
 })
 
+const rarityChips = computed(() => (isLcMode.value ? [0, 5, 4, 3] : [0, 5, 4, 3, 2, 1]))
+
 const typeChips = computed(() => {
   if (isLcMode.value) return ['全部']
   return ['全部'].concat(data.itypes.filter((_, i) => i !== LC && counts.value[i]))
@@ -59,6 +68,7 @@ const rows = computed(() => {
   const key = q.value.trim().toLowerCase()
   const out = data.items.filter(it =>
     (isLcMode.value ? it[2] === LC : it[2] !== LC) &&
+    (lcPath.value < 0 || !isLcMode.value || lcPathOf(it[0]) === lcPath.value) &&
     (type.value === '全部' || data.itypes[it[2]] === type.value) &&
     (rarity.value === 0 || it[3] === rarity.value) &&
     (!key || tm(it[4], it[1]).toLowerCase().includes(key) || it[1].toLowerCase().includes(key) || String(it[0]).includes(key) || (it[2] === 0 && aliasHit('lc', it[0], key)))
@@ -77,6 +87,7 @@ const isLC = computed(() => item.value && item.value[2] === LC)
 watch(isLcMode, () => {
   item.value = null
   type.value = '全部'
+  lcPath.value = -1
 })
 
 function pick(it) {
@@ -112,13 +123,21 @@ const cmd = computed(() => {
     <!-- 筛选器：星级 / 分类 各占一行 -->
     <div class="flex shrink-0 flex-col gap-1 md:gap-1.5 [&_button.chip]:!h-6 [&_button.chip]:!px-2 [&_button.chip]:!text-[11px]">
       <div class="flex flex-wrap gap-1.5">
-        <button v-for="v in [0, 5, 4, 3, 2, 1]" :key="v" class="chip" :class="{ on: rarity === v }" @click="rarity = v">
+        <button v-for="v in rarityChips" :key="v" class="chip" :class="{ on: rarity === v }" @click="rarity = v">
           {{ v ? v + '★' : t('全部') }}
         </button>
       </div>
       <div v-if="typeChips.length > 1" class="flex flex-wrap gap-1.5">
         <button v-for="c in typeChips" :key="c" class="chip" :class="{ on: type === c }" @click="type = c">
           {{ c === '全部' ? t('全部') : t(c) }}
+        </button>
+      </div>
+      <div v-if="isLcMode" class="flex flex-wrap gap-1">
+        <button class="chip" :class="{ on: lcPath < 0 }" @click="lcPath = -1">{{ t('全部') }}</button>
+        <button v-for="(p, i) in chars.paths" :key="p" class="chip !gap-1" :class="{ on: lcPath === i }" @click="lcPath = i">
+          <i class="inline-block h-3 w-3 flex-none"
+             :style="[maskStyle(pathIcon(p)), { color: lcPath === i ? 'var(--acc)' : 'var(--txt)' }]"></i>
+          {{ t(p) }}
         </button>
       </div>
     </div>
@@ -145,7 +164,7 @@ const cmd = computed(() => {
           <span class="min-w-0 flex-1">
             <b class="block truncate text-[13px] font-medium">{{ tm(it[4], it[1]) }}</b>
             <em class="block truncate text-[11px] not-italic" :style="{ color: 'var(--dim)' }">
-              {{ t(data.itypes[it[2]]) }}
+              {{ isLcMode && lcPathOf(it[0]) >= 0 ? t(chars.paths[lcPathOf(it[0])]) : t(data.itypes[it[2]]) }}
             </em>
           </span>
           <span class="flex-none text-[11px]" :style="{ color: 'var(--acc2)' }">{{ it[0] }}</span>
@@ -175,6 +194,13 @@ const cmd = computed(() => {
             <div class="flex min-w-0 flex-1 flex-col">
               <div class="flex flex-wrap items-center gap-2 text-[12px]">
                 <span class="rounded-md px-1.5 py-0.5 text-[11px]" :style="{ background: 'var(--badge)', color: 'var(--dim)' }">{{ t(data.itypes[item[2]]) }}</span>
+                <span v-if="isLC && lcPathOf(item[0]) >= 0"
+                      class="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]"
+                      :style="{ background: 'var(--badge)', color: 'var(--dim)' }">
+                  <i class="inline-block h-3 w-3 flex-none"
+                     :style="[maskStyle(pathIcon(chars.paths[lcPathOf(item[0])])), { color: 'var(--dim)' }]"></i>
+                  {{ t(chars.paths[lcPathOf(item[0])]) }}
+                </span>
                 <span :style="{ color: 'var(--dim)' }">ID</span>
                 <span class="font-mono" :style="{ color: 'var(--acc)' }">{{ item[0] }}</span>
               </div>

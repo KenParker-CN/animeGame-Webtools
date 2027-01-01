@@ -26,12 +26,15 @@ export function itemIcons(id, typeIdx) {
   if (!id) return []
   const out = []
   const rel = ICO[String(id)]
-  if (rel) for (const b of SRR) out.push(b + rel)
   if (typeIdx === 0) {
-    out.push(Y + 'equipment/medium/' + id + '.png')
+    /* 光锥：nanoka 覆盖 179/179 且体积更小（平均 64KB），放首位 */
     out.push(NK + 'lightconemediumicon/' + id + '.webp')
+    if (rel) for (const b of SRR) out.push(b + rel)
+    out.push(Y + 'equipment/medium/' + id + '.png')
+    return out
   }
-  else out.push(Y + 'item/' + id + '.png')
+  if (rel) for (const b of SRR) out.push(b + rel)
+  out.push(Y + 'item/' + id + '.png')
   return out
 }
 
